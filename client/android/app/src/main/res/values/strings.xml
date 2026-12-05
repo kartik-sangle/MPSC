@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">मायनस ०.२५</string>
+    <string name="title_activity_main">मायनस ०.२५</string>
+    <string name="package_name">com.minus025.mpsc</string>
+    <string name="custom_url_scheme">com.minus025.mpsc</string>
+</resources>

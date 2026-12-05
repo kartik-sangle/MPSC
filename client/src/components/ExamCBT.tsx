@@ -1,0 +1,696 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Bookmark,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Eraser,
+  Grid,
+  Languages,
+  Send,
+  X,
+} from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { I18N, TO_DEVANAGARI_DIGITS } from '../i18n/translations';
+import type { ActiveTestSession } from '../types';
+
+interface ExamCBTProps {
+  session: ActiveTestSession;
+  onSubmitExam: (answers: Record<string, number | null>, timeTakenSeconds: number) => Promise<void>;
+  onExitWithoutSubmit: () => void;
+}
+
+const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
+
+export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTProps) {
+  const { language, toggleLanguage } = useTheme();
+  const t = I18N[language].cbt;
+  const langToggle = I18N[language].brand.langToggleLabel;
+  const isMr = language === 'mr';
+
+  const totalSeconds = session.durationMinutes * 60;
+  const storageKey = `mpsc_cbt_draft_${session.testId}`;
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number | null>>(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return parsed.answers || {};
+      }
+    } catch {
+      // ignore
+    }
+    return {};
+  });
+
+  const [visitedIds, setVisitedIds] = useState<Set<string>>(() => {
+    const initial = new Set<string>();
+    if (session.questions[0]) initial.add(session.questions[0].id);
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.visited)) {
+          for (const id of parsed.visited) initial.add(id);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return initial;
+  });
+
+  const [markedIds, setMarkedIds] = useState<Set<string>>(() => {
+    const initial = new Set<string>();
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.marked)) {
+          for (const id of parsed.marked) initial.add(id);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return initial;
+  });
+
+  const [secondsLeft, setSecondsLeft] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.secondsLeft === 'number' && parsed.secondsLeft > 0) {
+          return parsed.secondsLeft;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return totalSeconds;
+  });
+
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const autoSubmittedRef = useRef(false);
+
+  const currentQuestion = session.questions[currentIndex];
+
+  // Mark current question as visited
+  useEffect(() => {
+    if (!currentQuestion) return;
+    setVisitedIds((prev) => {
+      if (prev.has(currentQuestion.id)) return prev;
+      const next = new Set(prev);
+      next.add(currentQuestion.id);
+      return next;
+    });
+  }, [currentQuestion]);
+
+  // Save draft state to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          answers,
+          visited: Array.from(visitedIds),
+          marked: Array.from(markedIds),
+          secondsLeft,
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [storageKey, answers, visitedIds, markedIds, secondsLeft]);
+
+  const performFinalSubmit = useCallback(async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const timeTakenSeconds = Math.max(1, totalSeconds - secondsLeft);
+      localStorage.removeItem(storageKey);
+      await onSubmitExam(answers, timeTakenSeconds);
+    } catch {
+      setSubmitting(false);
+    }
+  }, [submitting, totalSeconds, secondsLeft, storageKey, onSubmitExam, answers]);
+
+  // Countdown timer with auto-submit at 0
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          if (!autoSubmittedRef.current) {
+            autoSubmittedRef.current = true;
+            void performFinalSubmit();
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [performFinalSubmit]);
+
+  const statusCounts = useMemo(() => {
+    let answered = 0;
+    let notAnswered = 0;
+    let markedForReview = 0;
+    let notVisited = 0;
+
+    for (const q of session.questions) {
+      const isMarked = markedIds.has(q.id);
+      const isAnswered = answers[q.id] !== undefined && answers[q.id] !== null;
+      const isVisited = visitedIds.has(q.id);
+
+      if (isMarked) {
+        markedForReview += 1;
+      } else if (isAnswered) {
+        answered += 1;
+      } else if (isVisited) {
+        notAnswered += 1;
+      } else {
+        notVisited += 1;
+      }
+    }
+
+    return { answered, notAnswered, markedForReview, notVisited };
+  }, [session.questions, answers, markedIds, visitedIds]);
+
+  const formatCountdown = (secs: number) => {
+    const hrs = Math.floor(secs / 3600);
+    const mins = Math.floor((secs % 3600) / 60);
+    const rem = secs % 60;
+    if (hrs > 0) {
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  };
+
+  const selectOption = (optionIndex: number) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [currentQuestion.id]: optionIndex,
+    }));
+  };
+
+  const handleClearResponse = () => {
+    setAnswers((prev) => {
+      const next = { ...prev };
+      delete next[currentQuestion.id];
+      return next;
+    });
+  };
+
+  const handleMarkForReviewAndNext = () => {
+    setMarkedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(currentQuestion.id)) {
+        next.delete(currentQuestion.id);
+      } else {
+        next.add(currentQuestion.id);
+      }
+      return next;
+    });
+    if (currentIndex < session.questions.length - 1) {
+      setCurrentIndex((i) => i + 1);
+    }
+  };
+
+  const handleSaveAndNext = () => {
+    if (currentIndex < session.questions.length - 1) {
+      setCurrentIndex((i) => i + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex((i) => i - 1);
+    }
+  };
+
+  const getPaletteStatusClass = (qId: string, isCurrent: boolean) => {
+    const isMarked = markedIds.has(qId);
+    const isAnswered = answers[qId] !== undefined && answers[qId] !== null;
+    const isVisited = visitedIds.has(qId);
+
+    let base =
+      'border border-[#E4DCCF] bg-[#F9F5EB] text-[#57534E] dark:border-[#333333] dark:bg-[#1B1B1B] dark:text-[#A89F91]';
+    if (isMarked) {
+      base =
+        'border border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#ECDBBA]/50 dark:bg-[#ECDBBA]/20 dark:text-[#ECDBBA]';
+    } else if (isAnswered) {
+      base =
+        'border border-[#1F6F50] bg-[#1F6F50] text-[#F9F5EB] dark:border-[#346751] dark:bg-[#346751] dark:text-[#ECDBBA]';
+    } else if (isVisited) {
+      base =
+        'border border-[#EA5455] bg-[#EA5455] text-white dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]';
+    }
+
+    return `${base} ${
+      isCurrent
+        ? 'ring-2 ring-[#002B5B] ring-offset-2 dark:ring-[#C84B31] dark:ring-offset-[#222222]'
+        : ''
+    }`;
+  };
+
+  if (!currentQuestion) return null;
+
+  const selectedOption = answers[currentQuestion.id] ?? null;
+  const isCurrentMarked = markedIds.has(currentQuestion.id);
+  const isLowTime = secondsLeft <= 300;
+
+  return (
+    <div className="safe-bottom flex min-h-screen flex-col bg-[#F9F5EB] text-[#002B5B] dark:bg-[#161616] dark:text-[#ECDBBA]">
+      {/* CBT Top Header */}
+      <header className="safe-top sticky top-0 z-30 border-b border-[#E4DCCF] bg-[#FFFFFF] px-4 py-3 dark:border-[#333333] dark:bg-[#222222] sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="hidden h-9 w-11 items-center justify-center rounded border-2 border-[#002B5B] bg-[#F9F5EB] font-mono-tabular text-[11px] font-bold text-[#EA5455] dark:border-[#ECDBBA]/35 dark:bg-[#161616] dark:text-[#C84B31] sm:flex">
+              -0.25
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
+                  {session.trackTitle} —{' '}
+                  {isMr
+                    ? `सराव चाचणी ${TO_DEVANAGARI_DIGITS(session.testNumber)}`
+                    : `Mock Test ${session.testNumber}`}
+                </span>
+                <span className="font-mono-tabular rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#C84B31]">
+                  {session.source === 'gemini_ai' ? t.geminiAi : t.curatedPyq}
+                </span>
+              </div>
+              <div className={`text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : 'font-mono-tabular'}`}>
+                {isMr ? session.difficultyTier.marathiBand : session.difficultyTier.band} •{' '}
+                {isMr ? TO_DEVANAGARI_DIGITS(session.questionCount) : session.questionCount} {t.questionsWord}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              data-testid="cbt-bilingual-toggle"
+              className="threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+            >
+              <Languages className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
+              <span className="font-marathi leading-none">{langToggle}</span>
+            </button>
+
+            <div
+              data-testid="cbt-timer"
+              className={`font-mono-tabular inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold ${
+                isLowTime
+                  ? 'animate-pulse border-[#EA5455] bg-[#EA5455]/15 text-[#EA5455] dark:border-[#C84B31] dark:bg-[#C84B31]/20 dark:text-[#ECDBBA]'
+                  : 'border-[#001A38] bg-[#002B5B] text-[#F9F5EB] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]'
+              }`}
+            >
+              <Clock className="h-4 w-4" />
+              <span>{formatCountdown(secondsLeft)}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobilePaletteOpen((v) => !v)}
+              className="threeui-tideform-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold lg:hidden"
+            >
+              <Grid className="h-4 w-4" />
+              <span>{t.palette}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowConfirmModal(true)}
+              data-testid="cbt-open-submit-modal"
+              className={`threeui-keycap-crimson inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold ${
+                isMr ? 'font-marathi' : ''
+              }`}
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>{t.submitExam}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {session.source === 'curated_fallback' && !noticeDismissed && (
+        <div className="mx-auto mt-3 flex w-full max-w-7xl justify-start px-4 sm:px-6">
+          <div
+            data-testid="curated-fallback-pill"
+            className={`inline-flex items-center gap-2 rounded-full border border-[#E4DCCF] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#57534E] dark:border-[#333333] dark:bg-[#222222] dark:text-[#A89F91] ${
+              isMr ? 'font-marathi' : ''
+            }`}
+          >
+            <span className="h-2 w-2 rounded-full bg-[#EA5455] dark:bg-[#C84B31]" />
+            <span>
+              {isMr ? 'संकलित PYQ बँक वापरली आहे' : 'Using Curated PYQ Bank'}
+            </span>
+            <button
+              type="button"
+              data-testid="dismiss-fallback-pill"
+              onClick={() => setNoticeDismissed(true)}
+              aria-label="Dismiss notice"
+              className="rounded-full p-0.5 text-[#57534E] hover:bg-[#F9F5EB] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:bg-[#161616] dark:hover:text-[#ECDBBA]"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main CBT Workspace */}
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12">
+        {/* Question Card */}
+        <section className="flex flex-col justify-between rounded-xl border border-[#E4DCCF] bg-[#FFFFFF] p-5 dark:border-[#333333] dark:bg-[#222222] sm:p-7 lg:col-span-8">
+          <div>
+            {/* Question Metadata */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DCCF] pb-4 dark:border-[#333333]">
+              <div className="flex items-center gap-2">
+                <span className="font-mono-tabular rounded border border-[#001A38] bg-[#002B5B] px-3 py-1 text-xs font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA]">
+                  Q.{currentQuestion.questionNumber} / {session.questions.length}
+                </span>
+                <span className="rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]">
+                  {currentQuestion.subject}
+                </span>
+                <span className="hidden rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-medium text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91] sm:inline-block">
+                  {currentQuestion.topic}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {currentQuestion.groundedWithSearch && (
+                  <span className="rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7]">
+                    Search Grounded
+                  </span>
+                )}
+                <span className="font-mono-tabular rounded border border-[#E4DCCF] px-2 py-0.5 text-[11px] font-medium uppercase text-[#57534E] dark:border-[#333333] dark:text-[#A89F91]">
+                  {currentQuestion.questionType.replace(/_/g, ' ')}
+                </span>
+              </div>
+            </div>
+
+            {/* Question Stem */}
+            <div
+              data-testid="cbt-question-text"
+              className={`mt-5 whitespace-pre-line text-base font-medium leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] sm:text-[17px] ${
+                isMr ? 'font-marathi' : ''
+              }`}
+            >
+              {currentQuestion.question[language]}
+            </div>
+
+            {/* 4 Options */}
+            <div className="mt-6 space-y-3">
+              {currentQuestion.options[language].map((optText, idx) => {
+                const isSelected = selectedOption === idx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    data-testid={`cbt-option-${idx}`}
+                    onClick={() => selectOption(idx)}
+                    className={`flex w-full items-start gap-3.5 rounded-lg border p-4 text-left transition ${
+                      isSelected
+                        ? 'border-[#002B5B] bg-[#002B5B]/6 ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#C84B31]/15 dark:ring-[#C84B31]'
+                        : 'border-[#E4DCCF] bg-[#F9F5EB]/45 hover:border-[#002B5B]/60 hover:bg-[#F9F5EB] dark:border-[#333333] dark:bg-[#161616]/50 dark:hover:border-[#C84B31]/60'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono-tabular flex h-7 w-7 shrink-0 items-center justify-center rounded text-xs font-bold ${
+                        isSelected
+                          ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                          : 'border border-[#E4DCCF] bg-white text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA]'
+                      }`}
+                    >
+                      {OPTION_LABELS[idx]}
+                    </span>
+                    <span
+                      className={`pt-0.5 text-sm leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] ${
+                        isMr ? 'font-marathi' : ''
+                      }`}
+                    >
+                      {optText}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* CBT Action Footer */}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DCCF] pt-5 dark:border-[#333333]">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleMarkForReviewAndNext}
+                data-testid="cbt-mark-review-btn"
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                  isMr ? 'font-marathi leading-none' : ''
+                } ${
+                  isCurrentMarked
+                    ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                    : 'threeui-tideform-btn'
+                }`}
+              >
+                <Bookmark className="h-3.5 w-3.5" />
+                <span>{isCurrentMarked ? t.markedNext : t.markReviewNext}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleClearResponse}
+                data-testid="cbt-clear-btn"
+                disabled={selectedOption === null}
+                className={`threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-40 ${
+                  isMr ? 'font-marathi leading-none' : ''
+                }`}
+              >
+                <Eraser className="h-3.5 w-3.5" />
+                <span>{t.clearResponse}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrevious}
+                data-testid="cbt-prev-btn"
+                disabled={currentIndex === 0}
+                className={`threeui-tideform-btn inline-flex items-center gap-1 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-40 ${
+                  isMr ? 'font-marathi leading-none' : ''
+                }`}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span>{t.previous}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveAndNext}
+                data-testid="cbt-next-btn"
+                disabled={currentIndex === session.questions.length - 1}
+                className={`threeui-keycap-primary inline-flex items-center gap-1 rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-40 ${
+                  isMr ? 'font-marathi leading-none' : ''
+                }`}
+              >
+                <span>{t.saveAndNext}</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Mobile Slide-Out Drawer Backdrop */}
+        <div
+          aria-hidden="true"
+          onClick={() => setMobilePaletteOpen(false)}
+          className={`fixed inset-0 z-40 bg-[#002B5B]/45 backdrop-blur-xs transition-opacity duration-300 lg:hidden ${
+            mobilePaletteOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+          }`}
+        />
+
+        {/* Question Palette Sidebar (Slide-Out Drawer on Mobile, Inline Card on Desktop) */}
+        <aside
+          data-testid="cbt-palette-drawer"
+          className={`safe-top safe-bottom fixed inset-y-0 right-0 z-50 w-80 max-w-[85vw] overflow-y-auto border-l border-[#E4DCCF] bg-[#FFFFFF] p-5 transition-transform duration-300 ease-out dark:border-[#333333] dark:bg-[#222222] lg:static lg:inset-auto lg:z-auto lg:col-span-4 lg:block lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:rounded-xl lg:border ${
+            mobilePaletteOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h3 className={`text-sm font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
+              {t.questionPalette}
+            </h3>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onExitWithoutSubmit}
+                className={`text-xs font-semibold text-[#57534E] hover:text-[#EA5455] dark:text-[#A89F91] dark:hover:text-[#C84B31] ${
+                  isMr ? 'font-marathi' : ''
+                }`}
+              >
+                {t.exitDashboard}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobilePaletteOpen(false)}
+                aria-label="Close question palette"
+                className="threeui-tideform-btn rounded-lg p-1 text-[#57534E] lg:hidden dark:text-[#A89F91]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* 4 Status Legend */}
+          <div className={`mt-4 grid grid-cols-2 gap-2 rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] p-3 text-xs dark:border-[#333333] dark:bg-[#161616] ${isMr ? 'font-marathi' : ''}`}>
+            <div className="flex items-center gap-2">
+              <span className="h-3.5 w-3.5 rounded bg-[#1F6F50] dark:bg-[#346751]" />
+              <span className="text-[#002B5B] dark:text-[#ECDBBA]">
+                {t.answered} ({statusCounts.answered})
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-3.5 w-3.5 rounded bg-[#EA5455] dark:bg-[#C84B31]" />
+              <span className="text-[#002B5B] dark:text-[#ECDBBA]">
+                {t.notAnswered} ({statusCounts.notAnswered})
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-3.5 w-3.5 rounded bg-[#002B5B] dark:bg-[#ECDBBA]/40" />
+              <span className="text-[#002B5B] dark:text-[#ECDBBA]">
+                {t.marked} ({statusCounts.markedForReview})
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-3.5 w-3.5 rounded border border-[#E4DCCF] bg-white dark:border-[#333333] dark:bg-[#222222]" />
+              <span className="text-[#002B5B] dark:text-[#ECDBBA]">
+                {t.notVisited} ({statusCounts.notVisited})
+              </span>
+            </div>
+          </div>
+
+          {/* Question Grid */}
+          <div className="mt-4 grid max-h-[380px] grid-cols-5 gap-2 overflow-y-auto p-1">
+            {session.questions.map((q, idx) => {
+              const isMarkedAndAnswered =
+                markedIds.has(q.id) &&
+                answers[q.id] !== undefined &&
+                answers[q.id] !== null;
+
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  data-testid={`palette-q-${q.questionNumber}`}
+                  onClick={() => {
+                    setCurrentIndex(idx);
+                    setMobilePaletteOpen(false);
+                  }}
+                  className={`font-mono-tabular relative flex h-10 items-center justify-center rounded-md text-xs font-bold transition ${getPaletteStatusClass(
+                    q.id,
+                    idx === currentIndex
+                  )}`}
+                >
+                  {q.questionNumber}
+                  {isMarkedAndAnswered && (
+                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-white bg-[#1F6F50]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+      </div>
+
+      {/* Submission Confirmation Modal */}
+      {showConfirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#002B5B]/45 p-4 backdrop-blur-sm dark:bg-black/75">
+          <div className="w-full max-w-md rounded-xl border border-[#E4DCCF] bg-[#FFFFFF] p-6 dark:border-[#333333] dark:bg-[#222222]">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#EA5455]/40 bg-[#EA5455]/10 text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/20 dark:text-[#C84B31]">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className={`text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
+                    {t.confirmTitle}
+                  </h3>
+                  <p className={`text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+                    {t.confirmDesc}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowConfirmModal(false)}
+                className="threeui-tideform-btn rounded-lg p-1 text-[#57534E] dark:text-[#A89F91]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-lg border border-[#1F6F50]/35 bg-[#1F6F50]/10 p-3 dark:border-[#346751]/50 dark:bg-[#346751]/25">
+                <div className={`font-semibold text-[#1F6F50] dark:text-[#6EE7B7] ${isMr ? 'font-marathi' : ''}`}>{t.answered}</div>
+                <div className="font-mono-tabular mt-1 text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                  {statusCounts.answered}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#EA5455]/35 bg-[#EA5455]/10 p-3 dark:border-[#C84B31]/50 dark:bg-[#C84B31]/20">
+                <div className={`font-semibold text-[#EA5455] dark:text-[#C84B31] ${isMr ? 'font-marathi' : ''}`}>{t.notAnswered}</div>
+                <div className="font-mono-tabular mt-1 text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                  {statusCounts.notAnswered}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#002B5B]/25 bg-[#F9F5EB] p-3 dark:border-[#333333] dark:bg-[#161616]">
+                <div className={`font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>{t.marked}</div>
+                <div className="font-mono-tabular mt-1 text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                  {statusCounts.markedForReview}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#E4DCCF] bg-[#F9F5EB]/60 p-3 dark:border-[#333333] dark:bg-[#161616]">
+                <div className={`text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>{t.notVisited}</div>
+                <div className="font-mono-tabular mt-1 text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                  {statusCounts.notVisited}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowConfirmModal(false)}
+                className={`threeui-tideform-btn rounded-lg px-4 py-2 text-xs font-semibold ${isMr ? 'font-marathi' : ''}`}
+              >
+                {t.resumeTest}
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                data-testid="cbt-confirm-submit-btn"
+                onClick={performFinalSubmit}
+                className={`threeui-keycap-primary inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-60 ${
+                  isMr ? 'font-marathi' : ''
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>{submitting ? t.evaluating : t.confirmSubmitBtn}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

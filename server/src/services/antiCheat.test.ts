@@ -1,0 +1,84 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { ALLOWED_PHONES, isPhoneWhitelisted } from '../config/whitelist.ts';
+import { normalizeIndianPhone } from './otpService.ts';
+import { randomizeQuestionsAndOptions } from './questionRandomizer.ts';
+import { buildFallbackQuestions } from '../data/fallbackQuestions.ts';
+import { allocateSubjectCounts, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.ts';
+import { buildBatchedSlices, GEMINI_MODEL_CHAIN } from './geminiService.ts';
+
+describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
+  it('normalizes and enforces the strict 2-user mobile whitelist', () => {
+    assert.deepEqual(ALLOWED_PHONES, ['+917350170707', '+918767839834']);
+
+    for (const raw of ['7350170707', '+917350170707', '+91 7350170707', '07350170707']) {
+      const norm = normalizeIndianPhone(raw);
+      assert.equal(norm, '+917350170707');
+      assert.equal(isPhoneWhitelisted(norm!), true);
+    }
+
+    for (const raw of ['8767839834', '+918767839834', '+91 8767839834']) {
+      const norm = normalizeIndianPhone(raw);
+      assert.equal(norm, '+918767839834');
+      assert.equal(isPhoneWhitelisted(norm!), true);
+    }
+
+    const thirdUser = normalizeIndianPhone('+91 9999999999');
+    assert.equal(thirdUser, '+919999999999');
+    assert.equal(isPhoneWhitelisted(thirdUser!), false);
+  });
+
+  it('preserves exact correctOptionIndex semantics when shuffling questions and options', () => {
+    const sample = buildFallbackQuestions('group_c', 1, 25, { seed: 101 });
+    const correctTextsBefore = new Map(
+      sample.map((q) => [q.question.en, q.options.en[q.correctOptionIndex]])
+    );
+
+    const shuffled = randomizeQuestionsAndOptions(sample, 9999);
+    assert.equal(shuffled.length, 25);
+
+    for (let i = 0; i < shuffled.length; i++) {
+      const q = shuffled[i];
+      assert.equal(q.questionNumber, i + 1);
+      assert.equal(q.options.en[q.correctOptionIndex], correctTextsBefore.get(q.question.en));
+    }
+  });
+
+  it('produces completely disjoint Group C Prelims Mock 1 (25 Qs) sets for User A and User B', () => {
+    const setA = buildFallbackQuestions('group_c', 1, 25, { seed: 1001 });
+    const excludedStems = new Set(setA.map((q) => q.question.en.trim()));
+    const setB = buildFallbackQuestions('group_c', 1, 25, {
+      excludedStems,
+      seed: 2002,
+    });
+
+    assert.equal(setA.length, 25);
+    assert.equal(setB.length, 25);
+
+    const overlap = setB.filter((q) => excludedStems.has(q.question.en.trim()));
+    assert.equal(overlap.length, 0, `Expected 0 overlapping questions, found ${overlap.length}`);
+  });
+
+  it('batches Gemini generation into 1 call (25/50 Qs) or 2 calls (100 Qs) and uses fallback model chain', () => {
+    assert.deepEqual([...GEMINI_MODEL_CHAIN], [
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash-lite',
+      'gemini-4-hydrogen',
+    ]);
+
+    const track = EXAM_TRACKS.group_c;
+    const batches25 = buildBatchedSlices(track.subjects, allocateSubjectCounts('group_c', 25), 50);
+    assert.equal(batches25.length, 1);
+    assert.equal(batches25[0].reduce((s, i) => s + i.count, 0), 25);
+
+    const batches50 = buildBatchedSlices(track.subjects, allocateSubjectCounts('group_c', 50), 50);
+    assert.equal(batches50.length, 1);
+    assert.equal(batches50[0].reduce((s, i) => s + i.count, 0), 50);
+
+    const batches100 = buildBatchedSlices(track.subjects, allocateSubjectCounts('group_c', 100), 50);
+    assert.equal(batches100.length, 2);
+    assert.equal(batches100[0].reduce((s, i) => s + i.count, 0), 50);
+    assert.equal(batches100[1].reduce((s, i) => s + i.count, 0), 50);
+  });
+});

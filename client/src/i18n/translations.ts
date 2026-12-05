@@ -1,0 +1,712 @@
+import type { ExamTrackId, Language, MainsHubId } from '../types';
+
+export const TO_DEVANAGARI_DIGITS = (input: string | number): string => {
+  const map = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+  return String(input).replace(/\d/g, (d) => map[Number(d)] ?? d);
+};
+
+export interface I18nCopy {
+  brand: {
+    name: string;
+    subtitle: string;
+    langToggleLabel: string;
+    langToggleCompact: string;
+    chartsBtn: string;
+    tricksBtn: string;
+    pyqAnalyzer: string;
+    loading: string;
+  };
+  auth: {
+    heading: string;
+    subheading: string;
+    tabSignup: string;
+    tabLogin: string;
+    createTitle: string;
+    loginTitle: string;
+    otpTitle: string;
+    privateCohort: string;
+    fullName: string;
+    mobile: string;
+    password: string;
+    signupBtn: string;
+    loginBtn: string;
+    sendingOtp: string;
+    verifyOtpBtn: string;
+    verifying: string;
+    changeNumber: string;
+    resendOtp: string;
+    devOtpHeading: string;
+    devOtpPrefix: string;
+    autofill: string;
+    highlights: { title: string; desc: string }[];
+  };
+  dashboard: {
+    heroTitle: string;
+    heroDesc: string;
+    pyqBlueprintBtn: string;
+    tricksBtn: string;
+    stagePrelims: string;
+    stageMains: string;
+    unlockedCount: (n: number) => string;
+    questionsMins: (q: number, m: number) => string;
+    mainsActive: string;
+    clearPrelimsArrow: string;
+    passThreshold: (pct: number) => string;
+    lengthLabel: string;
+    officialTag: string;
+    questionsShort: (n: number) => string;
+    minutesShort: (m: number) => string;
+    mockTestTitle: (n: number) => string;
+    tierLabel: (n: number) => string;
+    passedLabel: (pct: number | null) => string;
+    readyLabel: string;
+    lockedLabel: string;
+    prelimsReqLabel: string;
+    readyToAttempt: string;
+    clearPrelimsMock1First: string;
+    passPrevMock: (prev: number, pct: number) => string;
+    startTest: string;
+    retakeTest: string;
+    preparing: string;
+    lockTooltipPrelims: (prelimsLabel: string) => string;
+    lockTooltipPrev: (prev: number, pct: number) => string;
+    unlockedBadge: string;
+    clearReqBadge: (prelimsLabel: string) => string;
+    viewingPapers: string;
+    browsePapers: string;
+    goToPrelims: string;
+    statusStripText: (hubTitle: string, prelimsLabel: string) => string;
+    goToPrelimsTrack: (prelimsLabel: string) => string;
+    compactSubColsTitle: string;
+    compactSubColsEyebrow: (hubTitle: string) => string;
+    hubUnlockedBadge: string;
+    startBtnLockedBadge: string;
+    paperLabel: string;
+  };
+  cbt: {
+    curatedPyq: string;
+    geminiAi: string;
+    questionsWord: string;
+    palette: string;
+    submitExam: string;
+    markReviewNext: string;
+    markedNext: string;
+    clearResponse: string;
+    previous: string;
+    saveAndNext: string;
+    questionPalette: string;
+    exitDashboard: string;
+    answered: string;
+    notAnswered: string;
+    marked: string;
+    notVisited: string;
+    confirmTitle: string;
+    confirmDesc: string;
+    resumeTest: string;
+    confirmSubmitBtn: string;
+    evaluating: string;
+  };
+  result: {
+    backDashboard: string;
+    scorecardEyebrow: string;
+    finalScore: string;
+    outOf: (max: string) => string;
+    accuracy: string;
+    correct: string;
+    incorrect: string;
+    unattempted: string;
+    positive: string;
+    negativeLost: string;
+    passed: (pct: number) => string;
+    needsImprovement: (pct: number, req: number) => string;
+    subjectBreakdownTitle: string;
+    subjectBreakdownDesc: string;
+    answerKeyTitle: string;
+    answerKeyDesc: string;
+    explanationLabel: string;
+    yoursLabel: string;
+    keyLabel: string;
+    filterAll: (n: number) => string;
+    filterIncorrect: (n: number) => string;
+    filterCorrect: (n: number) => string;
+    filterUnattempted: (n: number) => string;
+  };
+  progress: {
+    title: string;
+    subtitle: string;
+    trackLabel: string;
+    paperLabel: string;
+    loading: string;
+    noAttemptsTitle: string;
+    noAttemptsDesc: string;
+    singleAttemptNote: string;
+    bestProgression: string;
+    strongestSubject: string;
+    weakestSubject: string;
+    yAxisLabel: string;
+    attemptPrefix: string;
+    totalScore: string;
+    toggleHint: string;
+    close: string;
+  };
+  tricks: {
+    title: string;
+    subtitle: string;
+    offlineBadge: string;
+    searchPlaceholder: string;
+    allSubjects: string;
+    bookmarkedOnly: string;
+    aiPromptPlaceholder: string;
+    aiGenerateBtn: string;
+    aiGeneratingBtn: string;
+    aiSubjectAuto: string;
+    cachedPill: string;
+    fallbackPill: string;
+    sectionTrick: string;
+    sectionExample: string;
+    sectionHowAsks: string;
+    sectionTrapAlert: string;
+    bookmarkAdd: string;
+    bookmarkSaved: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    backDashboard: string;
+    countLabel: (n: number) => string;
+  };
+}
+
+const MR: I18nCopy = {
+  brand: {
+    name: 'मायनस ०.२५',
+    subtitle: 'महाराष्ट्र लोकसेवा आयोग • २०२६ पूर्व व मुख्य सराव व्यासपीठ',
+    langToggleLabel: 'मराठी / EN',
+    langToggleCompact: 'मराठी',
+    chartsBtn: 'आलेख',
+    tricksBtn: 'ट्रिक्स',
+    pyqAnalyzer: 'PYQ विश्लेषक',
+    loading: 'मायनस ०.२५ लोड होत आहे...',
+  },
+  auth: {
+    heading: 'महाराष्ट्र लोकसेवा आयोग • २०२६ पूर्व व मुख्य सराव व्यासपीठ',
+    subheading:
+      'अधिकृत MPSC २०२६ अभ्यासक्रमानुसार १/४ नकारात्मक गुणांकन (+१.००/-०.२५ व +२.००/-०.५०), गट-क ४०० गुण मुख्य परीक्षा, AMVI (३०० गुण) व राज्यसेवा ९-पेपर वर्णनात्मक सराव.',
+    tabSignup: 'नवीन खाते',
+    tabLogin: 'लॉगिन',
+    createTitle: 'उमेदवार नोंदणी',
+    loginTitle: 'पुन्हा स्वागत आहे',
+    otpTitle: '६-अंकी OTP पडताळणी',
+    privateCohort: 'नोंदणीकृत सदस्यांसाठी प्रवेश — तुमचा +91 मोबाईल क्रमांक व पासवर्ड प्रविष्ट करा.',
+    fullName: 'पूर्ण नाव',
+    mobile: 'मोबाईल क्रमांक (+91)',
+    password: 'पासवर्ड',
+    signupBtn: 'खाते तयार करा व OTP पाठवा',
+    loginBtn: 'OTP पाठवा',
+    sendingOtp: 'OTP पाठवत आहे...',
+    verifyOtpBtn: 'पडताळणी करा',
+    verifying: 'पडताळणी सुरू आहे...',
+    changeNumber: 'क्रमांक बदला',
+    resendOtp: 'OTP पुन्हा पाठवा',
+    devOtpHeading: 'डेव्ह-मोड OTP सूचना',
+    devOtpPrefix: 'तुमचा ६-अंकी OTP:',
+    autofill: 'ऑटो-भरा',
+    highlights: [
+      {
+        title: 'अधिकृत २०२६ अभ्यासक्रम (पूर्व → मुख्य)',
+        desc: 'सराव चाचणी १ ते १० काठिण्य पातळीनुसार क्रमाने अनलॉक प्रणाली.',
+      },
+      {
+        title: 'अचूक १/४ नकारात्मक गुणांकन इंजिन',
+        desc: '.२५ / .५० / .७५ अपूर्णांक गुणांसह बिनचूक मूल्यांकन.',
+      },
+      {
+        title: 'मराठी व इंग्रजी द्वैभाषिक व्यासपीठ',
+        desc: 'प्रश्न, पर्याय व सविस्तर स्पष्टीकरण सहज एका क्लिकवर दोन्ही भाषांत.',
+      },
+    ],
+  },
+  dashboard: {
+    heroTitle: 'मायनस ०.२५ • महाराष्ट्र लोकसेवा आयोग २०२६',
+    heroDesc:
+      'अधिकृत २०२६ अभ्यासक्रमानुसार १/४ नकारात्मक गुणांकन (+१.००/-०.२५ व +२.००/-०.५०). सर्व मुख्य परीक्षा विभाग पाहता येतील; चाचणी सुरू करण्यासाठी संबंधित पूर्व सराव चाचणी १ (≥४०%) आवश्यक.',
+    pyqBlueprintBtn: 'PYQ भारांश व विश्लेषक',
+    tricksBtn: 'ट्रिक्स व शॉर्टकट्स',
+    stagePrelims: 'पूर्व परीक्षा (Prelims)',
+    stageMains: 'मुख्य परीक्षा (Mains)',
+    unlockedCount: (n) => `अनलॉक ${TO_DEVANAGARI_DIGITS(n)}/१०`,
+    questionsMins: (q, m) => `${TO_DEVANAGARI_DIGITS(q)} प्रश्न • ${TO_DEVANAGARI_DIGITS(m)} मिनिटे`,
+    mainsActive: 'मुख्य परीक्षा सक्रिय',
+    clearPrelimsArrow: 'चाचणी १ (≥४०%) → मुख्य',
+    passThreshold: (pct) => `किमान पात्रता: ≥ ${TO_DEVANAGARI_DIGITS(pct)}%`,
+    lengthLabel: 'लांबी:',
+    officialTag: '(अधिकृत)',
+    questionsShort: (n) => `${TO_DEVANAGARI_DIGITS(n)} प्रश्न`,
+    minutesShort: (m) => `${TO_DEVANAGARI_DIGITS(m)} मि.`,
+    mockTestTitle: (n) => `सराव चाचणी ${TO_DEVANAGARI_DIGITS(n)}`,
+    tierLabel: (n) => `स्तर ${TO_DEVANAGARI_DIGITS(n)}/१०`,
+    passedLabel: (pct) => `उत्तीर्ण (${pct ?? 0}%)`,
+    readyLabel: 'तयार',
+    lockedLabel: 'लॉक',
+    prelimsReqLabel: 'पूर्व परीक्षा आवश्यक',
+    readyToAttempt: 'चाचणी सोडवण्यासाठी तयार',
+    clearPrelimsMock1First: 'प्रथम पूर्व परीक्षा सराव चाचणी १ (≥४०%) उत्तीर्ण करा',
+    passPrevMock: (prev, pct) =>
+      `अनलॉकसाठी सराव चाचणी ${TO_DEVANAGARI_DIGITS(prev)} (≥${TO_DEVANAGARI_DIGITS(pct)}%) उत्तीर्ण करा`,
+    startTest: 'सुरू करा',
+    retakeTest: 'पुन्हा सोडवा',
+    preparing: 'तयार होत आहे...',
+    lockTooltipPrelims: (prelimsLabel) =>
+      `अनलॉक करण्यासाठी ${prelimsLabel} पूर्व चाचणी १ (≥40%) उत्तीर्ण करा`,
+    lockTooltipPrev: (prev, pct) => `Pass Mock Test ${prev} (≥${pct}%) to unlock`,
+    unlockedBadge: 'अनलॉक',
+    clearReqBadge: (prelimsLabel) => `${prelimsLabel} (≥४०%) आवश्यक`,
+    viewingPapers: 'पेपर्स व चाचण्या खाली पहा ↓',
+    browsePapers: 'पेपर्स पहा →',
+    goToPrelims: 'पूर्व परीक्षेकडे जा',
+    statusStripText: (hubTitle, prelimsLabel) =>
+      `${hubTitle} मधील सर्व पदे व १० सराव चाचण्या उपलब्ध आहेत. 'सुरू करा' बटण सक्रिय करण्यासाठी ${prelimsLabel} सराव चाचणी १ (≥४०%) उत्तीर्ण करा.`,
+    goToPrelimsTrack: (prelimsLabel) => `${prelimsLabel} कडे जा`,
+    compactSubColsTitle: 'पद व पेपर निहाय मुख्य परीक्षा विभाग',
+    compactSubColsEyebrow: (hubTitle) => `${hubTitle} • अधिकृत २०२६ योजना`,
+    hubUnlockedBadge: 'मुख्य परीक्षा सक्रिय',
+    startBtnLockedBadge: 'सुरू करा बटण लॉक',
+    paperLabel: 'पेपर:',
+  },
+  cbt: {
+    curatedPyq: 'संकलित PYQ',
+    geminiAi: 'Gemini AI',
+    questionsWord: 'प्रश्न',
+    palette: 'प्रश्न पॅलेट',
+    submitExam: 'चाचणी सबमिट करा',
+    markReviewNext: 'पुनरावलोकनासाठी चिन्हांकित करा व पुढे',
+    markedNext: 'चिन्हांकित • पुढे',
+    clearResponse: 'उत्तर पुसा',
+    previous: 'मागील',
+    saveAndNext: 'जतन करा व पुढे',
+    questionPalette: 'प्रश्न पॅलेट',
+    exitDashboard: 'डॅशबोर्डवर परत जा',
+    answered: 'सोडवलेले',
+    notAnswered: 'न सोडवलेले',
+    marked: 'चिन्हांकित',
+    notVisited: 'न पाहिलेले',
+    confirmTitle: 'चाचणी सबमिट करण्याची खात्री करा',
+    confirmDesc: 'अंतिम सबमिशनपूर्वी तुमच्या उत्तरांचा आढावा घ्या.',
+    resumeTest: 'चाचणी सुरू ठेवा',
+    confirmSubmitBtn: 'सबमिट करा व गुण पहा',
+    evaluating: 'मूल्यांकन सुरू आहे...',
+  },
+  result: {
+    backDashboard: 'परीक्षा डॅशबोर्डवर परत जा',
+    scorecardEyebrow: 'मायनस ०.२५ • अधिकृत MPSC २०२६ गुणपत्रिका',
+    finalScore: 'अंतिम गुण',
+    outOf: (max) => `एकूण ${max} पैकी`,
+    accuracy: 'अचूकता',
+    correct: 'बरोबर',
+    incorrect: 'चूक',
+    unattempted: 'अनुत्तरित',
+    positive: 'सकारात्मक गुण',
+    negativeLost: 'नकारात्मक वजा',
+    passed: (pct) => `उत्तीर्ण (${pct}%)`,
+    needsImprovement: (pct, req) => `सुधारणा आवश्यक (${pct}% < ${req}%)`,
+    subjectBreakdownTitle: 'विषयनिहाय कामगिरी विश्लेषण',
+    subjectBreakdownDesc: 'प्रत्येक विषयानुसार अचूकता आणि निव्वळ गुण',
+    answerKeyTitle: 'उत्तरतालिका व सविस्तर स्पष्टीकरण',
+    answerKeyDesc: 'MPSC परीक्षाभिमुख संदर्भासह प्रत्येक प्रश्नाचे विश्लेषण',
+    explanationLabel: 'स्पष्टीकरण: ',
+    yoursLabel: '✗ तुमचे उत्तर',
+    keyLabel: '✓ बरोबर उत्तर',
+    filterAll: (n) => `सर्व (${n})`,
+    filterIncorrect: (n) => `चूक (${n})`,
+    filterCorrect: (n) => `बरोबर (${n})`,
+    filterUnattempted: (n) => `अनुत्तरित (${n})`,
+  },
+  progress: {
+    title: 'प्रगती व विषयनिहाय तुलना आलेख',
+    subtitle: 'एकाच सराव चाचणीच्या विविध प्रयत्नांमधील विषयनिहाय निव्वळ गुणांची तुलना',
+    trackLabel: 'परीक्षा गट',
+    paperLabel: 'सराव चाचणी',
+    loading: 'प्रयत्नांची आकडेवारी लोड होत आहे...',
+    noAttemptsTitle: 'या सराव चाचणीचे अद्याप प्रयत्न उपलब्ध नाहीत',
+    noAttemptsDesc: 'विषयनिहाय तुलना आलेख पाहण्यासाठी किमान एक सराव चाचणी सोडवा.',
+    singleAttemptNote: 'प्रगती रेषांची तुलना पाहण्यासाठी हीच चाचणी पुन्हा सोडवा (प्रयत्न २, ३...).',
+    bestProgression: 'गुण प्रगती सारांश',
+    strongestSubject: 'सर्वात मजबूत विषय',
+    weakestSubject: 'सुधारणेस वाव (कमकुवत विषय)',
+    yAxisLabel: 'निव्वळ गुण',
+    attemptPrefix: 'प्रयत्न',
+    totalScore: 'एकूण गुण',
+    toggleHint: 'कोणत्याही प्रयत्नाची रेषा चालू/बंद करण्यासाठी क्लिक करा:',
+    close: 'बंद करा',
+  },
+  tricks: {
+    title: 'MPSC ट्रिक्स व प्रश्न-पॅटर्न हब',
+    subtitle: 'अधिकृत २०२६ पूर्व व मुख्य परीक्षेसाठी विषयनिहाय शॉर्टकट्स, स्मरणसूत्रे आणि -०.२५ सापळा सूचना (ऑफलाईन सज्ज)',
+    offlineBadge: 'ऑफलाईन बँक • ० API कोटा',
+    searchPlaceholder: 'कीवर्ड शोधा (उदा. cube root, प्रयोग, Article, नद्या, RBI)...',
+    allSubjects: 'सर्व विषय',
+    bookmarkedOnly: 'जतन केलेल्या (★)',
+    aiPromptPlaceholder: 'कोणत्याही विषयावर नवीन ट्रिक बनवा (उदा. Syllogism, 73rd Amendment, Plant Taxonomy)...',
+    aiGenerateBtn: 'AI ट्रिक तयार करा',
+    aiGeneratingBtn: 'तयार होत आहे...',
+    aiSubjectAuto: 'स्वयंचलित विषय',
+    cachedPill: 'SQLite कॅशमधून त्वरित लोड',
+    fallbackPill: 'संकलित साचा वापरला (कोटा मर्यादेमुळे)',
+    sectionTrick: 'शॉर्टकट / ट्रिक',
+    sectionExample: 'उदाहरण (पायरी-दर-पायरी)',
+    sectionHowAsks: 'MPSC प्रश्न कसा विचारते?',
+    sectionTrapAlert: 'टाळायचा सापळा (-०.२५ Alert)',
+    bookmarkAdd: 'बुकमार्क करा',
+    bookmarkSaved: 'जतन केले',
+    emptyTitle: 'जुळणाऱ्या ट्रिक्स सापडल्या नाहीत',
+    emptyDesc: 'वेगळा कीवर्ड टाकून पहा किंवा वरील AI ट्रिक बॉक्समधून या टॉपिकवर नवीन ट्रिक तयार करा.',
+    backDashboard: 'डॅशबोर्डवर परत जा',
+    countLabel: (n) => `${TO_DEVANAGARI_DIGITS(n)} ट्रिक्स`,
+  },
+};
+
+const EN: I18nCopy = {
+  brand: {
+    name: 'Minus 0.25 (मायनस ०.२५)',
+    subtitle: 'Maharashtra Public Service Commission • 2026 Prelims & Mains Arena',
+    langToggleLabel: 'EN / मराठी',
+    langToggleCompact: 'EN',
+    chartsBtn: 'Charts',
+    tricksBtn: 'Tricks',
+    pyqAnalyzer: 'PYQ Analyzer',
+    loading: 'Loading Minus 0.25...',
+  },
+  auth: {
+    heading: 'Maharashtra Public Service Commission • 2026 Prelims & Mains Arena',
+    subheading:
+      'Built strictly on official MPSC 2026 schemes: 1/4th negative marking (+1.00/-0.25 & +2.00/-0.50), Group C 400-mark post series, AMVI 150-Q scheme, and Rajya Seva 9-paper descriptive rubric.',
+    tabSignup: 'Create Account',
+    tabLogin: 'Login',
+    createTitle: 'Aspirant Registration',
+    loginTitle: 'Welcome Back, Aspirant',
+    otpTitle: 'Verify 6-Digit OTP',
+    privateCohort: 'Private Registered Cohort Access — enter your whitelisted +91 mobile number & password.',
+    fullName: 'Full Name',
+    mobile: 'Mobile Number (+91)',
+    password: 'Password',
+    signupBtn: 'Sign Up & Send OTP',
+    loginBtn: 'Send OTP',
+    sendingOtp: 'Sending OTP...',
+    verifyOtpBtn: 'Verify & Login',
+    verifying: 'Verifying...',
+    changeNumber: 'Change Number',
+    resendOtp: 'Resend OTP',
+    devOtpHeading: 'Dev-Mode OTP Notification',
+    devOtpPrefix: 'Your 6-digit OTP is:',
+    autofill: 'Auto-fill',
+    highlights: [
+      {
+        title: 'Official 2026 Schemes (Prelims → Mains)',
+        desc: 'Sequential Mock Test 1–10 difficulty ladder with Prelims-to-Mains activation.',
+      },
+      {
+        title: 'Exact 1/4th Negative Marking Engine',
+        desc: 'Fractional decimal scoring (.25 / .50 / .75) retained without rounding.',
+      },
+      {
+        title: 'Clean Marathi & English Bilingual Arena',
+        desc: 'Switch seamlessly between handwritten Marathi and English across the entire exam flow.',
+      },
+    ],
+  },
+  dashboard: {
+    heroTitle: 'Minus 0.25 (मायनस ०.२५) • MPSC 2026 Arena',
+    heroDesc:
+      'Strict 2026 MPSC 1/4th negative-marking engine (+1.00/-0.25 & +2.00/-0.50). Browse all Mains papers openly; clear Prelims Mock Test 1 (≥40%) to enable Start Test buttons.',
+    pyqBlueprintBtn: 'PYQ Weightage Blueprint & Analyzer',
+    tricksBtn: 'Tricks & Shortcuts',
+    stagePrelims: 'Prelims (पूर्व परीक्षा)',
+    stageMains: 'Mains (मुख्य परीक्षा)',
+    unlockedCount: (n) => `${n}/10 Unlocked`,
+    questionsMins: (q, m) => `${q} Qs • ${m} min`,
+    mainsActive: 'Mains Active',
+    clearPrelimsArrow: 'Clear Mock 1 (≥40%) → Mains',
+    passThreshold: (pct) => `Pass ≥ ${pct}%`,
+    lengthLabel: 'Length:',
+    officialTag: '(Official)',
+    questionsShort: (n) => `${n} Qs`,
+    minutesShort: (m) => `${m} min`,
+    mockTestTitle: (n) => `Mock Test ${n}`,
+    tierLabel: (n) => `Tier ${n} of 10`,
+    passedLabel: (pct) => `Passed (${pct ?? 0}%)`,
+    readyLabel: 'Ready',
+    lockedLabel: 'Locked',
+    prelimsReqLabel: 'Prelims Req.',
+    readyToAttempt: 'Ready to attempt',
+    clearPrelimsMock1First: 'Clear Prelims Mock Test 1 (≥40%) first',
+    passPrevMock: (prev, pct) => `Pass Mock Test ${prev} (≥${pct}%)`,
+    startTest: 'Start Test',
+    retakeTest: 'Retake Test',
+    preparing: 'Preparing...',
+    lockTooltipPrelims: (prelimsLabel) =>
+      `Clear ${prelimsLabel} Mock 1 (≥40%) to unlock`,
+    lockTooltipPrev: (prev, pct) => `Pass Mock Test ${prev} (≥${pct}%) to unlock`,
+    unlockedBadge: 'Unlocked',
+    clearReqBadge: (prelimsLabel) => `Clear ${prelimsLabel} (≥40%)`,
+    viewingPapers: 'Viewing Papers & Tests ↓',
+    browsePapers: 'Browse Papers →',
+    goToPrelims: 'Go to Prelims',
+    statusStripText: (hubTitle, prelimsLabel) =>
+      `Previewing all ${hubTitle} posts & 10 mock tests. Clear ${prelimsLabel} Mock Test 1 (≥40%) to enable Start Test buttons.`,
+    goToPrelimsTrack: (prelimsLabel) => `Go to ${prelimsLabel}`,
+    compactSubColsTitle: 'Compact Post & Paper Sub-Columns',
+    compactSubColsEyebrow: (hubTitle) => `${hubTitle} • Official 2026 Scheme`,
+    hubUnlockedBadge: 'Hub Unlocked',
+    startBtnLockedBadge: 'Start Button Locked',
+    paperLabel: 'Paper:',
+  },
+  cbt: {
+    curatedPyq: 'Curated PYQ',
+    geminiAi: 'Gemini AI',
+    questionsWord: 'Questions',
+    palette: 'Palette',
+    submitExam: 'Submit Exam',
+    markReviewNext: 'Mark for Review & Next',
+    markedNext: 'Marked • Next',
+    clearResponse: 'Clear Response',
+    previous: 'Previous',
+    saveAndNext: 'Save & Next',
+    questionPalette: 'Question Palette',
+    exitDashboard: 'Exit to Dashboard',
+    answered: 'Answered',
+    notAnswered: 'Not Answered',
+    marked: 'Marked',
+    notVisited: 'Not Visited',
+    confirmTitle: 'Confirm Final Submission',
+    confirmDesc: 'Review your attempt summary before submitting.',
+    resumeTest: 'Resume Test',
+    confirmSubmitBtn: 'Submit & Calculate Score',
+    evaluating: 'Evaluating...',
+  },
+  result: {
+    backDashboard: 'Back to Exam Dashboard',
+    scorecardEyebrow: 'Minus 0.25 • Official MPSC 2026 Scorecard',
+    finalScore: 'Final Score',
+    outOf: (max) => `out of ${max}`,
+    accuracy: 'Accuracy',
+    correct: 'Correct',
+    incorrect: 'Incorrect',
+    unattempted: 'Unattempted',
+    positive: 'Positive',
+    negativeLost: 'Negative Lost',
+    passed: (pct) => `PASSED (${pct}%)`,
+    needsImprovement: (pct, req) => `NEEDS IMPROVEMENT (${pct}% < ${req}%)`,
+    subjectBreakdownTitle: 'Subject-wise Performance Breakdown',
+    subjectBreakdownDesc: 'Accuracy percentage and exact decimal net marks obtained per syllabus subject',
+    answerKeyTitle: 'Answer Key & Detailed Explanations',
+    answerKeyDesc: 'Review every question with MPSC exam-oriented rationale',
+    explanationLabel: 'Explanation: ',
+    yoursLabel: '✗ Yours',
+    keyLabel: '✓ Key',
+    filterAll: (n) => `All (${n})`,
+    filterIncorrect: (n) => `Incorrect (${n})`,
+    filterCorrect: (n) => `Correct (${n})`,
+    filterUnattempted: (n) => `Unattempted (${n})`,
+  },
+  progress: {
+    title: 'Multi-Attempt Progress & Subject Comparison',
+    subtitle: 'Compare per-subject net marks across multiple attempts of the same paper',
+    trackLabel: 'Exam Track',
+    paperLabel: 'Mock Paper',
+    loading: 'Loading attempt history...',
+    noAttemptsTitle: 'No Attempts Found for This Paper',
+    noAttemptsDesc: 'Complete at least one attempt of this mock test to plot subject-wise net marks.',
+    singleAttemptNote: 'Retake this same paper to compare multi-attempt progression lines (Attempt 2, 3...).',
+    bestProgression: 'Score Progression',
+    strongestSubject: 'Strongest Subject',
+    weakestSubject: 'Weakest Subject (Needs Focus)',
+    yAxisLabel: 'Net Marks',
+    attemptPrefix: 'Attempt',
+    totalScore: 'Total Score',
+    toggleHint: 'Click any attempt chip to toggle its line on/off:',
+    close: 'Close',
+  },
+  tricks: {
+    title: 'MPSC Tricks & Question-Pattern Hub',
+    subtitle: 'High-yield shortcuts, mnemonics, MPSC framing patterns & -0.25 trap alerts for Prelims & Mains (Offline Ready)',
+    offlineBadge: 'Offline Bank • 0 API Quota',
+    searchPlaceholder: 'Search by keyword (e.g. cube root, प्रयोग, Article, नद्या, RBI)...',
+    allSubjects: 'All Subjects',
+    bookmarkedOnly: 'Bookmarked (★)',
+    aiPromptPlaceholder: 'Generate Trick for Any Topic (e.g., Syllogism, 73rd Amendment, Plant Taxonomy)...',
+    aiGenerateBtn: 'Generate AI Trick',
+    aiGeneratingBtn: 'Generating...',
+    aiSubjectAuto: 'Auto-Detect Subject',
+    cachedPill: 'Served instantly from SQLite cache',
+    fallbackPill: 'Structured offline template used (quota limit)',
+    sectionTrick: 'The Trick / Formula / Mnemonic',
+    sectionExample: 'Worked Step-by-Step Example',
+    sectionHowAsks: 'How MPSC Frames Questions',
+    sectionTrapAlert: '-0.25 Trap Alert (Common Mistake)',
+    bookmarkAdd: 'Bookmark',
+    bookmarkSaved: 'Saved',
+    emptyTitle: 'No Matching Tricks Found',
+    emptyDesc: 'Try another search keyword or generate a custom trick for this topic using the bar above.',
+    backDashboard: 'Back to Dashboard',
+    countLabel: (n) => `${n} Tricks`,
+  },
+};
+
+export const I18N: Record<Language, I18nCopy> = { mr: MR, en: EN };
+
+export const PRELIMS_TRACK_COPY: Record<
+  'group_c' | 'group_b' | 'rajya_seva',
+  {
+    mr: { title: string; subtitle: string };
+    en: { title: string; subtitle: string };
+  }
+> = {
+  group_c: {
+    mr: {
+      title: 'MPSC गट-क संयुक्त पूर्व परीक्षा',
+      subtitle: 'लिपिक-टंकलेखक, कर सहाय्यक, दुय्यम निरीक्षक (राज्य उत्पादन शुल्क), तांत्रिक सहाय्यक, तलाठी (ग्राम महसूल अधिकारी)',
+    },
+    en: {
+      title: 'MPSC Group C Combined Prelims',
+      subtitle: 'Clerk-Typist, Tax Assistant, Excise SI, Technical Asst., Talathi (ग्राम महसूल अधिकारी)',
+    },
+  },
+  group_b: {
+    mr: {
+      title: 'MPSC गट-ब (अराजपत्रित) संयुक्त पूर्व परीक्षा',
+      subtitle: 'PSI (पोलीस उपनिरीक्षक), STI (राज्य कर निरीक्षक), ASO (सहायक कक्ष अधिकारी)',
+    },
+    en: {
+      title: 'MPSC Group B (Non-Gazetted) Combined Prelims',
+      subtitle: 'PSI (Police Sub-Inspector), STI (State Tax Inspector), ASO (Asst. Section Officer)',
+    },
+  },
+  rajya_seva: {
+    mr: {
+      title: 'MPSC राज्यसेवा पूर्व परीक्षा (सामान्य अध्ययन पेपर-१)',
+      subtitle: 'उपजिल्हाधिकारी, पोलीस उपअधीक्षक (DySP), तहसीलदार, गट-अ आणि गट-ब राजपत्रित पदे',
+    },
+    en: {
+      title: 'MPSC Rajya Seva Prelims (General Studies Paper-1)',
+      subtitle: 'Deputy Collector, DySP, Tahsildar, Class-I & Class-II Gazetted Posts',
+    },
+  },
+};
+
+export const MAINS_HUB_COPY: Record<
+  MainsHubId,
+  {
+    mr: { title: string; subtitle: string; requiredPrelimsLabel: string };
+    en: { title: string; subtitle: string; requiredPrelimsLabel: string };
+  }
+> = {
+  group_c_mains: {
+    mr: {
+      title: 'MPSC गट-क मुख्य परीक्षा हब',
+      subtitle: '२० मे २०२६ योजना (४०० गुण, +२.०० / -०.५०): तलाठी, लिपिक-टंकलेखक, कर सहाय्यक, दुय्यम निरीक्षक, तांत्रिक सहाय्यक व AMVI',
+      requiredPrelimsLabel: 'गट-क पूर्व परीक्षा',
+    },
+    en: {
+      title: 'MPSC Group C Mains Hub',
+      subtitle: '20 May 2026 Scheme (400 Marks, +2.00 / -0.50): Talathi, Clerk-Typist, Tax Asst., Excise SI, Tech Asst. & AMVI',
+      requiredPrelimsLabel: 'Group C Prelims',
+    },
+  },
+  group_b_mains: {
+    mr: {
+      title: 'MPSC गट-ब मुख्य परीक्षा हब',
+      subtitle: 'अधिकृत ४००-गुण पदनिहाय मालिका: PSI, STI, ASO आणि दुय्यम निबंधक / मुद्रांक निरीक्षक',
+      requiredPrelimsLabel: 'गट-ब पूर्व परीक्षा',
+    },
+    en: {
+      title: 'MPSC Group B Mains Hub',
+      subtitle: 'Official 400-Mark Post-Wise Series: PSI, STI, ASO & Sub-Registrar / Stamp Inspector',
+      requiredPrelimsLabel: 'Group B Prelims',
+    },
+  },
+  rajya_seva_mains: {
+    mr: {
+      title: 'MPSC राज्यसेवा मुख्य परीक्षा हब (वर्णनात्मक)',
+      subtitle: '९ पेपर्स (२०२६ पॅटर्न): अनिवार्य मराठी व इंग्रजी (३०० गुण, २५% पात्रता) + निबंध (२५०) + GS I–IV (१०००) + वैकल्पिक (५००)',
+      requiredPrelimsLabel: 'राज्यसेवा पूर्व परीक्षा',
+    },
+    en: {
+      title: 'MPSC Rajya Seva Mains Hub (Descriptive)',
+      subtitle: '9 Papers (2026 Scheme): Qualifying Marathi & English (300 each, 25%) + Merit (1,750 + 275 Interview = 2,025 Total)',
+      requiredPrelimsLabel: 'Rajya Seva Prelims',
+    },
+  },
+};
+
+export const TIER_DESCRIPTIONS_MR: Record<number, string> = {
+  1: '२०१८–२०२४ MPSC मागील प्रश्नपत्रिका व बालभारती इ. ६ ते १० पाठ्यपुस्तकांवर आधारित थेट प्रश्न.',
+  2: 'राज्यघटनेची कलमे, महाराष्ट्राचा प्राकृतिक भूगोल आणि समाजसुधारक यांवरील पायाभूत प्रश्न.',
+  3: 'वारंवार विचारले जाणारे MPSC विषय आणि जवळच्या तारखा/व्यक्ती पर्यायांचा सराव.',
+  4: 'चलनविषयक साधने, मान्सून प्रणाली आणि संसदीय कार्यपद्धतीवरील संकल्पनात्मक प्रश्न.',
+  5: 'आर्थिक पाहणी निर्देशांक, पंचायत राज समित्या आणि विज्ञान तत्त्वांची आंतर-विषय जोडणी.',
+  6: '"अयोग्य विधान ओळखा" पद्धतीचे प्रश्न व कायदेशीर अपवादांवर आधारित पर्याय गाळणी.',
+  7: '३ ते ४ विधानांचे कठीण प्रश्न, जोड्या जुळवा आणि विधान-कारण (Assertion-Reason).',
+  8: 'प्रशासकीय इतिहास, समित्यांचा कालक्रम आणि विज्ञान/अर्थशास्त्र संख्यात्मक विश्लेषण.',
+  9: '१/४ नकारात्मक गुणांकनात अंदाज चुकवणारे अत्यंत जवळचे व गुंतागुंतीचे पर्याय.',
+  10: 'आयोगाच्या सर्वोच्च काठिण्य पातळीवरील सर्वसमावेशक विश्लेषणात्मक प्रश्नपत्रिका.',
+};
+
+export const EXAM_TRACK_PATTERN_NOTE = (
+  qCount: number,
+  marksPerQ: number,
+  negPerQ: number,
+  durationMins: number,
+  passingPct: number,
+  lang: Language
+): string => {
+  const totalMarks = qCount * marksPerQ;
+  if (lang === 'mr') {
+    return `${TO_DEVANAGARI_DIGITS(qCount)} प्रश्न | ${TO_DEVANAGARI_DIGITS(totalMarks)} गुण | ${TO_DEVANAGARI_DIGITS(durationMins)} मिनिटे | +${marksPerQ.toFixed(2)} / -${negPerQ.toFixed(2)} | पात्रता ≥ ${TO_DEVANAGARI_DIGITS(passingPct)}%`;
+  }
+  return `${qCount} Questions | ${totalMarks} Marks | ${durationMins} Minutes | +${marksPerQ.toFixed(2)} / -${negPerQ.toFixed(2)} Negative Marking | Pass ≥ ${passingPct}%`;
+};
+
+export function getPaperLabel(trackId: ExamTrackId, fallback: string, lang: Language): string {
+  if (lang === 'en') return fallback;
+  if (trackId.endsWith('_p1')) return 'पेपर १: मराठी (५०) व इंग्रजी (५०)';
+  if (trackId === 'gc_talathi_p2') return 'पेपर २: सामान्य अध्ययन, MLRC/RTI/RTS, ICT व बुद्धिमत्ता';
+  if (trackId === 'gc_clerk_p2') return 'पेपर २: सामान्य अध्ययन, गणित, ICT, RTI व RTS';
+  if (trackId === 'gc_tax_p2') return 'पेपर २: पुस्तपालन, लेखाकर्म, GST व अर्थव्यवस्था';
+  if (trackId === 'gc_excise_p2') return 'पेपर २: प्रशासन, अर्थव्यवस्था, विज्ञान व कायदे';
+  if (trackId === 'gc_techasst_p2') return 'पेपर २: विमा तत्त्वे, IRDA, सांख्यिकी व सामान्य अध्ययन';
+  if (trackId === 'tech_prelims') return 'तांत्रिक पूर्व परीक्षा (संयुक्त)';
+  if (trackId === 'tech_mains_amvi') return 'मुख्य: AMVI (सहायक मोटार वाहन निरीक्षक • १५० प्रश्न)';
+  if (trackId === 'tech_mains_civil') return 'मुख्य: स्थापत्य अभियांत्रिकी (Civil)';
+  if (trackId === 'tech_mains_mech_elec') return 'मुख्य: यांत्रिकी / विद्युत अभियांत्रिकी';
+  if (trackId === 'tech_mains_agri') return 'मुख्य: कृषी सेवा';
+  if (trackId === 'tech_mains_forest') return 'मुख्य: वनसेवा';
+  if (trackId === 'gb_psi_p2') return 'पेपर २: सामान्य अध्ययन, कायदे, RTI/RTS, ICT व बुद्धिमत्ता';
+  if (trackId === 'gb_sti_p2') return 'पेपर २: सार्वजनिक वित्त, GST, अर्थशास्त्र व नियोजन';
+  if (trackId === 'gb_aso_p2') return 'पेपर २: भारतीय राज्यघटना, महाराष्ट्र प्रशासन व संसदीय पद्धती';
+  if (trackId === 'gb_sr_p2') return 'पेपर २: सामान्य अध्ययन, नोंदणी व मुद्रांक अधिनियम आणि प्रशासन';
+  return fallback;
+}
+
+const SUBJECT_MR_MAP: Record<string, string> = {
+  History: 'इतिहास',
+  Geography: 'भूगोल',
+  Polity: 'राज्यशास्त्र',
+  Economics: 'अर्थशास्त्र',
+  'General Science': 'विज्ञान',
+  Science: 'विज्ञान',
+  'Math & Reasoning': 'गणित/बुद्धिमत्ता',
+  'Maths, Statistics & Reasoning': 'गणित/सांख्यिकी',
+  'Intelligence Test & Quantitative Aptitude': 'बुद्धिमत्ता व अंकगणित',
+  'Current Affairs': 'चालू घडामोडी',
+  'ICT & Current Affairs': 'ICT व चालू घडामोडी',
+  'ICT & Office Automation': 'ICT प्रणाली',
+  'Marathi Grammar & Vocabulary': 'मराठी व्याकरण',
+  'English Grammar & Comprehension': 'इंग्रजी व्याकरण',
+  'RTI 2005 & Maharashtra RTS Act 2015': 'RTI व RTS कायदे',
+  'Maharashtra Land Revenue, RTI 2005 & RTS 2015': 'जमीन महसूल, RTI व RTS',
+  'General Studies (History, Geo & Polity)': 'सामान्य अध्ययन',
+  'General Studies (History, Geo, Polity & Economy)': 'सामान्य अध्ययन',
+};
+
+export function getLocalizedSubjectName(subject: string, lang: Language): string {
+  if (lang === 'en') return subject;
+  return SUBJECT_MR_MAP[subject] ?? subject;
+}

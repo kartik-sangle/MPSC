@@ -1,0 +1,726 @@
+import { Router } from 'express';
+import crypto from 'node:crypto';
+import { db } from '../db/database.js';
+import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import {
+  ALL_OBJECTIVE_TRACK_IDS,
+  DIFFICULTY_TIERS,
+  EXAM_TRACKS,
+  getDifficultyTierInfo,
+  MAINS_HUB_META,
+  RAJYA_SEVA_MAINS_DESCRIPTIVE,
+} from '../data/syllabusKnowledgeBase.js';
+import { buildFallbackQuestions } from '../data/fallbackQuestions.js';
+import { generateMockTestWithGemini, resolveGeminiApiKey } from '../services/geminiService.js';
+import { evaluateAttempt, getDurationMinutes } from '../services/scoringEngine.js';
+import {
+  getMainsHubStatuses,
+  isMainsHubUnlocked,
+  unlockMainsHubForPrelimsPass,
+} from '../services/unlockService.js';
+import type { ExamTrackId, McqQuestion } from '../types.js';
+
+export const testsRouter = Router();
+
+const VALID_TRACKS: ExamTrackId[] = ALL_OBJECTIVE_TRACK_IDS;
+const VALID_QUESTION_COUNTS = new Set([25, 50, 100, 150]);
+
+function sanitizeQuestionsForExam(questions: McqQuestion[]) {
+  return questions.map((q) => ({
+    id: q.id,
+    questionNumber: q.questionNumber,
+    subject: q.subject,
+    topic: q.topic,
+    questionType: q.questionType,
+    question: q.question,
+    options: q.options,
+    groundedWithSearch: Boolean(q.groundedWithSearch),
+  }));
+}
+
+function getUnlockedUpTo(userId: number, trackId: ExamTrackId): number {
+  const row = db
+    .prepare(`SELECT unlocked_up_to FROM track_progress WHERE user_id = ? AND track_id = ?`)
+    .get(userId, trackId) as { unlocked_up_to: number } | undefined;
+
+  if (!row) {
+    const now = new Date().toISOString();
+    db.prepare(
+      `INSERT OR IGNORE INTO track_progress (user_id, track_id, unlocked_up_to, updated_at)
+       VALUES (?, ?, 1, ?)`
+    ).run(userId, trackId, now);
+    return 1;
+  }
+  return row.unlocked_up_to;
+}
+
+testsRouter.get('/tracks', requireAuth, (req: AuthenticatedRequest, res) => {
+  const userId = req.user!.id;
+
+  const tracks = VALID_TRACKS.map((trackId) => {
+    const meta = EXAM_TRACKS[trackId];
+    const unlockedUpTo = getUnlockedUpTo(userId, trackId);
+
+    const attemptRows = db
+      .prepare(
+        `SELECT id, test_number, question_count, final_score, max_score, score_percentage,
+                accuracy_percentage, passed, submitted_at
+         FROM test_attempts
+         WHERE user_id = ? AND track_id = ?
+         ORDER BY id DESC`
+      )
+      .all(userId, trackId) as {
+      id: number;
+      test_number: number;
+      question_count: number;
+      final_score: number;
+      max_score: number;
+      score_percentage: number;
+      accuracy_percentage: number;
+      passed: number;
+      submitted_at: string;
+    }[];
+
+    const cachedRows = db
+      .prepare(
+        `SELECT id, test_number, question_count, source, created_at
+         FROM mock_tests
+         WHERE user_id = ? AND track_id = ?`
+      )
+      .all(userId, trackId) as {
+      id: string;
+      test_number: number;
+      question_count: number;
+      source: string;
+      created_at: string;
+    }[];
+
+    const mockTests = DIFFICULTY_TIERS.map((tierInfo) => {
+      const testNumber = tierInfo.tier;
+      const testAttempts = attemptRows.filter((a) => a.test_number === testNumber);
+      const bestAttempt = testAttempts.reduce<typeof testAttempts[number] | null>(
+        (best, cur) => (!best || cur.score_percentage > best.score_percentage ? cur : best),
+        null
+      );
+      const latestAttempt = testAttempts[0] ?? null;
+      const cached = cachedRows.filter((c) => c.test_number === testNumber);
+
+      return {
+        testNumber,
+        difficultyTier: tierInfo,
+        unlocked: testNumber <= unlockedUpTo,
+        passed: testAttempts.some((a) => a.passed === 1),
+        attemptCount: testAttempts.length,
+        bestScorePercentage: bestAttempt ? bestAttempt.score_percentage : null,
+        latestAttempt: latestAttempt
+          ? {
+              attemptId: latestAttempt.id,
+              finalScore: latestAttempt.final_score,
+              maxScore: latestAttempt.max_score,
+              scorePercentage: latestAttempt.score_percentage,
+              accuracyPercentage: latestAttempt.accuracy_percentage,
+              passed: latestAttempt.passed === 1,
+              submittedAt: latestAttempt.submitted_at,
+            }
+          : null,
+        cachedLengths: cached.map((c) => ({
+          testId: c.id,
+          questionCount: c.question_count,
+          source: c.source,
+        })),
+      };
+    });
+
+    return {
+      ...meta,
+      unlockedUpTo,
+      passedCount: mockTests.filter((m) => m.passed).length,
+      mockTests,
+    };
+  });
+
+  res.json({
+    tracks,
+    descriptiveTrack: RAJYA_SEVA_MAINS_DESCRIPTIVE,
+    mainsHubStatus: getMainsHubStatuses(userId),
+  });
+});
+
+testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    const {
+      trackId,
+      testNumber,
+      questionCount = 100,
+      forceRegenerate = false,
+    } = req.body as {
+      trackId?: ExamTrackId;
+      testNumber?: number;
+      questionCount?: number;
+      forceRegenerate?: boolean;
+    };
+
+    if (!trackId || !VALID_TRACKS.includes(trackId)) {
+      res.status(400).json({ error: 'Invalid exam track selected.' });
+      return;
+    }
+
+    const trackMeta = EXAM_TRACKS[trackId];
+    if (trackMeta.mainsHub && !isMainsHubUnlocked(userId, trackMeta.mainsHub)) {
+      const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
+      res.status(403).json({
+        error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
+      });
+      return;
+    }
+
+    const num = Number(testNumber);
+    if (!Number.isInteger(num) || num < 1 || num > 10) {
+      res.status(400).json({ error: 'Mock test number must be between 1 and 10.' });
+      return;
+    }
+
+    const qCount = Number(questionCount);
+    if (!VALID_QUESTION_COUNTS.has(qCount)) {
+      res.status(400).json({ error: 'Question count must be 25, 50, 100, or 150.' });
+      return;
+    }
+
+    const unlockedUpTo = getUnlockedUpTo(userId, trackId);
+    if (num > unlockedUpTo) {
+      const passReq = EXAM_TRACKS[trackId].passingPercentage;
+      res.status(403).json({
+        error: `Mock Test ${num} is locked. Score at least ${passReq}% in Mock Test ${num - 1} to unlock it.`,
+      });
+      return;
+    }
+
+    const { apiKey } = resolveGeminiApiKey();
+
+    const existing = db
+      .prepare(
+        `SELECT id, duration_minutes, source, questions_json, created_at
+         FROM mock_tests
+         WHERE user_id = ? AND track_id = ? AND test_number = ? AND question_count = ?
+         ORDER BY created_at DESC
+         LIMIT 1`
+      )
+      .get(userId, trackId, num, qCount) as
+      | {
+          id: string;
+          duration_minutes: number;
+          source: string;
+          questions_json: string;
+          created_at: string;
+        }
+      | undefined;
+
+    if (existing && !forceRegenerate) {
+      const questions = JSON.parse(existing.questions_json) as McqQuestion[];
+      res.json({
+        testId: existing.id,
+        trackId,
+        trackTitle: EXAM_TRACKS[trackId].title,
+        testNumber: num,
+        difficultyTier: getDifficultyTierInfo(num),
+        questionCount: qCount,
+        durationMinutes: existing.duration_minutes,
+        source: existing.source,
+        cached: true,
+        questions: sanitizeQuestionsForExam(questions),
+      });
+      return;
+    }
+
+    let questions: McqQuestion[];
+    let source: 'gemini_ai' | 'curated_fallback';
+
+    // Cross-user anti-cheat exclusion: fetch any existing papers for this (track_id, test_number) generated for other users
+    const peerPapers = db
+      .prepare(
+        `SELECT questions_json FROM mock_tests
+         WHERE user_id != ? AND track_id = ? AND test_number = ?
+         ORDER BY created_at DESC`
+      )
+      .all(userId, trackId, num) as { questions_json: string }[];
+
+    const excludedStems = new Set<string>();
+    const excludedQuestions: { subject: string; topic: string; stem: string }[] = [];
+    for (const row of peerPapers) {
+      try {
+        const peerQs = JSON.parse(row.questions_json) as McqQuestion[];
+        for (const pq of peerQs) {
+          const stem = pq.question?.en?.trim();
+          if (stem && !excludedStems.has(stem)) {
+            excludedStems.add(stem);
+            excludedQuestions.push({
+              subject: pq.subject,
+              topic: pq.topic,
+              stem,
+            });
+          }
+        }
+      } catch {
+        // ignore malformed peer JSON
+      }
+    }
+
+    const generationSeed =
+      Math.abs((userId * 1000003 + num * 7919 + Date.now()) % 2147483647) || 1;
+
+    if (apiKey) {
+      // Pull recent PYQ focus hints if user analyzed any PYQs for this track
+      const pyqRows = db
+        .prepare(
+          `SELECT analysis_json FROM pyq_analyses WHERE user_id = ? AND track_id = ? ORDER BY id DESC LIMIT 2`
+        )
+        .all(userId, trackId) as { analysis_json: string }[];
+
+      const hints: string[] = [];
+      for (const r of pyqRows) {
+        try {
+          const parsed = JSON.parse(r.analysis_json) as {
+            highFrequencyTopics?: { subject: string; topic: string }[];
+          };
+          for (const t of parsed.highFrequencyTopics || []) {
+            hints.push(`${t.subject}: ${t.topic}`);
+          }
+        } catch {
+          // ignore malformed saved analysis
+        }
+      }
+
+      try {
+        questions = await generateMockTestWithGemini({
+          apiKey,
+          trackId,
+          testNumber: num,
+          questionCount: qCount,
+          pyqFocusHints: hints,
+          excludedQuestions,
+          seed: generationSeed,
+        });
+        source = 'gemini_ai';
+      } catch (geminiErr) {
+        // Log detailed Gemini/quota error ONLY in backend terminal console — never send raw JSON to client UI
+        console.error('Gemini generation error, falling back to curated PYQ bank:', geminiErr);
+        questions = buildFallbackQuestions(trackId, num, qCount, {
+          excludedStems,
+          seed: generationSeed,
+        });
+        source = 'curated_fallback';
+      }
+    } else {
+      questions = buildFallbackQuestions(trackId, num, qCount, {
+        excludedStems,
+        seed: generationSeed,
+      });
+      source = 'curated_fallback';
+    }
+
+    const testId = crypto.randomUUID();
+    const durationMinutes = getDurationMinutes(trackId, qCount);
+    const now = new Date().toISOString();
+
+    if (existing) {
+      // Keep older attempts linked to previous testId; simply insert fresh testId or reuse if unattempted
+      const attemptExists = db
+        .prepare(`SELECT 1 FROM test_attempts WHERE mock_test_id = ? LIMIT 1`)
+        .get(existing.id);
+
+      if (!attemptExists) {
+        db.prepare(`DELETE FROM mock_tests WHERE id = ?`).run(existing.id);
+      }
+    }
+
+    db.prepare(
+      `INSERT INTO mock_tests (id, user_id, track_id, test_number, question_count, difficulty_tier, duration_minutes, source, questions_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      testId,
+      userId,
+      trackId,
+      num,
+      qCount,
+      num,
+      durationMinutes,
+      source,
+      JSON.stringify(questions),
+      now
+    );
+
+    res.json({
+      testId,
+      trackId,
+      trackTitle: EXAM_TRACKS[trackId].title,
+      testNumber: num,
+      difficultyTier: getDifficultyTierInfo(num),
+      questionCount: qCount,
+      durationMinutes,
+      source,
+      cached: false,
+      questions: sanitizeQuestionsForExam(questions),
+    });
+  } catch (err) {
+    console.error('Start test error:', err);
+    res.status(500).json({ error: 'Failed to prepare mock test.' });
+  }
+});
+
+testsRouter.get('/tests/:testId', requireAuth, (req: AuthenticatedRequest, res) => {
+  const testId = String(req.params.testId);
+  const row = db
+    .prepare(
+      `SELECT id, track_id, test_number, question_count, duration_minutes, source, questions_json
+       FROM mock_tests
+       WHERE id = ? AND user_id = ?`
+    )
+    .get(testId, req.user!.id) as
+    | {
+        id: string;
+        track_id: ExamTrackId;
+        test_number: number;
+        question_count: number;
+        duration_minutes: number;
+        source: string;
+        questions_json: string;
+      }
+    | undefined;
+
+  if (!row) {
+    res.status(404).json({ error: 'Mock test not found.' });
+    return;
+  }
+
+  const trackMeta = EXAM_TRACKS[row.track_id];
+  if (trackMeta?.mainsHub && !isMainsHubUnlocked(req.user!.id, trackMeta.mainsHub)) {
+    const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
+    res.status(403).json({
+      error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
+    });
+    return;
+  }
+
+  const questions = JSON.parse(row.questions_json) as McqQuestion[];
+  res.json({
+    testId: row.id,
+    trackId: row.track_id,
+    trackTitle: EXAM_TRACKS[row.track_id].title,
+    testNumber: row.test_number,
+    difficultyTier: getDifficultyTierInfo(row.test_number),
+    questionCount: row.question_count,
+    durationMinutes: row.duration_minutes,
+    source: row.source,
+    cached: true,
+    questions: sanitizeQuestionsForExam(questions),
+  });
+});
+
+testsRouter.post('/tests/:testId/submit', requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    const testId = String(req.params.testId);
+    const { answers = {}, timeTakenSeconds = 0 } = req.body as {
+      answers?: Record<string, number | null>;
+      timeTakenSeconds?: number;
+    };
+
+    const testRow = db
+      .prepare(
+        `SELECT id, track_id, test_number, question_count, duration_minutes, source, questions_json
+         FROM mock_tests
+         WHERE id = ? AND user_id = ?`
+      )
+      .get(testId, userId) as
+      | {
+          id: string;
+          track_id: ExamTrackId;
+          test_number: number;
+          question_count: number;
+          duration_minutes: number;
+          source: string;
+          questions_json: string;
+        }
+      | undefined;
+
+    if (!testRow) {
+      res.status(404).json({ error: 'Mock test not found.' });
+      return;
+    }
+
+    const trackMeta = EXAM_TRACKS[testRow.track_id];
+    if (trackMeta?.mainsHub && !isMainsHubUnlocked(userId, trackMeta.mainsHub)) {
+      const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
+      res.status(403).json({
+        error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
+      });
+      return;
+    }
+
+    const questions = JSON.parse(testRow.questions_json) as McqQuestion[];
+    const score = evaluateAttempt(testRow.track_id, questions, answers);
+
+    const currentUnlocked = getUnlockedUpTo(userId, testRow.track_id);
+    let unlockedNextTest: number | null = null;
+
+    if (score.passed && testRow.test_number === currentUnlocked && testRow.test_number < 10) {
+      unlockedNextTest = testRow.test_number + 1;
+      db.prepare(
+        `UPDATE track_progress SET unlocked_up_to = ?, updated_at = ? WHERE user_id = ? AND track_id = ?`
+      ).run(unlockedNextTest, new Date().toISOString(), userId, testRow.track_id);
+    }
+
+    const submittedAt = new Date().toISOString();
+    const insertResult = db
+      .prepare(
+        `INSERT INTO test_attempts (
+          user_id, mock_test_id, track_id, test_number, question_count, answers_json,
+          total_correct, total_incorrect, total_unattempted,
+          positive_marks, negative_marks, final_score, max_score,
+          score_percentage, accuracy_percentage, passed, unlocked_next_test,
+          subject_breakdown_json, time_taken_seconds, submitted_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        userId,
+        testRow.id,
+        testRow.track_id,
+        testRow.test_number,
+        testRow.question_count,
+        JSON.stringify(answers),
+        score.totalCorrect,
+        score.totalIncorrect,
+        score.totalUnattempted,
+        score.positiveMarks,
+        score.negativeMarks,
+        score.finalScore,
+        score.maxScore,
+        score.scorePercentage,
+        score.accuracyPercentage,
+        score.passed ? 1 : 0,
+        unlockedNextTest,
+        JSON.stringify(score.subjectBreakdown),
+        Math.max(0, Math.round(timeTakenSeconds)),
+        submittedAt
+      );
+
+    const attemptId = Number(insertResult.lastInsertRowid);
+    let unlockedMainsHub: {
+      id: string;
+      title: string;
+      marathiTitle: string;
+    } | null = null;
+
+    if (score.passed) {
+      const newlyUnlockedHubId = unlockMainsHubForPrelimsPass(
+        userId,
+        testRow.track_id,
+        testRow.test_number,
+        attemptId
+      );
+      if (newlyUnlockedHubId) {
+        const hubMeta = MAINS_HUB_META[newlyUnlockedHubId];
+        unlockedMainsHub = {
+          id: hubMeta.id,
+          title: hubMeta.title,
+          marathiTitle: hubMeta.marathiTitle,
+        };
+      }
+    }
+
+    const reviewQuestions = questions.map((q) => {
+      const selected = answers[q.id] ?? null;
+      const status =
+        selected === null || selected === undefined
+          ? 'unattempted'
+          : selected === q.correctOptionIndex
+          ? 'correct'
+          : 'incorrect';
+      return {
+        ...q,
+        selectedOptionIndex: selected,
+        status,
+      };
+    });
+
+    res.json({
+      attemptId,
+      testId: testRow.id,
+      trackId: testRow.track_id,
+      trackTitle: EXAM_TRACKS[testRow.track_id].title,
+      testNumber: testRow.test_number,
+      source: testRow.source,
+      timeTakenSeconds: Math.max(0, Math.round(timeTakenSeconds)),
+      submittedAt,
+      unlockedNextTest,
+      unlockedMainsHub,
+      score,
+      questions: reviewQuestions,
+    });
+  } catch (err) {
+    console.error('Submit attempt error:', err);
+    res.status(500).json({ error: 'Failed to submit test attempt.' });
+  }
+});
+
+testsRouter.get('/attempts/:attemptId', requireAuth, (req: AuthenticatedRequest, res) => {
+  const attemptId = Number(req.params.attemptId);
+  const row = db
+    .prepare(
+      `SELECT a.*, m.questions_json, m.source
+       FROM test_attempts a
+       JOIN mock_tests m ON m.id = a.mock_test_id
+       WHERE a.id = ? AND a.user_id = ?`
+    )
+    .get(attemptId, req.user!.id) as
+    | {
+        id: number;
+        mock_test_id: string;
+        track_id: ExamTrackId;
+        test_number: number;
+        question_count: number;
+        answers_json: string;
+        total_correct: number;
+        total_incorrect: number;
+        total_unattempted: number;
+        positive_marks: number;
+        negative_marks: number;
+        final_score: number;
+        max_score: number;
+        score_percentage: number;
+        accuracy_percentage: number;
+        passed: number;
+        unlocked_next_test: number | null;
+        subject_breakdown_json: string;
+        time_taken_seconds: number;
+        submitted_at: string;
+        questions_json: string;
+        source: string;
+      }
+    | undefined;
+
+  if (!row) {
+    res.status(404).json({ error: 'Attempt not found.' });
+    return;
+  }
+
+  const questions = JSON.parse(row.questions_json) as McqQuestion[];
+  const answers = JSON.parse(row.answers_json) as Record<string, number | null>;
+  const trackMeta = EXAM_TRACKS[row.track_id];
+
+  const reviewQuestions = questions.map((q) => {
+    const selected = answers[q.id] ?? null;
+    const status =
+      selected === null || selected === undefined
+        ? 'unattempted'
+        : selected === q.correctOptionIndex
+        ? 'correct'
+        : 'incorrect';
+    return {
+      ...q,
+      selectedOptionIndex: selected,
+      status,
+    };
+  });
+
+  res.json({
+    attemptId: row.id,
+    testId: row.mock_test_id,
+    trackId: row.track_id,
+    trackTitle: trackMeta.title,
+    testNumber: row.test_number,
+    source: row.source,
+    timeTakenSeconds: row.time_taken_seconds,
+    submittedAt: row.submitted_at,
+    unlockedNextTest: row.unlocked_next_test,
+    score: {
+      trackId: row.track_id,
+      totalQuestions: row.question_count,
+      totalCorrect: row.total_correct,
+      totalIncorrect: row.total_incorrect,
+      totalUnattempted: row.total_unattempted,
+      marksPerCorrect: trackMeta.marksPerCorrect,
+      negativeMarksPerIncorrect: trackMeta.negativeMarksPerIncorrect,
+      positiveMarks: row.positive_marks,
+      negativeMarks: row.negative_marks,
+      finalScore: row.final_score,
+      maxScore: row.max_score,
+      scorePercentage: row.score_percentage,
+      accuracyPercentage: row.accuracy_percentage,
+      passed: row.passed === 1,
+      passingPercentage: trackMeta.passingPercentage,
+      subjectBreakdown: JSON.parse(row.subject_breakdown_json),
+    },
+    questions: reviewQuestions,
+  });
+});
+
+testsRouter.get('/attempts', requireAuth, (req: AuthenticatedRequest, res) => {
+  const trackId = typeof req.query.trackId === 'string' ? req.query.trackId.trim() : '';
+  const testNumberParam =
+    typeof req.query.testNumber === 'string' && req.query.testNumber.trim()
+      ? Number(req.query.testNumber)
+      : null;
+
+  let sql = `
+    SELECT id, track_id, test_number, question_count, final_score, max_score,
+           score_percentage, accuracy_percentage, passed, subject_breakdown_json,
+           time_taken_seconds, submitted_at
+    FROM test_attempts
+    WHERE user_id = ?`;
+  const params: (string | number)[] = [req.user!.id];
+
+  if (trackId) {
+    sql += ` AND track_id = ?`;
+    params.push(trackId);
+  }
+  if (testNumberParam !== null && Number.isInteger(testNumberParam)) {
+    sql += ` AND test_number = ?`;
+    params.push(testNumberParam);
+  }
+
+  sql += ` ORDER BY id ASC LIMIT 200`;
+
+  const rows = db.prepare(sql).all(...params) as {
+    id: number;
+    track_id: ExamTrackId;
+    test_number: number;
+    question_count: number;
+    final_score: number;
+    max_score: number;
+    score_percentage: number;
+    accuracy_percentage: number;
+    passed: number;
+    subject_breakdown_json: string;
+    time_taken_seconds: number;
+    submitted_at: string;
+  }[];
+
+  res.json({
+    attempts: rows.map((r) => {
+      let subjectBreakdown = [];
+      try {
+        subjectBreakdown = JSON.parse(r.subject_breakdown_json || '[]');
+      } catch {
+        subjectBreakdown = [];
+      }
+      return {
+        attemptId: r.id,
+        trackId: r.track_id,
+        trackTitle: EXAM_TRACKS[r.track_id]?.title ?? r.track_id,
+        trackMarathiTitle: EXAM_TRACKS[r.track_id]?.marathiTitle ?? r.track_id,
+        testNumber: r.test_number,
+        questionCount: r.question_count,
+        finalScore: r.final_score,
+        maxScore: r.max_score,
+        scorePercentage: r.score_percentage,
+        accuracyPercentage: r.accuracy_percentage,
+        passed: r.passed === 1,
+        subjectBreakdown,
+        timeTakenSeconds: r.time_taken_seconds,
+        submittedAt: r.submitted_at,
+      };
+    }),
+  });
+});

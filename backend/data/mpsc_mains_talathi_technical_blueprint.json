@@ -1,0 +1,1529 @@
+{
+  "version": "2026.2",
+  "description": "Post-wise MPSC Group C Mains (20 May 2026 Scheme), Group B Mains (PSI/STI/ASO/Sub-Registrar), Technical Services (incl. AMVI 150 Qs), and Rajya Seva Descriptive Mains Blueprint",
+  "tracks": {
+    "gc_clerk_p1": {
+      "id": "gc_clerk_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "clerk_bailiff",
+      "post_label": "Clerk-Typist & Bailiff Mains",
+      "post_badge": "Common Paper 1 & 2 (400 Marks) + Typing Skill Test",
+      "paper_label": "Paper 1: Marathi (50) & English (50)",
+      "title": "Clerk-Typist & Bailiff Mains — Paper 1",
+      "marathi_title": "लिपिक-टंकलेखक व बेलिफ मुख्य परीक्षा — पेपर १ (मराठी ५० + इंग्रजी ५०)",
+      "subtitle": "Marathi 50 Qs (12th) + English 50 Qs (Degree) | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह (५० प्रश्न • १२वी दर्जा)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "संधी, समास (तत्पुरुष, द्वंद्व, बहुव्रीही, अव्ययीभाव), विभक्ती व कारकार्थ",
+            "प्रयोग (कर्तरी, कर्मणी, भावे, संकीर्ण), काळ, वाक्यांचे प्रकार",
+            "शुद्धलेखन नियम, विरामचिन्हे, अलंकार, शब्दसिद्धी",
+            "समानार्थी, विरुद्धार्थी, वाक्प्रचार, म्हणी व उताऱ्यावरील आकलन"
+          ],
+          "standard_reference_sources": ["मो. रा. वाळंबे — सुगम मराठी व्याकरण", "बाळासाहेब शिंदे"],
+          "common_mpsc_traps": ["सकर्मक भावे व कर्मणी प्रयोगातील सूक्ष्म फरक", "शुद्धलेखनाचे अपवाद"],
+          "pyq_trend_note": "MPSC 2026 Group C Common Paper 1: 50 Marathi questions at HSC (12th) standard."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन (५० प्रश्न • पदवी दर्जा)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Parts of Speech, Tenses, Active/Passive Voice, Direct/Indirect Speech",
+            "Clauses (Noun, Adjective, Adverb), Synthesis & Transformation",
+            "Synonyms, Antonyms, Idioms, Phrases, One-Word Substitution & Comprehension"
+          ],
+          "standard_reference_sources": ["Wren & Martin", "M. J. Shaikh"],
+          "common_mpsc_traps": ["Subjunctive mood, conditional clauses, negative question tags"],
+          "pyq_trend_note": "MPSC 2026 Group C Common Paper 1: 50 English questions at Degree standard."
+        }
+      ]
+    },
+    "gc_clerk_p2": {
+      "id": "gc_clerk_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "clerk_bailiff",
+      "post_label": "Clerk-Typist & Bailiff Mains",
+      "paper_label": "Paper 2: GS, Maths/Stats, ICT, RTI & RTS",
+      "title": "Clerk-Typist & Bailiff Mains — Paper 2",
+      "marathi_title": "लिपिक-टंकलेखक व बेलिफ मुख्य परीक्षा — पेपर २ (GS, गणित, ICT, RTI व RTS)",
+      "subtitle": "GS, Maths/Stats, ICT, RTI 2005 & RTS 2015 | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "General Studies (History, Geo & Polity)",
+          "marathi_name": "सामान्य अध्ययन (इतिहास, भूगोल व राज्यशास्त्र)",
+          "target_questions": 30,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Maharashtra Social Reformers, Samyukta Maharashtra & State Geography",
+            "Indian Constitution, Fundamental Rights, State Executive & Panchayati Raj"
+          ],
+          "standard_reference_sources": ["Balbharati", "M. Laxmikanth", "A. B. Savadi"],
+          "common_mpsc_traps": ["Swapping district administrative boundaries and constitutional articles"],
+          "pyq_trend_note": "Covers Maharashtra-focused History, Geography, and Polity."
+        },
+        {
+          "subject": "RTI 2005 & Maharashtra RTS Act 2015",
+          "marathi_name": "माहितीचा अधिकार (२००५) व लोकसेवा हक्क कायदा (२०१५)",
+          "target_questions": 20,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "RTI Act 2005: Sections 4, 6, 7 (30 days / 48 hrs), 8, 19, 20 (Penalties)",
+            "Maharashtra RTS Act 2015: Designated Officer, First/Second Appeal, Commission Tenure"
+          ],
+          "standard_reference_sources": ["RTI 2005 Bare Act", "Maharashtra RTS 2015 Bare Act"],
+          "common_mpsc_traps": ["Exact section numbers and penalty thresholds"],
+          "pyq_trend_note": "High-scoring statutory section questions."
+        },
+        {
+          "subject": "ICT & Office Automation",
+          "marathi_name": "माहिती व संप्रेषण तंत्रज्ञान (ICT)",
+          "target_questions": 20,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "MS Office, Shortcuts, Networking, Cyber Security, IT Act 2000",
+            "Maharashtra E-Governance (Aaple Sarkar, MahaIT, DigiLocker)"
+          ],
+          "standard_reference_sources": ["IT Act 2000", "MahaIT Portal"],
+          "common_mpsc_traps": ["IT Act Sec 66C vs 66E and OSI layer protocols"],
+          "pyq_trend_note": "Combines office computing with IT Act and e-governance."
+        },
+        {
+          "subject": "Maths, Statistics & Reasoning",
+          "marathi_name": "अंकगणित, सांख्यिकी व बुद्धिमत्ता चाचणी",
+          "target_questions": 20,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Mean, Median, Mode, Standard Deviation, Data Interpretation",
+            "Percentage, Ratio, Profit-Loss, Time & Work, Number Series"
+          ],
+          "standard_reference_sources": ["MPSC Group C Mains PYQs"],
+          "common_mpsc_traps": ["Mean-Median-Mode empirical relation (Mode = 3 Median - 2 Mean)"],
+          "pyq_trend_note": "Includes elementary statistics alongside quantitative aptitude."
+        },
+        {
+          "subject": "Current Affairs",
+          "marathi_name": "चालू घडामोडी",
+          "target_questions": 10,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "Maharashtra Govt Schemes, GRs, Awards & National Appointments (last 12-15 months)"
+          ],
+          "standard_reference_sources": ["PIB", "MahaNews / Lokrajya"],
+          "common_mpsc_traps": ["Mixing scheme launch years and eligibility criteria"],
+          "pyq_trend_note": "Grounded in latest 12-15 months Maharashtra & National affairs."
+        }
+      ]
+    },
+    "gc_tax_p1": {
+      "id": "gc_tax_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "tax_assistant",
+      "post_label": "Tax Assistant Mains",
+      "paper_label": "Paper 1: Common Languages (Marathi & English)",
+      "title": "Tax Assistant Mains — Paper 1 (Languages)",
+      "marathi_title": "कर सहायक मुख्य परीक्षा — पेपर १ (मराठी व इंग्रजी)",
+      "subtitle": "Marathi 50 Qs + English 50 Qs | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["प्रयोग, समास, संधी, अलंकार, शुद्धलेखन, म्हणी व उतारा"],
+          "standard_reference_sources": ["मो. रा. वाळंबे"],
+          "common_mpsc_traps": ["अर्थानुसार वाक्य रूपांतर व समास भेद"],
+          "pyq_trend_note": "Standard 50-question MPSC Mains Marathi section."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["Clauses, Voice, Narration, Error Spotting, Idioms, Comprehension"],
+          "standard_reference_sources": ["Wren & Martin", "Pal & Suri"],
+          "common_mpsc_traps": ["Subtle preposition & tense-sequence traps"],
+          "pyq_trend_note": "Standard 50-question MPSC Mains English section."
+        }
+      ]
+    },
+    "gc_tax_p2": {
+      "id": "gc_tax_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "tax_assistant",
+      "post_label": "Tax Assistant Mains",
+      "paper_label": "Paper 2: Book-keeping, Accountancy, GST & Economy",
+      "title": "Tax Assistant Mains — Paper 2 (Accounts, GST & GS)",
+      "marathi_title": "कर सहायक मुख्य परीक्षा — पेपर २ (पुस्तपालन, लेखाकर्म, GST व अर्थव्यवस्था)",
+      "subtitle": "Book-keeping, Accountancy, GST, Economic Reforms & Aptitude | 200 Marks | 60 mins",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Book-keeping & Accountancy",
+          "marathi_name": "पुस्तपालन व लेखाकर्म",
+          "target_questions": 30,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Double Entry System, Journal, Ledger, Trial Balance, Bank Reconciliation",
+            "Depreciation (SLM vs WDV), Partnership Accounts & Final Accounts Adjustments"
+          ],
+          "standard_reference_sources": ["Balbharati Std 11 & 12 Book-keeping & Accountancy"],
+          "common_mpsc_traps": ["Golden rules of Real/Personal/Nominal accounts and prepaid/outstanding adjustments"],
+          "pyq_trend_note": "Core Tax Assistant differentiator drawn directly from Std 11-12 Commerce."
+        },
+        {
+          "subject": "GST, Taxation & Economic Reforms",
+          "marathi_name": "वस्तू व सेवा कर (GST), करप्रणाली व आर्थिक सुधारणा",
+          "target_questions": 30,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "GST Council (Art 279A), CGST/SGST/IGST, Input Tax Credit (ITC) & E-Way Bill",
+            "LPG Reforms 1991, Direct vs Indirect Taxes, Finance Commission & Union/MH Budget"
+          ],
+          "standard_reference_sources": ["CBIC GST Overview", "Maharashtra Economic Survey"],
+          "common_mpsc_traps": ["101st Constitutional Amendment clauses and GST Council voting share (1/3 Centre + 2/3 States)"],
+          "pyq_trend_note": "Uses Google Search grounding for latest GST Council decisions & tax collections."
+        },
+        {
+          "subject": "GS, RTI/RTS & ICT",
+          "marathi_name": "सामान्य अध्ययन, माहिती अधिकार व ICT",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "RTI Act 2005, Maharashtra RTS Act 2015, Indian Polity & Maharashtra Geography"
+          ],
+          "standard_reference_sources": ["M. Laxmikanth", "Bare Acts"],
+          "common_mpsc_traps": ["Statutory appeal hierarchies in RTI & RTS"],
+          "pyq_trend_note": "Tests administrative acts alongside static GS."
+        },
+        {
+          "subject": "Quantitative Aptitude & Reasoning",
+          "marathi_name": "अंकगणित व बुद्धिमत्ता चाचणी",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": ["Percentage, Profit & Loss, Tax/Discount calculations, DI & Ratios"],
+          "standard_reference_sources": ["MPSC Tax Assistant PYQs"],
+          "common_mpsc_traps": ["Successive discount and GST inclusive vs exclusive price calculations"],
+          "pyq_trend_note": "Tax & commercial arithmetic focus."
+        }
+      ]
+    },
+    "gc_excise_p1": {
+      "id": "gc_excise_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "excise_industry",
+      "post_label": "Excise SI & Industry Inspector Mains",
+      "paper_label": "Paper 1: Common Languages (Marathi & English)",
+      "title": "Excise SI & Industry Inspector — Paper 1",
+      "marathi_title": "दुय्यम निरीक्षक राज्य उत्पादन शुल्क व उद्योग निरीक्षक — पेपर १",
+      "subtitle": "Marathi 50 Qs + English 50 Qs | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["संधी, समास, प्रयोग, अलंकार, शुद्धलेखन, म्हणी"],
+          "standard_reference_sources": ["मो. रा. वाळंबे"],
+          "common_mpsc_traps": ["शब्दांच्या जाती व विभक्ती कारकार्थ"],
+          "pyq_trend_note": "50 questions following MPSC Mains standard."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["Clauses, Voice, Synthesis, Prepositions, Vocabulary"],
+          "standard_reference_sources": ["Wren & Martin"],
+          "common_mpsc_traps": ["Mood, conditionals, and error spotting"],
+          "pyq_trend_note": "50 questions following MPSC Mains standard."
+        }
+      ]
+    },
+    "gc_excise_p2": {
+      "id": "gc_excise_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "excise_industry",
+      "post_label": "Excise SI & Industry Inspector Mains",
+      "paper_label": "Paper 2: MH Admin, Economy, Science & Acts",
+      "title": "Excise SI & Industry Inspector — Paper 2",
+      "marathi_title": "दुय्यम निरीक्षक राज्य उत्पादन शुल्क व उद्योग निरीक्षक — पेपर २",
+      "subtitle": "MH Admin, Economy, Science & Prohibition/Industrial Acts | 200 Marks | 60 mins",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Maharashtra Administration & Polity",
+          "marathi_name": "महाराष्ट्र प्रशासन व राज्यघटना",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Governor, Council of Ministers, District Admin, Panchayati Raj"],
+          "standard_reference_sources": ["M. Laxmikanth"],
+          "common_mpsc_traps": ["State executive discretionary powers"],
+          "pyq_trend_note": "Focus on state governance & district machinery."
+        },
+        {
+          "subject": "Industrial Economy & Planning",
+          "marathi_name": "औद्योगिक अर्थव्यवस्था व नियोजन",
+          "target_questions": 25,
+          "use_google_search": true,
+          "high_frequency_topics": ["MIDC, MSME Act, Maharashtra Industrial Policy, SEZ & FDI"],
+          "standard_reference_sources": ["Maharashtra Economic Survey", "Kiran Desale"],
+          "common_mpsc_traps": ["MSME turnover/investment classification limits"],
+          "pyq_trend_note": "Uses Google Search grounding for latest Maharashtra industrial policies."
+        },
+        {
+          "subject": "General Science & Chemistry",
+          "marathi_name": "सामान्य विज्ञान व रसायनशास्त्र",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Fermentation, Alcohols/Organic Chemistry, Physics Units & Biology"],
+          "standard_reference_sources": ["State Board Science Std 8-12"],
+          "common_mpsc_traps": ["Distillation, ethanol isomers, and chemical formulas"],
+          "pyq_trend_note": "Special emphasis on organic chemistry & everyday science."
+        },
+        {
+          "subject": "Excise, RTI, RTS & Industrial Acts",
+          "marathi_name": "राज्य उत्पादन शुल्क, RTI, RTS व औद्योगिक कायदे",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Maharashtra Prohibition Act 1949, RTI 2005, RTS 2015, Factories Act 1948"
+          ],
+          "standard_reference_sources": ["Bare Acts"],
+          "common_mpsc_traps": ["Search/seizure powers and licensing authorities"],
+          "pyq_trend_note": "Statutory provisions specific to Excise & Industry inspection."
+        }
+      ]
+    },
+    "gc_techasst_p1": {
+      "id": "gc_techasst_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_assistant",
+      "post_label": "Technical Assistant Mains",
+      "paper_label": "Paper 1: Common Languages (Marathi & English)",
+      "title": "Technical Assistant Mains — Paper 1",
+      "marathi_title": "तांत्रिक सहायक मुख्य परीक्षा — पेपर १ (मराठी व इंग्रजी)",
+      "subtitle": "Marathi 50 Qs + English 50 Qs | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["प्रयोग, समास, संधी, अलंकार, शुद्धलेखन, म्हणी"],
+          "standard_reference_sources": ["मो. रा. वाळंबे"],
+          "common_mpsc_traps": ["शब्दसिद्धी व वाक्यप्रकार"],
+          "pyq_trend_note": "50-question Marathi language paper."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["Clauses, Tenses, Voice, Idioms, Comprehension"],
+          "standard_reference_sources": ["Wren & Martin"],
+          "common_mpsc_traps": ["Conditionals and preposition usage"],
+          "pyq_trend_note": "50-question English language paper."
+        }
+      ]
+    },
+    "gc_techasst_p2": {
+      "id": "gc_techasst_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_assistant",
+      "post_label": "Technical Assistant Mains",
+      "paper_label": "Paper 2: Insurance, IRDA, Statistics & GS",
+      "title": "Technical Assistant Mains — Paper 2",
+      "marathi_title": "तांत्रिक सहायक मुख्य परीक्षा — पेपर २ (विमा, IRDA, सांख्यिकी व सामान्य अध्ययन)",
+      "subtitle": "Insurance, IRDAI Act, Statistics & GS | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Insurance Principles & IRDAI",
+          "marathi_name": "विमा तत्त्वे व IRDAI अधिनियम",
+          "target_questions": 35,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "Principles of Insurance (Utmost Good Faith, Indemnity, Subrogation, Contribution)",
+            "IRDAI Act 1999, Insurance Act 1938, Reinsurance, Life & General Insurance Products"
+          ],
+          "standard_reference_sources": ["IC-01 / IC-02 Insurance Institute of India", "IRDAI Reports"],
+          "common_mpsc_traps": ["Distinguishing Subrogation vs Contribution vs Proximate Cause"],
+          "pyq_trend_note": "Core Insurance & IRDAI regulatory questions."
+        },
+        {
+          "subject": "Statistics & Quantitative Methods",
+          "marathi_name": "सांख्यिकी व परिमाणात्मक पद्धती",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Probability Distributions, Variance, Correlation, Regression & Index Numbers"
+          ],
+          "standard_reference_sources": ["S. C. Gupta Fundamentals of Statistics"],
+          "common_mpsc_traps": ["Properties of correlation coefficient (-1 to +1) and variance scaling"],
+          "pyq_trend_note": "Actuarial & statistical concepts for Technical Assistant."
+        },
+        {
+          "subject": "General Studies, Polity & Economy",
+          "marathi_name": "सामान्य अध्ययन, राज्यशास्त्र व अर्थव्यवस्था",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Polity, MH Geography, Banking & Financial Markets"],
+          "standard_reference_sources": ["M. Laxmikanth", "Ranjan Kolambe"],
+          "common_mpsc_traps": ["Capital market regulators (SEBI vs IRDAI vs PFRDA)"],
+          "pyq_trend_note": "Financial sector & static GS overlap."
+        },
+        {
+          "subject": "RTI/RTS & ICT",
+          "marathi_name": "माहिती अधिकार, लोकसेवा हक्क व ICT",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": ["RTI 2005, Maharashtra RTS 2015, Cyber Security & Database Basics"],
+          "standard_reference_sources": ["Bare Acts & ICT"],
+          "common_mpsc_traps": ["Exact statutory timelines"],
+          "pyq_trend_note": "Administrative laws & IT concepts."
+        }
+      ]
+    },
+    "gc_talathi_p1": {
+      "id": "gc_talathi_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "talathi_mpsc",
+      "post_label": "Gram Mahasul Adhikari / Talathi (MPSC 2026)",
+      "post_badge": "MPSC Group C 2026 Scheme • 400 Marks (Paper 1 & 2) | +2.00 / -0.50",
+      "paper_label": "Paper 1: Marathi (50) & English (50)",
+      "title": "Talathi Mains (MPSC 2026) — Paper 1",
+      "marathi_title": "ग्राम महसूल अधिकारी / तलाठी मुख्य परीक्षा (MPSC २०२६) — पेपर १",
+      "subtitle": "Marathi 50 Qs (12th) + English 50 Qs (Degree) | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह (५० प्रश्न • १२वी दर्जा)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "प्रयोग, समास, संधी, विभक्ती, अलंकार, शुद्धलेखन व विरामचिन्हे",
+            "वाक्प्रचार, म्हणी, शब्दसिद्धी व उताऱ्यावरील आकलन"
+          ],
+          "standard_reference_sources": ["मो. रा. वाळंबे — सुगम मराठी व्याकरण", "बाळासाहेब शिंदे"],
+          "common_mpsc_traps": ["सकर्मक भावे व कर्मणी प्रयोगातील फरक आणि शुद्धलेखनाचे अपवाद"],
+          "pyq_trend_note": "MPSC 20 May 2026 Scheme Common Paper 1: 50 Marathi Qs (12th Std)."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन (५० प्रश्न • पदवी दर्जा)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Clauses, Transformation, Active/Passive Voice, Direct/Indirect Narration",
+            "Error Spotting, Vocabulary, Idioms, Phrases & Passage Comprehension"
+          ],
+          "standard_reference_sources": ["Wren & Martin", "M. J. Shaikh"],
+          "common_mpsc_traps": ["Subjunctive mood, conditional inversions & prepositional idioms"],
+          "pyq_trend_note": "MPSC 20 May 2026 Scheme Common Paper 1: 50 English Qs (Degree Std)."
+        }
+      ]
+    },
+    "gc_talathi_p2": {
+      "id": "gc_talathi_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "talathi_mpsc",
+      "post_label": "Gram Mahasul Adhikari / Talathi (MPSC 2026)",
+      "post_badge": "MPSC Group C 2026 Scheme • 400 Marks (Paper 1 & 2) | +2.00 / -0.50",
+      "paper_label": "Paper 2: GS, MLRC/RTI/RTS, ICT & Intelligence",
+      "title": "Talathi Mains (MPSC 2026) — Paper 2",
+      "marathi_title": "ग्राम महसूल अधिकारी / तलाठी मुख्य परीक्षा (MPSC २०२६) — पेपर २",
+      "subtitle": "GS, MLRC 1966, RTI/RTS, ICT & Intelligence Test | 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "General Studies (History, Geo, Polity & Economy)",
+          "marathi_name": "सामान्य अध्ययन (इतिहास, भूगोल, राज्यशास्त्र व अर्थव्यवस्था)",
+          "target_questions": 40,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Maharashtra Social Reformers, Rural Local Self-Government (73rd Amendment)",
+            "Maharashtra Physical Geography, Rivers, Soil, Agriculture & Budget"
+          ],
+          "standard_reference_sources": ["Balbharati", "A. B. Savadi", "M. Laxmikanth"],
+          "common_mpsc_traps": ["73rd Amendment mandatory vs discretionary provisions"],
+          "pyq_trend_note": "Core MPSC Group C Paper 2 GS spread."
+        },
+        {
+          "subject": "Maharashtra Land Revenue, RTI 2005 & RTS 2015",
+          "marathi_name": "महाराष्ट्र जमीन महसूल संहिता, RTI २००५ व RTS २०१५",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "MLRC 1966: 7/12 Extract, Mutation Entry (Ferfar), Revenue Officers & Appeals",
+            "RTI Act 2005 & Maharashtra Right to Public Services Act 2015 Timelines"
+          ],
+          "standard_reference_sources": ["MLRC 1966 Bare Act", "RTI 2005 & RTS 2015 Bare Acts"],
+          "common_mpsc_traps": ["Appeal limitation days under MLRC vs RTI/RTS"],
+          "pyq_trend_note": "Essential revenue administration & citizen charter acts."
+        },
+        {
+          "subject": "ICT & Current Affairs",
+          "marathi_name": "माहिती व संप्रेषण तंत्रज्ञान (ICT) आणि चालू घडामोडी",
+          "target_questions": 20,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "e-Governance (Mahabhulekh, DigiLocker), MS Office, Cyber Security, IT Act 2000",
+            "Maharashtra & National Schemes, Economy & Reports (last 12 months)"
+          ],
+          "standard_reference_sources": ["PIB / MahaNews", "IT Act 2000"],
+          "common_mpsc_traps": ["Exact portal functions and IT Act section scopes"],
+          "pyq_trend_note": "Search-grounded current affairs & office ICT."
+        },
+        {
+          "subject": "Intelligence Test & Quantitative Aptitude",
+          "marathi_name": "बुद्धिमत्ता चाचणी व अंकगणित",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Series, Coding-Decoding, Blood Relations, Data Interpretation",
+            "Percentage, Ratio, Area/Land Measurement Units (Are/Guntha/Hectare)"
+          ],
+          "standard_reference_sources": ["R. S. Aggarwal", "MPSC CSAT PYQs"],
+          "common_mpsc_traps": ["Unit conversions and statement-conclusion fallacies"],
+          "pyq_trend_note": "MPSC Group C Paper 2 Intelligence Test section."
+        }
+      ]
+    },
+    "tech_prelims": {
+      "id": "tech_prelims",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_services",
+      "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
+      "paper_label": "Technical Prelims (Common)",
+      "title": "MPSC Technical Services — Prelims",
+      "marathi_title": "MPSC तांत्रिक सेवा — पूर्व परीक्षा",
+      "subtitle": "100 Qs | 200 Marks | 120 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 120,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi & English",
+          "marathi_name": "मराठी व इंग्रजी",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["मराठी व्याकरण व English Grammar, Voice, Idioms"],
+          "standard_reference_sources": ["Walimbe & Wren and Martin"],
+          "common_mpsc_traps": ["Direct/Indirect speech and Samas"],
+          "pyq_trend_note": "25 language questions."
+        },
+        {
+          "subject": "General Studies & Current Affairs",
+          "marathi_name": "सामान्य अध्ययन व चालू घडामोडी",
+          "target_questions": 25,
+          "use_google_search": true,
+          "high_frequency_topics": ["Polity, Economy, MH Geography & Current Affairs (last 12-15 months)"],
+          "standard_reference_sources": ["MPSC Technical Prelims PYQs", "PIB"],
+          "common_mpsc_traps": ["Multi-statement Polity & Current Affairs traps"],
+          "pyq_trend_note": "Grounded in latest current affairs via Google Search."
+        },
+        {
+          "subject": "Engineering & General Science Fundamentals",
+          "marathi_name": "मूलभूत विज्ञान व अभियांत्रिकी तत्त्वे",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Applied Physics, Thermodynamics, Materials, ICT & Environment"],
+          "standard_reference_sources": ["NCERT & Engineering Manuals"],
+          "common_mpsc_traps": ["SI unit conversions"],
+          "pyq_trend_note": "Foundational scientific & technical aptitude."
+        },
+        {
+          "subject": "Reasoning & Quantitative Aptitude",
+          "marathi_name": "बौद्धिक चाचणी व अंकगणित",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["DI, Probability, Geometry, Mensuration & Logical Puzzles"],
+          "standard_reference_sources": ["MPSC Technical CSAT PYQs"],
+          "common_mpsc_traps": ["Geometry ratio traps"],
+          "pyq_trend_note": "25 quantitative & reasoning questions."
+        }
+      ]
+    },
+    "tech_mains_civil": {
+      "id": "tech_mains_civil",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_services",
+      "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
+      "paper_label": "Mains: Civil Engineering",
+      "title": "MPSC Technical Mains — Civil Engineering",
+      "marathi_title": "MPSC तांत्रिक मुख्य परीक्षा — स्थापत्य अभियांत्रिकी (Civil)",
+      "subtitle": "100 Qs | 200 Marks | 120 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 120,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Strength of Materials & Structures",
+          "marathi_name": "पदार्थांची ताकद व संरचनात्मक विश्लेषण",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["BMD/SFD, RCC IS 456:2000, Steel IS 800, Structural Analysis"],
+          "standard_reference_sources": ["IS 456:2000, IS 800:2007"],
+          "common_mpsc_traps": ["IS 456 minimum cover and reinforcement limits"],
+          "pyq_trend_note": "IS code clauses & numericals."
+        },
+        {
+          "subject": "Geotechnical & Foundation Engineering",
+          "marathi_name": "भू-तांत्रिक व पाया अभियांत्रिकी",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Phase Relations, Compaction, Terzaghi Consolidation, Bearing Capacity"],
+          "standard_reference_sources": ["Gopal Ranjan & Rao"],
+          "common_mpsc_traps": ["Void ratio vs porosity and effective stress"],
+          "pyq_trend_note": "Soil mechanics numericals."
+        },
+        {
+          "subject": "Fluid Mechanics, Hydrology & Irrigation",
+          "marathi_name": "द्रव यांत्रिकी, जलविज्ञान व सिंचन",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Bernoulli, Open Channel Flow, Duty-Delta, Dams & Spillways"],
+          "standard_reference_sources": ["R. K. Bansal, S. K. Garg"],
+          "common_mpsc_traps": ["Kennedy vs Lacey silt theory"],
+          "pyq_trend_note": "Irrigation & hydraulics focus."
+        },
+        {
+          "subject": "Surveying, Transportation & Environmental",
+          "marathi_name": "सर्वेक्षण, वाहतूक व पर्यावरण",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Levelling, Curves, IRC Geometric Design, BOD/COD & CPM/PERT"],
+          "standard_reference_sources": ["B. C. Punmia, Khanna & Justo"],
+          "common_mpsc_traps": ["Local attraction and superelevation limits"],
+          "pyq_trend_note": "IRC & water quality norms."
+        }
+      ]
+    },
+    "tech_mains_mech_elec": {
+      "id": "tech_mains_mech_elec",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_services",
+      "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
+      "paper_label": "Mains: Mechanical / Electrical",
+      "title": "MPSC Technical Mains — Mechanical / Electrical",
+      "marathi_title": "MPSC तांत्रिक मुख्य परीक्षा — यांत्रिक / विद्युत अभियांत्रिकी",
+      "subtitle": "100 Qs | 200 Marks | 120 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 120,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Thermodynamics, IC Engines & Heat Transfer",
+          "marathi_name": "उष्मागतिकी व उष्णता संक्रमण",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Carnot/Otto/Diesel/Rankine Cycles, Heat Transfer, Refrigeration"],
+          "standard_reference_sources": ["P. K. Nag"],
+          "common_mpsc_traps": ["Otto vs Diesel efficiency comparison"],
+          "pyq_trend_note": "Cycle efficiencies & laws."
+        },
+        {
+          "subject": "Theory of Machines, Design & Manufacturing",
+          "marathi_name": "यंत्र सिद्धांत, डिझाइन व उत्पादन",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Gears, Vibrations, Failure Theories, Casting, Welding, Taylor Tool Life"],
+          "standard_reference_sources": ["S. S. Rattan, Bhandari"],
+          "common_mpsc_traps": ["Von Mises vs Tresca theory"],
+          "pyq_trend_note": "Manufacturing & machine design."
+        },
+        {
+          "subject": "Electrical Circuits, Machines & Power Systems",
+          "marathi_name": "विद्युत परिपथ, यंत्रे व पॉवर सिस्टम्स",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Thevenin, Transformers, Induction/Synchronous Machines, Protection"],
+          "standard_reference_sources": ["Bimbhra, Wadhwa"],
+          "common_mpsc_traps": ["Transformer max efficiency condition"],
+          "pyq_trend_note": "Machines & power systems."
+        },
+        {
+          "subject": "Control Systems, Power Electronics & Measurements",
+          "marathi_name": "नियंत्रण प्रणाली व पॉवर इलेक्ट्रॉनिक्स",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Routh-Hurwitz, Bode Plot, SCR/IGBT Converters & Bridges"],
+          "standard_reference_sources": ["Ogata, Sawhney"],
+          "common_mpsc_traps": ["BIBO stability pole locations"],
+          "pyq_trend_note": "Control stability & measurement."
+        }
+      ]
+    },
+    "tech_mains_agri": {
+      "id": "tech_mains_agri",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_services",
+      "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
+      "paper_label": "Mains: Agriculture",
+      "title": "MPSC Technical Mains — Agriculture",
+      "marathi_title": "MPSC तांत्रिक मुख्य परीक्षा — कृषी सेवा",
+      "subtitle": "100 Qs | 200 Marks | 120 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 120,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Agronomy & Crop Production",
+          "marathi_name": "कृषीविद्या व पीक उत्पादन",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["9 Agro-Climatic Zones of MH, Dryland Farming, Kharif/Rabi Crops"],
+          "standard_reference_sources": ["Reddy & Reddy"],
+          "common_mpsc_traps": ["Critical irrigation stages"],
+          "pyq_trend_note": "Maharashtra cropping systems."
+        },
+        {
+          "subject": "Soil Science & Agricultural Chemistry",
+          "marathi_name": "मृदा विज्ञान व कृषी रसायनशास्त्र",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Vertisols, CEC, NPK & Micronutrient Deficiencies"],
+          "standard_reference_sources": ["D. K. Das"],
+          "common_mpsc_traps": ["Mobile vs immobile nutrient symptoms"],
+          "pyq_trend_note": "Soil chemistry & nutrients."
+        },
+        {
+          "subject": "Genetics, Plant Breeding & Biotechnology",
+          "marathi_name": "आनुवंशिकी व पीक प्रजनन",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Heterosis, Pure-Line Breeding, Seed Tag Colors & GMO"],
+          "standard_reference_sources": ["B. D. Singh"],
+          "common_mpsc_traps": ["Seed tag colors"],
+          "pyq_trend_note": "Breeding & Seed Certification."
+        },
+        {
+          "subject": "Horticulture, Entomology, Pathology & Agri Extension",
+          "marathi_name": "उद्यानविद्या, कीटकशास्त्र व कृषी विस्तार",
+          "target_questions": 25,
+          "use_google_search": true,
+          "high_frequency_topics": ["Pomegranate/Grape/Mango in MH, IPM, MSP & Agri Schemes"],
+          "standard_reference_sources": ["ICAR & MH Agri Bulletins"],
+          "common_mpsc_traps": ["Latest MSP and ICAR research stations in MH"],
+          "pyq_trend_note": "Grounded with latest schemes & MSP."
+        }
+      ]
+    },
+    "tech_mains_forest": {
+      "id": "tech_mains_forest",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_services",
+      "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
+      "paper_label": "Mains: Forest Services",
+      "title": "MPSC Technical Mains — Forest Services",
+      "marathi_title": "MPSC तांत्रिक मुख्य परीक्षा — वनसेवा",
+      "subtitle": "100 Qs | 200 Marks | 120 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 120,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Silviculture & Forest Management",
+          "marathi_name": "वनसंवर्धन व वन व्यवस्थापन",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Champion & Seth 16 Forest Types, Silvicultural Systems, Working Plans"],
+          "standard_reference_sources": ["L. S. Khanna"],
+          "common_mpsc_traps": ["Shelterwood system subtypes"],
+          "pyq_trend_note": "Silviculture fundamentals."
+        },
+        {
+          "subject": "Wildlife Biology & Conservation",
+          "marathi_name": "वन्यजीव जीवशास्त्र व संवर्धन",
+          "target_questions": 25,
+          "use_google_search": true,
+          "high_frequency_topics": ["WPA 1972 (2022 Amendment), MH Tiger Reserves, ISFR Forest Cover"],
+          "standard_reference_sources": ["ISFR Latest, WPA 1972"],
+          "common_mpsc_traps": ["WPA 2022 4-schedule rationalisation"],
+          "pyq_trend_note": "Search grounded for latest ISFR & Tiger Census."
+        },
+        {
+          "subject": "Forest Mensuration, Surveying & Utilization",
+          "marathi_name": "वनमापनशास्त्र व वनोपज उपयोग",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["DBH (1.37m), Quarter Girth, Huber/Smalian/Newton Formulas, NTFPs"],
+          "standard_reference_sources": ["Chaturvedi & Khanna"],
+          "common_mpsc_traps": ["Log volume formulas"],
+          "pyq_trend_note": "Forest mensuration numericals."
+        },
+        {
+          "subject": "Forest Legislation, Policy & Soil/Watershed",
+          "marathi_name": "वन कायदे, धोरणे व मृदा संधारण",
+          "target_questions": 25,
+          "use_google_search": true,
+          "high_frequency_topics": ["IFA 1927, FCA 1980 (2023 Amendment), FRA 2006, NFP 1988"],
+          "standard_reference_sources": ["Bare Acts"],
+          "common_mpsc_traps": ["IFA 1927 Chapter II vs IV sections"],
+          "pyq_trend_note": "Forest acts & latest amendments."
+        }
+      ]
+    },
+    "tech_mains_amvi": {
+      "id": "tech_mains_amvi",
+      "category": "MPSC Mains",
+      "mains_hub": "group_c_mains",
+      "post_id": "technical_services",
+      "post_label": "MPSC Technical Services (AMVI / Engg / Agri / Forest)",
+      "post_badge": "AMVI: 150 Qs | 300 Marks | 90 mins | +2.00 / -0.50",
+      "paper_label": "Mains: AMVI (Assistant Motor Vehicle Inspector)",
+      "title": "MPSC Technical Mains — AMVI (300 Marks)",
+      "marathi_title": "सहायक मोटार वाहन निरीक्षक (AMVI) मुख्य परीक्षा — ३०० गुण",
+      "subtitle": "150 Qs | 300 Marks | 90 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 150,
+      "default_duration_minutes": 90,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Automobile Engineering & Vehicle Systems",
+          "marathi_name": "ऑटोमोबाईल अभियांत्रिकी व वाहन प्रणाली",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "IC Engines (SI/CI, Fuel Injection, BS-VI Emission Control, Turbocharging)",
+            "Transmission, Clutch, Differential, Suspension, Steering, ABS & EV Powertrains"
+          ],
+          "standard_reference_sources": ["Kirpal Singh", "R. B. Gupta"],
+          "common_mpsc_traps": ["BS-VI NOx/PM limits and EV regenerative braking circuits"],
+          "pyq_trend_note": "Core 50-question weightage on automotive mechanical systems."
+        },
+        {
+          "subject": "Motor Vehicles Act 1988 & CMVR 1989",
+          "marathi_name": "मोटार वाहन कायदा १९८८ व केंद्रीय मोटार वाहन नियम १९८९",
+          "target_questions": 30,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "MV Act 1988 (2019 Amendment) Sections: Licensing, Registration, Permits & Penalties",
+            "Central Motor Vehicles Rules (CMVR) 1989 & Maharashtra MVR 1989 Provisions"
+          ],
+          "standard_reference_sources": ["MV Act 1988 Bare Act", "CMVR 1989"],
+          "common_mpsc_traps": ["Exact penalty amounts under MV Amendment Act 2019"],
+          "pyq_trend_note": "High-yield statutory & traffic regulation section."
+        },
+        {
+          "subject": "Thermodynamics, Fluid Mechanics & Strength of Materials",
+          "marathi_name": "ऊष्मागतिकी, द्रव यांत्रिकी व पदार्थांचे सामर्थ्य",
+          "target_questions": 40,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Otto, Diesel & Dual Cycles, Heat Transfer, Refrigeration",
+            "Bernoulli's Theorem, Hydraulic Pumps, Torsion, Bending Moment & Shear Force"
+          ],
+          "standard_reference_sources": ["P. K. Nag", "R. K. Bansal", "R. K. Rajput"],
+          "common_mpsc_traps": ["Efficiency comparisons between Otto and Diesel cycles"],
+          "pyq_trend_note": "Applied mechanical & thermal numericals."
+        },
+        {
+          "subject": "Manufacturing, Metallurgy & Engineering Metrology",
+          "marathi_name": "उत्पादन प्रक्रिया, धातुशास्त्र व मापनशास्त्र",
+          "target_questions": 30,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Iron-Carbon Equilibrium Diagram, Heat Treatment, Casting, Welding & CNC",
+            "Limits, Fits, Tolerances (Hole/Shaft Basis) & Measuring Gauges"
+          ],
+          "standard_reference_sources": ["P. N. Rao", "R. K. Jain"],
+          "common_mpsc_traps": ["Hole basis vs shaft basis tolerance symbols"],
+          "pyq_trend_note": "Precision metrology & workshop metallurgy questions."
+        }
+      ]
+    },
+    "gb_psi_p1": {
+      "id": "gb_psi_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "psi",
+      "post_label": "PSI (Police Sub-Inspector) Mains",
+      "post_badge": "Total 400 Marks Written + Physical Test (100 Marks) + Interview (40 Marks)",
+      "paper_label": "Paper 1: Marathi (50) & English (50)",
+      "title": "PSI Mains — Paper 1 (Marathi & English)",
+      "marathi_title": "पोलीस उपनिरीक्षक (PSI) मुख्य परीक्षा — पेपर १ (मराठी ५० + इंग्रजी ५०)",
+      "subtitle": "400-Mark Pattern | Paper 1: 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["प्रयोग, समास, संधी, अलंकार, शुद्धलेखन, म्हणी व उतारा"],
+          "standard_reference_sources": ["मो. रा. वाळंबे"],
+          "common_mpsc_traps": ["संकीर्ण प्रयोग व अलंकार"],
+          "pyq_trend_note": "PSI Mains Paper 1 Marathi section."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["Clauses, Voice, Narration, Error Spotting, Idioms & Comprehension"],
+          "standard_reference_sources": ["Wren & Martin"],
+          "common_mpsc_traps": ["Subjunctive mood & phrasal verbs"],
+          "pyq_trend_note": "PSI Mains Paper 1 English section."
+        }
+      ]
+    },
+    "gb_psi_p2": {
+      "id": "gb_psi_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "psi",
+      "post_label": "PSI (Police Sub-Inspector) Mains",
+      "post_badge": "Total 400 Marks Written + Physical Test (100 Marks) + Interview (40 Marks)",
+      "paper_label": "Paper 2: GS, Constitution, RTI/RTS, MH History/Geo, ICT & Aptitude",
+      "title": "PSI Mains — Paper 2 (GS, Constitution, Acts & ICT)",
+      "marathi_title": "पोलीस उपनिरीक्षक (PSI) मुख्य परीक्षा — पेपर २ (GS, राज्यघटना, कायदे व ICT)",
+      "subtitle": "Paper 2: 200 Marks | 60 mins | +2.00 / -0.50 | + Physical (100) & Interview (40)",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Constitution, Policing & Human Rights",
+          "marathi_name": "भारतीय राज्यघटना, कायदे व मानवी हक्क",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Fundamental Rights (Art 20, 21, 22 Preventive Detention), Judiciary & State Executive",
+            "Protection of Human Rights Act 1993, Maharashtra Police Act & BNS/BNSS Key Reforms"
+          ],
+          "standard_reference_sources": ["M. Laxmikanth", "Bare Acts"],
+          "common_mpsc_traps": ["Article 22 safeguards vs preventive detention timelines"],
+          "pyq_trend_note": "High focus on rights of arrested persons, Human Rights Act, and Constitution."
+        },
+        {
+          "subject": "RTI 2005 & Maharashtra RTS Act 2015",
+          "marathi_name": "माहितीचा अधिकार (२००५) व लोकसेवा हक्क कायदा (२०१५)",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": ["RTI Sec 7(1), Sec 8 Exemptions, Sec 20 Penalty; RTS 2015 Authorities"],
+          "standard_reference_sources": ["RTI 2005 & RTS 2015 Bare Acts"],
+          "common_mpsc_traps": ["Confusing RTI 2005 and RTS 2015 appellate timelines"],
+          "pyq_trend_note": "Consistent statutory section questions."
+        },
+        {
+          "subject": "Maharashtra History & Geography",
+          "marathi_name": "महाराष्ट्राचा इतिहास व भूगोल",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": ["Social Reformers, Revolutionary Movement, MH Rivers, Ghats & Agriculture"],
+          "standard_reference_sources": ["Anil Kathare", "A. B. Savadi"],
+          "common_mpsc_traps": ["Revolutionary organizations & river tributaries"],
+          "pyq_trend_note": "Maharashtra-focused History & Geography."
+        },
+        {
+          "subject": "ICT & Cyber Crime",
+          "marathi_name": "माहिती तंत्रज्ञान (ICT) व सायबर कायदे",
+          "target_questions": 15,
+          "use_google_search": true,
+          "high_frequency_topics": ["IT Act 2000 (Sec 43, 66C, 66E, 67), Cyber Forensics & Digital Governance"],
+          "standard_reference_sources": ["IT Act 2000", "MahaCyber"],
+          "common_mpsc_traps": ["IT Act section numbers and punishment limits"],
+          "pyq_trend_note": "Cyber crime & IT Act provisions."
+        },
+        {
+          "subject": "Aptitude, Reasoning & Current Affairs",
+          "marathi_name": "बुद्धिमत्ता चाचणी व चालू घडामोडी",
+          "target_questions": 20,
+          "use_google_search": true,
+          "high_frequency_topics": ["Puzzles, Blood Relations, DI, MH Schemes & National Security Updates"],
+          "standard_reference_sources": ["PIB", "MPSC PSI Mains PYQs"],
+          "common_mpsc_traps": ["Multi-statement current affairs traps"],
+          "pyq_trend_note": "Search-grounded current affairs + speed reasoning."
+        }
+      ]
+    },
+    "gb_sti_p1": {
+      "id": "gb_sti_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "sti",
+      "post_label": "STI (State Tax Inspector) Mains",
+      "paper_label": "Paper 1: Marathi (50) & English (50)",
+      "title": "STI Mains — Paper 1 (Marathi & English)",
+      "marathi_title": "राज्य कर निरीक्षक (STI) मुख्य परीक्षा — पेपर १ (मराठी ५० + इंग्रजी ५०)",
+      "subtitle": "400-Mark Pattern | Paper 1: 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["प्रयोग, समास, संधी, अलंकार, शुद्धलेखन, म्हणी"],
+          "standard_reference_sources": ["मो. रा. वाळंबे"],
+          "common_mpsc_traps": ["अर्थानुसार वाक्य रूपांतर"],
+          "pyq_trend_note": "Standard Group B Paper 1 Marathi."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["Clauses, Voice, Narration, Idioms & Comprehension"],
+          "standard_reference_sources": ["Wren & Martin"],
+          "common_mpsc_traps": ["Conditional clauses & error spotting"],
+          "pyq_trend_note": "Standard Group B Paper 1 English."
+        }
+      ]
+    },
+    "gb_sti_p2": {
+      "id": "gb_sti_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "sti",
+      "post_label": "STI (State Tax Inspector) Mains",
+      "paper_label": "Paper 2: Public Finance, GST, Economics & Planning",
+      "title": "STI Mains — Paper 2 (Economics, GST & GS)",
+      "marathi_title": "राज्य कर निरीक्षक (STI) मुख्य परीक्षा — पेपर २ (सार्वजनिक वित्त, GST व अर्थशास्त्र)",
+      "subtitle": "Extra PYQ Weightage on Public Finance, GST, Economics & Planning | 200 Marks | 60 mins",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Public Finance, GST & Fiscal Policy",
+          "marathi_name": "सार्वजनिक वित्त, GST व राजकोषीय धोरण",
+          "target_questions": 35,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "GST Structure (CGST/SGST/IGST/Compensation Cess), GST Council Art 279A",
+            "15th & 16th Finance Commission, FRBM Act, Fiscal/Revenue/Primary Deficit & MH Budget"
+          ],
+          "standard_reference_sources": ["Kiran Desale", "Ranjan Kolambe", "MH Economic Survey"],
+          "common_mpsc_traps": ["Swapping vertical/horizontal Finance Commission devolution weights"],
+          "pyq_trend_note": "Core STI high-weightage domain: Public Finance & GST."
+        },
+        {
+          "subject": "Macroeconomics, Planning & RBI",
+          "marathi_name": "समग्र अर्थशास्त्र, नियोजन व RBI",
+          "target_questions": 25,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "Five Year Plans, NITI Aayog, Poverty Committees, Monetary Policy & BoP/WTO"
+          ],
+          "standard_reference_sources": ["Ramesh Singh", "Economic Survey"],
+          "common_mpsc_traps": ["BoP Current vs Capital account classification"],
+          "pyq_trend_note": "Heavy conceptual and Economic Survey questions."
+        },
+        {
+          "subject": "Polity, RTI/RTS & ICT",
+          "marathi_name": "राज्यघटना, RTI/RTS व संगणक (ICT)",
+          "target_questions": 20,
+          "use_google_search": false,
+          "high_frequency_topics": ["Money Bills (Art 110 & 198), CAG, RTI 2005, RTS 2015 & ICT"],
+          "standard_reference_sources": ["M. Laxmikanth", "Bare Acts"],
+          "common_mpsc_traps": ["Art 110 vs Art 117 Financial Bills"],
+          "pyq_trend_note": "Financial polity & statutory acts."
+        },
+        {
+          "subject": "Maharashtra History, Geography & Aptitude",
+          "marathi_name": "महाराष्ट्राचा इतिहास, भूगोल व बुद्धिमत्ता",
+          "target_questions": 20,
+          "use_google_search": false,
+          "high_frequency_topics": ["MH Reformers, Industrial Belts, DI & Quantitative Aptitude"],
+          "standard_reference_sources": ["A. B. Savadi", "Anil Kathare"],
+          "common_mpsc_traps": ["Economic geography & DI calculation speed"],
+          "pyq_trend_note": "Balanced GS & Aptitude support."
+        }
+      ]
+    },
+    "gb_aso_p1": {
+      "id": "gb_aso_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "aso",
+      "post_label": "ASO (Assistant Section Officer) Mains",
+      "paper_label": "Paper 1: Marathi (50) & English (50)",
+      "title": "ASO Mains — Paper 1 (Marathi & English)",
+      "marathi_title": "सहायक कक्ष अधिकारी (ASO) मुख्य परीक्षा — पेपर १ (मराठी ५० + इंग्रजी ५०)",
+      "subtitle": "400-Mark Pattern | Paper 1: 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["प्रयोग, समास, संधी, अलंकार, शुद्धलेखन, म्हणी"],
+          "standard_reference_sources": ["मो. रा. वाळंबे"],
+          "common_mpsc_traps": ["प्रयोग व समास भेद"],
+          "pyq_trend_note": "Standard Group B Paper 1 Marathi."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["Clauses, Voice, Narration, Idioms & Comprehension"],
+          "standard_reference_sources": ["Wren & Martin"],
+          "common_mpsc_traps": ["Conditionals & transformation"],
+          "pyq_trend_note": "Standard Group B Paper 1 English."
+        }
+      ]
+    },
+    "gb_aso_p2": {
+      "id": "gb_aso_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "aso",
+      "post_label": "ASO (Assistant Section Officer) Mains",
+      "paper_label": "Paper 2: Indian Polity, MH Admin & Parliamentary Procedures",
+      "title": "ASO Mains — Paper 2 (Polity & Mantralaya Admin)",
+      "marathi_title": "सहायक कक्ष अधिकारी (ASO) मुख्य परीक्षा — पेपर २ (राज्यव्यवस्था, मंत्रालय व संसदीय कामकाज)",
+      "subtitle": "Extra PYQ Weightage on Polity, MH Administration & Parliamentary Procedures | 200 Marks | 60 mins",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Indian Polity & Parliamentary Procedures",
+          "marathi_name": "भारतीय राज्यघटना व संसदीय कार्यपद्धती",
+          "target_questions": 35,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Parliamentary Motions (Adjournment, No-Confidence, Cut Motions, Calling Attention)",
+            "Committees (PAC, Estimates, Public Undertakings), Anti-Defection & Constitutional Amendments"
+          ],
+          "standard_reference_sources": ["M. Laxmikanth", "Subhash Kashyap Our Parliament"],
+          "common_mpsc_traps": ["Exact differences between Censure Motion and No-Confidence Motion; Cut Motions"],
+          "pyq_trend_note": "Core ASO differentiator: deep Parliamentary & Legislative procedure questions."
+        },
+        {
+          "subject": "Maharashtra Mantralaya & District Administration",
+          "marathi_name": "महाराष्ट्र प्रशासन, मंत्रालय कामकाज व पंचायत राज",
+          "target_questions": 25,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Secretariat (Mantralaya) Setup, Chief Secretary, Collector & Divisional Commissioner",
+            "73rd/74th Amendments & Maharashtra Zilla Parishad / Municipal Acts"
+          ],
+          "standard_reference_sources": ["Kishor Lavate", "Maharashtra Admin Manual"],
+          "common_mpsc_traps": ["Distinguishing Line vs Staff agencies in Secretariat"],
+          "pyq_trend_note": "Tests administrative hierarchy of Maharashtra."
+        },
+        {
+          "subject": "RTI 2005, RTS 2015 & ICT",
+          "marathi_name": "माहिती अधिकार, लोकसेवा हक्क व ICT",
+          "target_questions": 20,
+          "use_google_search": true,
+          "high_frequency_topics": ["RTI 2005, RTS 2015, IT Act 2000 & E-Office / E-Governance"],
+          "standard_reference_sources": ["Bare Acts", "MahaIT"],
+          "common_mpsc_traps": ["RTI Section 8 exemptions (a)-(j)"],
+          "pyq_trend_note": "Office & statutory administration acts."
+        },
+        {
+          "subject": "MH History, Economy & Current Affairs",
+          "marathi_name": "इतिहास, अर्थव्यवस्था व चालू घडामोडी",
+          "target_questions": 20,
+          "use_google_search": true,
+          "high_frequency_topics": ["Samyukta Maharashtra, Budget & Recent Constitutional Developments"],
+          "standard_reference_sources": ["PIB", "Anil Kathare"],
+          "common_mpsc_traps": ["Chronology of administrative reforms & current affairs"],
+          "pyq_trend_note": "Search-grounded current constitutional & state news."
+        }
+      ]
+    },
+    "gb_sr_p1": {
+      "id": "gb_sr_p1",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "sub_registrar",
+      "post_label": "Sub-Registrar / Stamp Inspector Mains",
+      "paper_label": "Paper 1: Marathi (50) & English (50)",
+      "title": "Sub-Registrar Mains — Paper 1 (Marathi & English)",
+      "marathi_title": "दुय्यम निबंधक / मुद्रांक निरीक्षक मुख्य परीक्षा — पेपर १",
+      "subtitle": "400-Mark Pattern | Paper 1: 200 Marks | 60 mins | +2.00 / -0.50",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Marathi Grammar & Vocabulary",
+          "marathi_name": "मराठी व्याकरण व शब्दसंग्रह (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["प्रयोग, समास, संधी, अलंकार, शुद्धलेखन, म्हणी"],
+          "standard_reference_sources": ["मो. रा. वाळंबे"],
+          "common_mpsc_traps": ["समास व शुद्धलेखन"],
+          "pyq_trend_note": "Standard Group B Paper 1 Marathi."
+        },
+        {
+          "subject": "English Grammar & Comprehension",
+          "marathi_name": "इंग्रजी व्याकरण व आकलन (५० प्रश्न)",
+          "target_questions": 50,
+          "use_google_search": false,
+          "high_frequency_topics": ["Clauses, Voice, Narration, Legal/Official Idioms & Comprehension"],
+          "standard_reference_sources": ["Wren & Martin"],
+          "common_mpsc_traps": ["Voice & sentence transformation"],
+          "pyq_trend_note": "Standard Group B Paper 1 English."
+        }
+      ]
+    },
+    "gb_sr_p2": {
+      "id": "gb_sr_p2",
+      "category": "MPSC Mains",
+      "mains_hub": "group_b_mains",
+      "post_id": "sub_registrar",
+      "post_label": "Sub-Registrar / Stamp Inspector Mains",
+      "paper_label": "Paper 2: GS, Registration/Stamp Acts & MH Governance",
+      "title": "Sub-Registrar Mains — Paper 2 (GS, Acts & Governance)",
+      "marathi_title": "दुय्यम निबंधक / मुद्रांक निरीक्षक मुख्य परीक्षा — पेपर २ (GS, नोंदणी/मुद्रांक कायदे)",
+      "subtitle": "GS, Registration Act 1908, Maharashtra Stamp Act, RTI/RTS & Governance | 200 Marks | 60 mins",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "Registration, Stamp Acts & Property Law Basics",
+          "marathi_name": "नोंदणी अधिनियम १९०८, महाराष्ट्र मुद्रांक अधिनियम व महसूल प्रशासन",
+          "target_questions": 30,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Registration Act 1908 (Sec 17 Compulsory Registration, Sec 23 Time Limit - 4 months)",
+            "Maharashtra Stamp Act 1958, Transfer of Property Act Basics & Ready Reckoner"
+          ],
+          "standard_reference_sources": ["Registration Act 1908 & MH Stamp Act Bare Acts"],
+          "common_mpsc_traps": ["4-month registration presentation deadline and Sec 17 vs Sec 18"],
+          "pyq_trend_note": "Domain-specific statutory questions for Sub-Registrar."
+        },
+        {
+          "subject": "Polity, MH Governance & RTI/RTS",
+          "marathi_name": "राज्यघटना, महाराष्ट्र शासन व RTI/RTS",
+          "target_questions": 30,
+          "use_google_search": false,
+          "high_frequency_topics": ["State Executive, Revenue Hierarchy, RTI 2005 & RTS 2015"],
+          "standard_reference_sources": ["M. Laxmikanth", "Bare Acts"],
+          "common_mpsc_traps": ["Revenue appellate hierarchy (Tahsildar -> SDO -> Collector -> Divisional Commissioner)"],
+          "pyq_trend_note": "State & revenue governance."
+        },
+        {
+          "subject": "Economy, ICT & Current Affairs",
+          "marathi_name": "अर्थशास्त्र, ICT (iSarita) व चालू घडामोडी",
+          "target_questions": 25,
+          "use_google_search": true,
+          "high_frequency_topics": ["State Revenue, Stamp Duty Reforms, iSarita/E-Registration & Current Affairs"],
+          "standard_reference_sources": ["MH Economic Survey", "IGR Maharashtra"],
+          "common_mpsc_traps": ["State tax vs non-tax revenue shares"],
+          "pyq_trend_note": "Search-grounded state revenue & digital registration updates."
+        },
+        {
+          "subject": "MH History, Geography & Aptitude",
+          "marathi_name": "महाराष्ट्राचा इतिहास, भूगोल व बुद्धिमत्ता",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": ["MH Reformers, Land Reforms (Tenancy Acts), Reasoning & Ratio"],
+          "standard_reference_sources": ["Anil Kathare", "A. B. Savadi"],
+          "common_mpsc_traps": ["Post-independence tenancy & land ceiling acts"],
+          "pyq_trend_note": "History of MH land reforms & aptitude."
+        }
+      ]
+    }
+  },
+  "rajya_seva_mains_descriptive": {
+    "id": "rajya_seva_mains",
+    "mains_hub": "rajya_seva_mains",
+    "title": "MPSC Rajya Seva Mains Hub (Descriptive Pattern)",
+    "marathi_title": "MPSC राज्यसेवा मुख्य परीक्षा हब (वर्णनात्मक पद्धती)",
+    "subtitle": "9 Papers (2026 Descriptive) • Qualifying Marathi & English (300 each, 25% req.) | Merit: 1,750 + 275 Interview = 2,025 Total",
+    "papers": [
+      {
+        "id": "Qualifying Marathi",
+        "title": "Qualifying Marathi (३०० गुण • २५% पात्रता)",
+        "marathi_title": "अनिवार्य मराठी भाषा (३०० गुण • २५% पात्रता)",
+        "max_marks": 15,
+        "paper_total_marks": 300,
+        "qualifying_note": "Qualifying Paper (25% = 75/300 required)",
+        "word_limit": 250,
+        "description": "निबंध लेखन, उतारा आकलन, सारांश लेखन, भाषांतर व व्याकरण.",
+        "rubric_criteria": [
+          "शुद्धलेखन, विरामचिन्हे व प्रमाण मराठी भाषाशैली",
+          "सारांश लेखन / भाषांतर यांतील अचूकता आणि आशयसंपन्नता",
+          "व्याकरणिक बिनचूकपणा"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Write a structured Marathi essay (approx. 250 words) on: 'डिजिटल प्रशासन आणि ग्रामीण महाराष्ट्राचे सक्षमीकरण' (Digital Governance & Rural Maharashtra Empowerment).",
+            "mr": "'डिजिटल प्रशासन आणि ग्रामीण महाराष्ट्राचे सक्षमीकरण' या विषयावर सुमारे २५० शब्दांत मुद्देसूद निबंध लिहा."
+          }
+        ]
+      },
+      {
+        "id": "Qualifying English",
+        "title": "Qualifying English (300 Marks • 25% Qualifying)",
+        "marathi_title": "अनिवार्य इंग्रजी भाषा (३०० गुण • २५% पात्रता)",
+        "max_marks": 15,
+        "paper_total_marks": 300,
+        "qualifying_note": "Qualifying Paper (25% = 75/300 required)",
+        "word_limit": 250,
+        "description": "Essay, Precis Writing, Reading Comprehension & Formal English Grammar/Usage.",
+        "rubric_criteria": [
+          "Grammatical accuracy, formal administrative register & vocabulary",
+          "Coherent paragraphing and concise precis/synthesis",
+          "Clarity of expression without redundancy"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Write a concise formal essay (approx. 250 words) on: 'Urban Flood Resilience and Climate-Adaptive City Planning in Maharashtra.'",
+            "mr": "'Urban Flood Resilience and Climate-Adaptive City Planning in Maharashtra' या विषयावर सुमारे २५० शब्दांत इंग्रजीतून निबंध लिहा."
+          }
+        ]
+      },
+      {
+        "id": "Essay",
+        "title": "Essay Paper (250 Marks)",
+        "marathi_title": "निबंध पेपर (२५० गुण)",
+        "max_marks": 15,
+        "paper_total_marks": 250,
+        "word_limit": 300,
+        "description": "Philosophical, socio-economic, and Maharashtra governance essays requiring multi-dimensional structure.",
+        "rubric_criteria": [
+          "Thesis clarity & philosophical/practical framing",
+          "PESTEL multi-dimensional coverage (Social, Economic, Ethical, Governance)",
+          "Use of Maharashtra & Indian real-world illustrations, quotes, and constitutional values",
+          "Coherent introduction, transitions, and visionary conclusion"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Water-scarce regions of Maharashtra do not lack rainfall as much as they lack decentralized water governance. Discuss.",
+            "mr": "महाराष्ट्रातील पाणीटंचाईग्रस्त भागांत पावसापेक्षा विकेंद्रित जल-प्रशासनाचा अभाव अधिक आहे. चर्चा करा."
+          },
+          {
+            "en": "Ethics in public administration begins where the letter of the law ends. Elaborate.",
+            "mr": "सार्वजनिक प्रशासनातील नैतिकता तिथे सुरू होते जिथे कायद्याचे अक्षर संपते. स्पष्ट करा."
+          }
+        ]
+      },
+      {
+        "id": "GS I",
+        "title": "GS Paper I (250 Marks)",
+        "marathi_title": "सामान्य अध्ययन पेपर १ (२५० गुण — इतिहास, संस्कृती व भूगोल)",
+        "max_marks": 10,
+        "paper_total_marks": 250,
+        "word_limit": 150,
+        "description": "Modern India & Maharashtra Renaissance, Art & Culture, Physical & Human Geography.",
+        "rubric_criteria": [
+          "Historical accuracy (names, years, movements, reformers)",
+          "Geographical causality, map/region examples from Maharashtra",
+          "Directive word adherence (Critically examine / Discuss / Elucidate)",
+          "Structured presentation with concise subheadings"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Evaluate the role of Satyashodhak Samaj in democratizing education and social consciousness in 19th-century Maharashtra. (10 Marks, 150 Words)",
+            "mr": "१९ व्या शतकातील महाराष्ट्रात शिक्षण आणि सामाजिक जागृतीच्या लोकशाहीकरणात सत्यशोधक समाजाच्या भूमिकेचे मूल्यमापन करा. (१० गुण, १५० शब्द)"
+          }
+        ]
+      },
+      {
+        "id": "GS II",
+        "title": "GS Paper II (250 Marks)",
+        "marathi_title": "सामान्य अध्ययन पेपर २ (२५० गुण — राज्यव्यवस्था, प्रशासन व IR)",
+        "max_marks": 15,
+        "paper_total_marks": 250,
+        "word_limit": 250,
+        "description": "Constitution, Federalism, Panchayati Raj, Social Justice & International Relations.",
+        "rubric_criteria": [
+          "Exact Constitutional Articles, Schedules & Amendments",
+          "Landmark Supreme Court judgments & Committee recommendations (2nd ARC / Sarkaria / Vasantrao Naik)",
+          "Balanced critique with actionable governance reforms",
+          "Administrative terminology & clarity"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Examine how the 73rd Constitutional Amendment and Maharashtra's PESA Rules have strengthened Gram Sabha autonomy in tribal districts. (15 Marks, 250 Words)",
+            "mr": "७३ वी घटनादुरुस्ती आणि महाराष्ट्राच्या पेसा (PESA) नियमांनी आदिवासी जिल्ह्यांतील ग्रामसभेची स्वायत्तता कशी बळकट केली आहे, ते तपासा. (१५ गुण, २५० शब्द)"
+          }
+        ]
+      },
+      {
+        "id": "GS III",
+        "title": "GS Paper III (250 Marks)",
+        "marathi_title": "सामान्य अध्ययन पेपर ३ (२५० गुण — अर्थव्यवस्था, विज्ञान व पर्यावरण)",
+        "max_marks": 15,
+        "paper_total_marks": 250,
+        "word_limit": 250,
+        "description": "Economic Development, Agriculture, Environment, Science & Tech, Disaster Management.",
+        "rubric_criteria": [
+          "Economic Survey data, Budget schemes, RBI/NITI indicators",
+          "SDG linkages, environmental acts & technology applications",
+          "Cause-effect analytical depth",
+          "Concrete policy recommendations"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Analyze the structural shift needed in Maharashtra's agricultural supply chain to double value realization from horticulture and FPOs. (15 Marks, 250 Words)",
+            "mr": "फलोत्पादन आणि शेतकरी उत्पादक कंपन्यांमधून (FPOs) मूल्यवृद्धी दुप्पट करण्यासाठी महाराष्ट्राच्या कृषी पुरवठा साखळीत कोणत्या संरचनात्मक बदलांची गरज आहे, ते विश्लेषित करा. (१५ गुण, २५० शब्द)"
+          }
+        ]
+      },
+      {
+        "id": "GS IV",
+        "title": "GS Paper IV (250 Marks)",
+        "marathi_title": "सामान्य अध्ययन पेपर ४ (२५० गुण — नीतिमत्ता, सचोटी व अभिवृत्ती)",
+        "max_marks": 10,
+        "paper_total_marks": 250,
+        "word_limit": 150,
+        "description": "Public Administration Ethics, Emotional Intelligence, Thinkers & Case Studies.",
+        "rubric_criteria": [
+          "Identification of ethical dilemmas & stakeholders",
+          "Reference to Constitutional morality, Nolan Committee principles & Indian/Western thinkers",
+          "Practical, legally sound administrative course of action",
+          "Empathy & objectivity"
+        ],
+        "sample_prompts": [
+          {
+            "en": "You are the Sub-Divisional Magistrate in a flood-hit district where local leaders demand prioritizing relief trucks for politically influential villages first. How will you uphold administrative ethics and impartiality? (10 Marks, 150 Words)",
+            "mr": "पूरग्रस्त जिल्ह्याचे उपविभागीय दंडाधिकारी म्हणून काम करताना स्थानिक नेते राजकीयदृष्ट्या प्रभावशाली गावांना प्रथम मदत देण्याची मागणी करतात. तुम्ही प्रशासकीय नीतिमत्ता व निष्पक्षता कशी जपाल? (१० गुण, १५० शब्द)"
+          }
+        ]
+      },
+      {
+        "id": "Optional Paper 1",
+        "title": "Optional Paper 1 (250 of 500 Marks)",
+        "marathi_title": "वैकल्पिक विषय पेपर १ (५०० पैकी २५० गुण)",
+        "max_marks": 15,
+        "paper_total_marks": 250,
+        "word_limit": 250,
+        "description": "Theoretical foundations, classical thinkers, and core concepts of your chosen Optional subject.",
+        "rubric_criteria": [
+          "Academic depth, scholar/thinker citations & historiography/theory",
+          "Conceptual precision & structured argumentation",
+          "Balanced critical evaluation"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Compare Weber's legal-rational bureaucracy with New Public Management (NPM) in the context of citizen-centric e-governance in Maharashtra. (15 Marks, 250 Words)",
+            "mr": "महाराष्ट्रातील नागरिक-केंद्रित ई-प्रशासनाच्या संदर्भात वेबरच्या कायदेशीर-तर्कसंगत नोकरशाहीची नव-सार्वजनिक व्यवस्थापनाशी (NPM) तुलना करा. (१५ गुण, २५० शब्द)"
+          }
+        ]
+      },
+      {
+        "id": "Optional Paper 2",
+        "title": "Optional Paper 2 (250 of 500 Marks)",
+        "marathi_title": "वैकल्पिक विषय पेपर २ (५०० पैकी २५० गुण)",
+        "max_marks": 15,
+        "paper_total_marks": 250,
+        "word_limit": 250,
+        "description": "Indian & Maharashtra applied perspectives, contemporary debates, and case evaluations in your Optional subject.",
+        "rubric_criteria": [
+          "Integration of Indian & Maharashtra contemporary case studies",
+          "Empirical evidence, statutory references & scholarly debates",
+          "Coherent comparative synthesis"
+        ],
+        "sample_prompts": [
+          {
+            "en": "Assess the evolution of cooperative federalism in India with reference to GST compensation and Maharashtra's fiscal autonomy. (15 Marks, 250 Words)",
+            "mr": "GST भरपाई आणि महाराष्ट्राच्या राजकोषीय स्वायत्ततेच्या संदर्भात भारतातील सहकारी संघराज्याच्या उत्क्रांतीचे मूल्यमापन करा. (१५ गुण, २५० शब्द)"
+          }
+        ]
+      }
+    ]
+  }
+}

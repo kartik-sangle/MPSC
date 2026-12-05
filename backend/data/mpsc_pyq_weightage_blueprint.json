@@ -1,0 +1,599 @@
+{
+  "version": "2026.1",
+  "description": "MPSC Prelims PYQ Weightage, Difficulty Progression (1-10), and Question Archetype Blueprint",
+  "mpsc_question_archetypes": {
+    "direct_factual": {
+      "label": "Direct Factual / PYQ Recall",
+      "instruction": "Crisp, unambiguous factual MCQ aligned with State Board (Balbharati) and MPSC Prelims PYQs."
+    },
+    "multi_statement_ab": {
+      "label": "2-Statement (अ आणि ब)",
+      "instruction": "Present two statements A and B (अ आणि ब) and ask: Only A / Only B / Both A and B / Neither A nor B."
+    },
+    "multi_statement_abcd": {
+      "label": "Multi-Statement (अ, ब, क, ड)",
+      "instruction": "Present 3 or 4 statements (A, B, C, D / अ, ब, क, ड) with realistic combinations like 'A and C only', 'A, B and D only', 'None of the above'."
+    },
+    "match_the_pairs": {
+      "label": "Elimination-Proof Match the Pairs (जोड्या जुळवा)",
+      "instruction": "4x4 pair matching where at least two pairs share similar contexts so single-clue elimination is insufficient."
+    },
+    "incorrect_statement_or_pair": {
+      "label": "Identify Incorrect Statement/Pair (अयोग्य विधान / जोडी ओळखा)",
+      "instruction": "Explicitly ask which statement or pair is INCORRECT (अयोग्य/चुकीचे विधान ओळखा) with subtle numerical, date, or constitutional swaps."
+    },
+    "chronological_or_spatial_order": {
+      "label": "Chronological / Spatial Ordering",
+      "instruction": "Ask to arrange historical events, river basins, mountain peaks, or constitutional acts in exact North-to-South or chronological order."
+    },
+    "assertion_reason": {
+      "label": "Assertion & Reason (विधान A आणि कारण R)",
+      "instruction": "Test causal reasoning between Assertion (A) and Reason (R) with standard 4-option explanation choices."
+    }
+  },
+  "difficulty_progression_1_to_10": [
+    {
+      "tier": 1,
+      "label": "Foundational PYQ",
+      "marathi_label": "पायाभूत PYQ स्तर",
+      "description": "Direct recall from 2018-2024 MPSC PYQs and Balbharati Std 6-10 textbooks.",
+      "archetype_mix": ["direct_factual", "multi_statement_ab"],
+      "trap_density": "Low (15%)"
+    },
+    {
+      "tier": 2,
+      "label": "Core Textbook Focus",
+      "marathi_label": "मूलभूत पाठ्यपुस्तक स्तर",
+      "description": "Constitutional articles, Maharashtra physical features, and social reformers.",
+      "archetype_mix": ["direct_factual", "multi_statement_ab", "match_the_pairs"],
+      "trap_density": "Low-Moderate (25%)"
+    },
+    {
+      "tier": 3,
+      "label": "High-Yield PYQ Synthesis",
+      "marathi_label": "उच्च-महत्त्व PYQ संकलन",
+      "description": "Repeated MPSC themes with close date/person distractors.",
+      "archetype_mix": ["direct_factual", "match_the_pairs", "chronological_or_spatial_order"],
+      "trap_density": "Moderate (35%)"
+    },
+    {
+      "tier": 4,
+      "label": "Conceptual Application",
+      "marathi_label": "संकल्पनात्मक उपयोजन",
+      "description": "Monetary tools, monsoon mechanisms, and parliamentary procedures.",
+      "archetype_mix": ["multi_statement_ab", "match_the_pairs", "incorrect_statement_or_pair"],
+      "trap_density": "Moderate (45%)"
+    },
+    {
+      "tier": 5,
+      "label": "Cross-Topic Linkage",
+      "marathi_label": "आंतर-विषय जोडणी",
+      "description": "Linking Economic Survey indicators, Panchayati Raj committees, and Science principles.",
+      "archetype_mix": ["multi_statement_ab", "multi_statement_abcd", "match_the_pairs"],
+      "trap_density": "Moderate-High (55%)"
+    },
+    {
+      "tier": 6,
+      "label": "Trap & Elimination",
+      "marathi_label": "पर्याय गाळणी व सापळे",
+      "description": "Testing 'incorrect statement' framing and subtle statutory exceptions.",
+      "archetype_mix": ["incorrect_statement_or_pair", "multi_statement_abcd", "chronological_or_spatial_order"],
+      "trap_density": "High (65%)"
+    },
+    {
+      "tier": 7,
+      "label": "Multi-Statement Rigor",
+      "marathi_label": "कठीण बहु-विधाने पातळी",
+      "description": "3-4 statement questions, elimination-proof pair matching, and Assertion-Reason.",
+      "archetype_mix": ["multi_statement_abcd", "match_the_pairs", "assertion_reason"],
+      "trap_density": "High (75%)"
+    },
+    {
+      "tier": 8,
+      "label": "Commission Analytical Grade",
+      "marathi_label": "आयोग-स्तरीय विश्लेषण",
+      "description": "Deep administrative history, committee chronologies, and numerical science/economics.",
+      "archetype_mix": ["multi_statement_abcd", "incorrect_statement_or_pair", "assertion_reason", "chronological_or_spatial_order"],
+      "trap_density": "Very High (85%)"
+    },
+    {
+      "tier": 9,
+      "label": "High-Trap Prelims",
+      "marathi_label": "उच्च-काठिण्य पूर्व सराव",
+      "description": "Close options ('Only A & D', 'None of the above') designed to punish guesswork under 1/4th negative marking.",
+      "archetype_mix": ["multi_statement_abcd", "incorrect_statement_or_pair", "assertion_reason", "match_the_pairs"],
+      "trap_density": "Peak (92%)"
+    },
+    {
+      "tier": 10,
+      "label": "Peak MPSC Finale",
+      "marathi_label": "सर्वोच्च MPSC काठिण्य पातळी",
+      "description": "Full commission-grade analytical & trap-laden paper across all high-yield & emerging topics.",
+      "archetype_mix": ["multi_statement_abcd", "incorrect_statement_or_pair", "assertion_reason", "match_the_pairs", "chronological_or_spatial_order"],
+      "trap_density": "Peak (100%)"
+    }
+  ],
+  "tracks": {
+    "group_c": {
+      "id": "group_c",
+      "category": "MPSC Prelims",
+      "title": "MPSC Group C Combined Prelims",
+      "marathi_title": "MPSC गट-क संयुक्त पूर्व परीक्षा",
+      "subtitle": "Clerk-Typist, Tax Assistant, Excise SI, Technical Asst., Talathi (ग्राम महसूल अधिकारी)",
+      "marks_per_correct": 1.0,
+      "negative_marks_per_incorrect": 0.25,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "History",
+          "marathi_name": "इतिहास (महाराष्ट्र व भारत)",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Maharashtra Social Reformers (Phule, Shahu Maharaj, Dr. Ambedkar, Agarkar, Karve)",
+            "Early Political Associations & INC Sessions in Maharashtra",
+            "1857 Revolt & Ramoshi/Bhil/Koli Uprisings in Maharashtra",
+            "Samyukta Maharashtra Movement & Linguistic Reorganization"
+          ],
+          "standard_reference_sources": [
+            "Balbharati Std 8 & 11 History (Maharashtra)",
+            "Gathal / Kathare Modern Maharashtra History",
+            "Bipan Chandra India's Struggle for Independence"
+          ],
+          "common_mpsc_traps": [
+            "Confusing newspaper founders (Darpan vs Prabhakar vs Dnyanoday vs Sudharak)",
+            "Swapping founding years of Prarthana Samaj (1867), Satyashodhak Samaj (1873), and Arya Samaj (1875)"
+          ],
+          "pyq_trend_note": "Heavy focus on Maharashtra reformers, institutions, and chronological order of newspapers."
+        },
+        {
+          "subject": "Geography",
+          "marathi_name": "भूगोल (महाराष्ट्र व भारत)",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Physiographic Divisions of Maharashtra (Konkan, Sahyadri, Deccan Plateau)",
+            "River Basins (Godavari, Krishna, Bhima, Tapi, Wardha-Wainganga) & Tributaries",
+            "Mountain Peaks, Passes (Ghats), Soils, Crops & Mineral Belts (Vidarbha)",
+            "Wildlife Sanctuaries, National Parks & District Boundaries"
+          ],
+          "standard_reference_sources": [
+            "A. B. Savadi Geography of Maharashtra",
+            "Balbharati Std 9 & 10 Geography",
+            "Census 2011 Maharashtra District Statistics"
+          ],
+          "common_mpsc_traps": [
+            "Reversing North-to-South order of Konkan rivers or Sahyadri ghats",
+            "Confusing left-bank vs right-bank tributaries of Godavari and Krishna"
+          ],
+          "pyq_trend_note": "Map-oriented questions on river sequences, districts, peaks, and Census 2011 sex ratio/literacy."
+        },
+        {
+          "subject": "Polity",
+          "marathi_name": "राज्यशास्त्र व पंचायत राज",
+          "target_questions": 10,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Preamble, Fundamental Rights (Art 12-35), DPSP & Fundamental Duties",
+            "President, Governor, Parliament & State Legislature",
+            "73rd & 74th Amendments and Maharashtra Zilla Parishad / Gram Panchayat Act",
+            "Constitutional & Statutory Bodies (ECI, CAG, MPSC, Finance Commission)"
+          ],
+          "standard_reference_sources": [
+            "M. Laxmikanth Indian Polity",
+            "Kishor Lavate / Ranjan Kolambe Panchayat Raj"
+          ],
+          "common_mpsc_traps": [
+            "Mixing Balwant Rai Mehta vs Vasantrao Naik vs Bongirwar committee recommendations",
+            "Confusing Money Bill powers between Vidhan Sabha and Vidhan Parishad"
+          ],
+          "pyq_trend_note": "Consistent 3-4 questions from Panchayati Raj in Maharashtra and Fundamental Rights writs."
+        },
+        {
+          "subject": "Economics",
+          "marathi_name": "अर्थशास्त्र",
+          "target_questions": 15,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "Five Year Plans, NITI Aayog & Poverty Committees (Alagh, Lakdawala, Tendulkar, Rangarajan)",
+            "RBI Monetary Policy Tools (Repo, Reverse Repo, CRR, SLR) & Banking",
+            "Union & Maharashtra Budget, GST Council, Fiscal & Primary Deficit",
+            "Agriculture Credit (NABARD), Cooperatives & Employment Schemes"
+          ],
+          "standard_reference_sources": [
+            "Ranjan Kolambe / Kiran Desale Indian Economy",
+            "Maharashtra Economic Survey & Union Budget Highlights"
+          ],
+          "common_mpsc_traps": [
+            "Swapping Primary Deficit vs Fiscal Deficit vs Revenue Deficit formulas",
+            "Confusing MRP vs URP vs MMRP recall periods in poverty estimation"
+          ],
+          "pyq_trend_note": "Combines static planning/RBI concepts with recent Economic Survey figures."
+        },
+        {
+          "subject": "General Science",
+          "marathi_name": "सामान्य विज्ञान",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Five Kingdom Classification, Plant & Animal Tissues, Human Organ Systems",
+            "Vitamins, Deficiency Diseases, Bacterial/Viral/Protozoan Pathogens",
+            "Optics (Lenses/Mirrors), Electricity, Sound & SI Units",
+            "Periodic Classification, Acids/Bases/Salts, Metals, Alloys & Carbon Compounds"
+          ],
+          "standard_reference_sources": [
+            "Maharashtra State Board Science Std 6 to 10",
+            "Sachin Bhaske / Anil Kolte General Science"
+          ],
+          "common_mpsc_traps": [
+            "Confusing myopia/hypermetropia corrective lenses (concave vs convex)",
+            "Swapping viral vs bacterial vs protozoan disease vectors"
+          ],
+          "pyq_trend_note": "State Board textbook lines and tables appear frequently in match-the-pairs."
+        },
+        {
+          "subject": "Current Affairs",
+          "marathi_name": "चालू घडामोडी",
+          "target_questions": 15,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "Maharashtra Govt Schemes, Maharashtra Bhushan & State Policies (last 12-15 months)",
+            "National Constitutional Appointments, Awards (Padma, Sahitya Akademi, Sports)",
+            "ISRO Space Missions, Defence Exercises & Science Milestones",
+            "Global Summits, Reports & Indices (HDI, GII, Press Freedom, Climate)"
+          ],
+          "standard_reference_sources": [
+            "PIB, Maharashtra DGIPR (MahaNews), Lokrajya",
+            "Yojana, Kurukshetra & Annual Current Affairs Compendiums"
+          ],
+          "common_mpsc_traps": [
+            "Slightly altering award year, host city, or India's exact rank in global indices",
+            "Mixing beneficiary eligibility thresholds of Maharashtra flagship schemes"
+          ],
+          "pyq_trend_note": "Covers latest 12-15 months of Maharashtra, national, and global developments."
+        },
+        {
+          "subject": "Math & Reasoning",
+          "marathi_name": "अंकगणित व बुद्धिमत्ता चाचणी",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Percentage, Profit & Loss, Ratio & Proportion, Simple/Compound Interest",
+            "Time & Work, Pipes & Cisterns, Time-Speed-Distance & Trains",
+            "Number/Alphabet Series, Coding-Decoding, Blood Relations & Direction",
+            "Syllogism, Seating Arrangement, Permutations & Probability"
+          ],
+          "standard_reference_sources": [
+            "R. S. Aggarwal Quantitative Aptitude",
+            "Sachin Dhawale / Pandharinath Rane MPSC CSAT"
+          ],
+          "common_mpsc_traps": [
+            "Unit mismatch (km/hr vs m/s) and successive percentage change traps",
+            "Ambiguous blood relation / syllogism 'only a few' conclusions"
+          ],
+          "pyq_trend_note": "Speed-critical 15 questions within the 60-minute paper."
+        }
+      ]
+    },
+    "group_b": {
+      "id": "group_b",
+      "category": "MPSC Prelims",
+      "title": "MPSC Group B (Non-Gazetted) Combined Prelims",
+      "marathi_title": "MPSC गट-ब (अराजपत्रित) संयुक्त पूर्व परीक्षा",
+      "subtitle": "PSI (Police Sub-Inspector), STI (State Tax Inspector), ASO (Asst. Section Officer)",
+      "marks_per_correct": 1.0,
+      "negative_marks_per_incorrect": 0.25,
+      "default_question_count": 100,
+      "default_duration_minutes": 60,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "History",
+          "marathi_name": "इतिहास (आधुनिक भारत व महाराष्ट्र)",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "British Land Revenue (Ryotwari, Mahalwari, Permanent) & Charter/GOI Acts",
+            "Maharashtra Renaissance: Paramhansa Sabha, Prarthana Samaj, Satyashodhak Samaj",
+            "Revolutionary Movement (Abhinav Bharat, Chapekar, Hindustan Socialist Republican)",
+            "Gandhian Mass Movements & Peasant/Labour Strikes in Bombay Presidency"
+          ],
+          "standard_reference_sources": [
+            "Dr. Anil Kathare Modern Maharashtra",
+            "Spectrum Modern India & Grover/Mehta"
+          ],
+          "common_mpsc_traps": [
+            "Misattributing lesser-known members/secretaries of revolutionary & social bodies",
+            "Chronological traps among 1905-1947 constitutional proposals"
+          ],
+          "pyq_trend_note": "Multi-statement questions on reformers, organizations, and labour/peasant movements."
+        },
+        {
+          "subject": "Geography",
+          "marathi_name": "भूगोल (महाराष्ट्र, भारत व जग)",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Indian Monsoon Mechanism, Jet Streams, El-Nino & Agro-Climatic Zones of Maharashtra",
+            "Major Irrigation & Hydroelectric Projects in Maharashtra (Koyna, Jayakwadi, Ujani, Gosikhurd)",
+            "Census 2011 Urbanization, Tribal Distribution & Sex Ratio Comparisons",
+            "Industries, Transport Corridors, Ports & Energy Resources"
+          ],
+          "standard_reference_sources": [
+            "A. B. Savadi Maharashtra & India",
+            "Majid Husain Geography of India & NCERT Class 11-12"
+          ],
+          "common_mpsc_traps": [
+            "Confusing project-river-district triplets in pair matching",
+            "Swapping Vidarbha vs Konkan mineral belts (Bauxite, Manganese, Coal, Iron)"
+          ],
+          "pyq_trend_note": "High frequency of 4x4 pair matching (Projects-Rivers, Tribes-Districts, Peaks-Ranges)."
+        },
+        {
+          "subject": "Polity",
+          "marathi_name": "भारतीय राज्यघटना व प्रशासन",
+          "target_questions": 10,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Constitutional Amendments (42nd, 44th, 52nd, 61st, 73rd, 74th, 86th, 101st-106th)",
+            "Parliamentary Committees (PAC, Estimates, Public Undertakings) & Motions",
+            "Centre-State Relations (Sarkaria, Punchhi, Rajamannar) & Emergency Provisions",
+            "Local Self-Government in Maharashtra (Vasantrao Naik, Bongirwar, P. B. Patil)"
+          ],
+          "standard_reference_sources": [
+            "M. Laxmikanth Indian Polity",
+            "Tukaram Jadhav / Mahesh Shirapurkar Polity"
+          ],
+          "common_mpsc_traps": [
+            "Testing exact majority types (Special Majority + 50% State ratification vs Simple Majority)",
+            "Confusing Rajya Sabha vs Lok Sabha representation in Parliamentary Committees"
+          ],
+          "pyq_trend_note": "Trap-heavy statement questions testing constitutional exceptions and articles."
+        },
+        {
+          "subject": "Economics",
+          "marathi_name": "भारतीय अर्थव्यवस्था",
+          "target_questions": 15,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "National Income (GDP/GNP at Market Price vs Factor Cost) & Inflation Types",
+            "FRBM Act, 15th/16th Finance Commission, GST & Fiscal Indicators",
+            "Balance of Payments (Current vs Capital Account), WTO & Foreign Exchange",
+            "Banking Reforms (Narasimham, Basel III, Priority Sector Lending, NPAs)"
+          ],
+          "standard_reference_sources": [
+            "Ranjan Kolambe / Ramesh Singh Indian Economy",
+            "Economic Survey of India & Maharashtra"
+          ],
+          "common_mpsc_traps": [
+            "Confusing Demand-Pull vs Cost-Push inflation and WPI vs CPI weights",
+            "Misclassifying FDI/FPI/External Commercial Borrowing inside BoP accounts"
+          ],
+          "pyq_trend_note": "Conceptual questions combining fiscal indicators with Economic Survey trends."
+        },
+        {
+          "subject": "General Science",
+          "marathi_name": "सामान्य विज्ञान व तंत्रज्ञान",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Cell Organelles, Genetics, DNA/RNA & Plant Growth Hormones",
+            "Thermodynamics, Waves, Electromagnetism & Nuclear Physics",
+            "Chemical Bonding, Redox Reactions, Polymers & Metallurgy",
+            "Immunology, Vaccines, Biotechnology & Environmental Ecology"
+          ],
+          "standard_reference_sources": [
+            "NCERT Science Class 8-10 + Biology Class 11-12 basics",
+            "Maharashtra State Board Science"
+          ],
+          "common_mpsc_traps": [
+            "Swapping auxin/gibberellin/cytokinin/abscisic acid functions",
+            "Confusing fuse wire (series, low MP, high R) vs shunt vs voltmeter connections"
+          ],
+          "pyq_trend_note": "Higher conceptual depth than Group C; blends NCERT and State Board."
+        },
+        {
+          "subject": "Current Affairs",
+          "marathi_name": "चालू घडामोडी",
+          "target_questions": 15,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "Supreme Court Landmark Judgments & Recent Constitutional Bills (last 12-15 months)",
+            "International Organizations (BRICS, SCO, QUAD, G20) & Global Reports",
+            "Maharashtra Policies, Infrastructure (Samruddhi, Coastal Road, Metro) & Budget",
+            "Science & Tech, ISRO/DRDO, Nobel & National Awards"
+          ],
+          "standard_reference_sources": [
+            "PIB, The Hindu / Indian Express Policy Summaries, Lokrajya",
+            "Pratiyogita Darpan / Chanakya Mandal Monthly"
+          ],
+          "common_mpsc_traps": [
+            "Multi-statement current affairs mixing 2 true facts with 1 subtly altered date/venue",
+            "Confusing host countries of successive G20/BRICS/COP summits"
+          ],
+          "pyq_trend_note": "Statement-based current affairs requiring verified recent 12-15 month facts."
+        },
+        {
+          "subject": "Math & Reasoning",
+          "marathi_name": "अंकगणित व बुद्धिमत्ता चाचणी",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Data Interpretation (Tables, Bar/Pie/Line Graphs)",
+            "Time-Speed-Distance, Boats & Streams, Clocks & Calendars",
+            "Analytical Puzzles, Seating Arrangement, Input-Output & Venn Diagrams",
+            "Mensuration (Area/Volume), Partnership, Mixture & Alligation"
+          ],
+          "standard_reference_sources": [
+            "MPSC Group B CSAT PYQs (2017-2024)",
+            "Sachin Dhawale / R. S. Aggarwal"
+          ],
+          "common_mpsc_traps": [
+            "Leap-year century rules in calendar problems and clock mirror-angle traps",
+            "Data sufficiency / puzzle edge-case constraints"
+          ],
+          "pyq_trend_note": "Includes multi-step puzzles and DI calculations to test time management."
+        }
+      ]
+    },
+    "rajya_seva": {
+      "id": "rajya_seva",
+      "category": "MPSC Prelims",
+      "title": "MPSC Rajya Seva Prelims (General Studies Paper-1)",
+      "marathi_title": "MPSC राज्यसेवा पूर्व परीक्षा (सामान्य अध्ययन पेपर-१)",
+      "subtitle": "Deputy Collector, DySP, Tahsildar, Class-I & Class-II Gazetted Posts",
+      "marks_per_correct": 2.0,
+      "negative_marks_per_incorrect": 0.5,
+      "default_question_count": 100,
+      "default_duration_minutes": 120,
+      "passing_percentage": 40,
+      "subjects": [
+        {
+          "subject": "History",
+          "marathi_name": "इतिहास (प्राचीन, मध्ययुगीन, आधुनिक व महाराष्ट्र)",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Indus Valley, Vedic, Mauryan & Gupta Polity, Economy & Art/Architecture",
+            "Maratha History (Ashtapradhan Mandal, Chauth-Sardeshmukhi, Peshwa Administration) & Bhakti/Sufi",
+            "Socio-Religious Reforms across India & Maharashtra",
+            "Freedom Struggle, Constitutional Evolution & Post-Independence Integration"
+          ],
+          "standard_reference_sources": [
+            "R. S. Sharma Ancient India, Satish Chandra Medieval India",
+            "Spectrum / Bipan Chandra & Maharashtra State Board Class 11"
+          ],
+          "common_mpsc_traps": [
+            "Ancient administrative officers (Sannidhata vs Samaharta) and archaeological site pairs",
+            "Subtle differences between Bhakti saints' philosophies and literary works"
+          ],
+          "pyq_trend_note": "Full span from Ancient/Medieval India to Modern India & Maharashtra."
+        },
+        {
+          "subject": "Geography",
+          "marathi_name": "भूगोल व पर्यावरण (भौतिक, सामाजिक, आर्थिक)",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Geomorphology, Plate Tectonics, Climatology (Jet Streams, ITCZ, IOD) & Oceanography",
+            "Indian & Maharashtra Physiography, Drainage & Agro-Ecological Regions",
+            "Biodiversity, IUCN Red List, Ramsar Sites, COP Summits & Environmental Acts (1972, 1986)",
+            "World Industrial/Mineral Regions & Demographic Transition"
+          ],
+          "standard_reference_sources": [
+            "Savindra Singh / G. C. Leong Physical Geography",
+            "Shankar IAS Environment & NCERT Class 11-12"
+          ],
+          "common_mpsc_traps": [
+            "Warm vs cold ocean currents and pressure-belt wind shifts",
+            "Confusing Ramsar sites, Biosphere Reserves, and Tiger Reserves in Maharashtra/India"
+          ],
+          "pyq_trend_note": "Assertion-Reason and multi-statement questions integrating Environment & Physical Geography."
+        },
+        {
+          "subject": "Polity",
+          "marathi_name": "राज्यव्यवस्था व प्रशासनिक कायदा",
+          "target_questions": 15,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Basic Structure Doctrine, Kesavananda Bharati, Minerva Mills & Judicial Review",
+            "Federalism, Inter-State Council (Art 263), GST Council & Cooperative Federalism",
+            "Parliamentary Sovereignty, Privileges, Money/Finance Bills & Tenth Schedule",
+            "Public Policy, RTI Act 2005, Citizen Charters & Good Governance"
+          ],
+          "standard_reference_sources": [
+            "M. Laxmikanth & D. D. Basu Introduction to the Constitution",
+            "2nd ARC Summary Reports"
+          ],
+          "common_mpsc_traps": [
+            "Constitutional vs Statutory vs Extra-constitutional bodies distinction",
+            "Exact speaker/court powers under Kihoto Hollohan and 91st Amendment"
+          ],
+          "pyq_trend_note": "UPSC-aligned analytical Polity questions testing subtle constitutional nuances."
+        },
+        {
+          "subject": "Economics",
+          "marathi_name": "आर्थिक व सामाजिक विकास",
+          "target_questions": 15,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "SDGs, HDI, Multidimensional Poverty Index (MPI) & Inclusive Growth",
+            "Monetary Transmission, Liquidity Trap, Bond Yields & Sovereign Debt",
+            "Demographic Dividend, Labour Reforms, Social Sector Schemes & Gender Budgeting",
+            "Maharashtra Fiscal Indicators, GSDP Trends & Industrial Policy"
+          ],
+          "standard_reference_sources": [
+            "Economic Survey of India & Maharashtra",
+            "Uma Kapila / Ramesh Singh & NITI Aayog Reports"
+          ],
+          "common_mpsc_traps": [
+            "Inverse relationship between bond prices and bond yields",
+            "Distinguishing MPI indicators (3 dimensions, 10/12 indicators)"
+          ],
+          "pyq_trend_note": "Tests macro-economic cause-and-effect chains rather than mere definitions."
+        },
+        {
+          "subject": "General Science",
+          "marathi_name": "सामान्य विज्ञान व तंत्रज्ञान",
+          "target_questions": 18,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Physics: Mechanics, Optics, Electromagnetism, Semiconductors & Modern Physics",
+            "Chemistry: Electrochemistry, Chemical Kinetics, Coordination & Organic Chemistry",
+            "Biology: Molecular Genetics, CRISPR, Immunology & Plant Physiology",
+            "Emerging Tech: Quantum Computing, AI, Space Missions & Nuclear Energy"
+          ],
+          "standard_reference_sources": [
+            "NCERT Class 9-12 Science (Physics, Chemistry, Biology)",
+            "PIB Science & Tech Updates"
+          ],
+          "common_mpsc_traps": [
+            "Conceptual physics/chemistry traps involving laws, exceptions, and units",
+            "Biotech mechanisms (mRNA vaccines, CRISPR-Cas9, RNAi)"
+          ],
+          "pyq_trend_note": "Highest science rigor among MPSC exams (18 Qs = 36 marks)."
+        },
+        {
+          "subject": "Current Affairs",
+          "marathi_name": "राष्ट्रीय व आंतरराष्ट्रीय चालू घडामोडी",
+          "target_questions": 15,
+          "use_google_search": true,
+          "high_frequency_topics": [
+            "Geopolitics, India-Neighborhood, QUAD/BRICS/UN Reforms (last 12-15 months)",
+            "Union & Maharashtra Budget, NITI Reports & RBI Monetary Policy Updates",
+            "Environmental Conventions (COP, CBD, Ramsar), Species Discovery & Disasters",
+            "Constitutional Developments, Defence Procurement & Space Milestones"
+          ],
+          "standard_reference_sources": [
+            "PIB, MEA Briefs, Economic Survey, The Hindu / Indian Express",
+            "Maharashtra DGIPR / Lokrajya"
+          ],
+          "common_mpsc_traps": [
+            "Multi-statement current affairs pairing newly discovered species or summits with wrong states/countries"
+          ],
+          "pyq_trend_note": "Contextual multi-statement questions linking current events with static concepts."
+        },
+        {
+          "subject": "Math & Reasoning",
+          "marathi_name": "विश्लेषणात्मक क्षमता व अंकगणित",
+          "target_questions": 7,
+          "use_google_search": false,
+          "high_frequency_topics": [
+            "Logical Deduction, Statement-Assumption & Data Sufficiency",
+            "Quantitative Reasoning, Probability & Permutations",
+            "Analytical Puzzles & Growth Rate Comparisons"
+          ],
+          "standard_reference_sources": [
+            "MPSC Rajya Seva PYQs"
+          ],
+          "common_mpsc_traps": [
+            "Necessary vs sufficient conditions in Data Sufficiency"
+          ],
+          "pyq_trend_note": "Analytical/data-interpretation questions integrated into GS Paper 1."
+        }
+      ]
+    }
+  }
+}

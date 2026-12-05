@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (NEVER commit secrets)
+.env
+**/.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+*.tsbuildinfo
+
+# SQLite local database & logs
+server/data/
+*.db
+*.db-shm
+*.db-wal
+*.log

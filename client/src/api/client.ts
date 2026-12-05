@@ -1,0 +1,298 @@
+import type {
+  ActiveTestSession,
+  AttemptHistoryItem,
+  AttemptResult,
+  DescriptivePaperId,
+  DescriptiveTrackMeta,
+  ExamTrack,
+  ExamTrackId,
+  MainsEvaluationRecord,
+  MainsHubStatusMap,
+  PyqAnalysisRecord,
+  TrickCardItem,
+  TrickSubjectId,
+  User,
+} from '../types';
+
+const AUTH_TOKEN_STORAGE_KEY = 'mpsc_jwt_token';
+
+const isCapacitorNative =
+  typeof window !== 'undefined' &&
+  (window.location.protocol === 'capacitor:' ||
+    Boolean(
+      (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor
+        ?.isNativePlatform?.()
+    ));
+
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || (isCapacitorNative ? 'http://localhost:5000' : '')
+).replace(/\/+$/, '');
+
+export function getStoredAuthToken(): string | null {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAuthToken(token: string | null): void {
+  try {
+    if (token) {
+      localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    } else {
+      localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearStoredAuthToken(): void {
+  setStoredAuthToken(null);
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const isFormData = options.body instanceof FormData;
+  const headers: Record<string, string> = isFormData
+    ? {}
+    : { 'Content-Type': 'application/json' };
+
+  const bearerToken = getStoredAuthToken();
+  if (bearerToken) {
+    headers.Authorization = `Bearer ${bearerToken}`;
+  }
+
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    credentials: 'include',
+    headers: {
+      ...headers,
+      ...(options.headers as Record<string, string> | undefined),
+    },
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (
+      res.status === 404 &&
+      !API_BASE_URL &&
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('github.io')
+    ) {
+      throw new Error(
+        'GitHub Pages hosts only the static UI. Deploy the backend (render.yaml) and set VITE_API_URL in GitHub Repository Variables.'
+      );
+    }
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data as T;
+}
+
+export const api = {
+  // Auth
+  signup(payload: { phone: string; password: string; fullName: string }) {
+    return request<{
+      message: string;
+      phone: string;
+      purpose: 'signup';
+      expiresInSeconds: number;
+      devOtp?: string;
+    }>('/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  login(payload: { phone: string; password: string }) {
+    return request<{
+      requiresOtp: boolean;
+      message: string;
+      phone: string;
+      purpose: 'signup' | 'login';
+      expiresInSeconds: number;
+      devOtp?: string;
+    }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async verifyOtp(payload: { phone: string; otp: string; purpose: 'signup' | 'login' }) {
+    const res = await request<{ message: string; token?: string; user: User }>(
+      '/api/auth/verify-otp',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+    if (res.token) {
+      setStoredAuthToken(res.token);
+    }
+    return res;
+  },
+
+  resendOtp(payload: { phone: string; purpose: 'signup' | 'login' }) {
+    return request<{
+      message: string;
+      phone: string;
+      purpose: 'signup' | 'login';
+      expiresInSeconds: number;
+      devOtp?: string;
+    }>('/api/auth/resend-otp', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  requestOtp(payload: {
+    phone: string;
+    password?: string;
+    purpose?: 'signup' | 'login';
+    mode?: 'signup' | 'login';
+    fullName?: string;
+  }) {
+    return request<{
+      requiresOtp?: boolean;
+      message: string;
+      phone: string;
+      purpose: 'signup' | 'login';
+      expiresInSeconds: number;
+      devOtp?: string;
+    }>('/api/auth/request-otp', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async logout() {
+    try {
+      return await request<{ message: string }>('/api/auth/logout', { method: 'POST' });
+    } finally {
+      clearStoredAuthToken();
+    }
+  },
+
+  async me() {
+    const res = await request<{ user: User | null }>('/api/auth/me');
+    if (!res.user) {
+      clearStoredAuthToken();
+    }
+    return res;
+  },
+
+  // Tracks & Tests
+  getTracks() {
+    return request<{
+      tracks: ExamTrack[];
+      descriptiveTrack: DescriptiveTrackMeta;
+      mainsHubStatus: MainsHubStatusMap;
+    }>('/api/tracks');
+  },
+
+  startTest(payload: {
+    trackId: ExamTrackId;
+    testNumber: number;
+    questionCount: number;
+    forceRegenerate?: boolean;
+  }) {
+    return request<ActiveTestSession>('/api/tests/start', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  submitTest(
+    testId: string,
+    payload: { answers: Record<string, number | null>; timeTakenSeconds: number }
+  ) {
+    return request<AttemptResult>(`/api/tests/${testId}/submit`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getAttempt(attemptId: number) {
+    return request<AttemptResult>(`/api/attempts/${attemptId}`);
+  },
+
+  getAttempts(params?: { trackId?: ExamTrackId; testNumber?: number }) {
+    const query = new URLSearchParams();
+    if (params?.trackId) query.set('trackId', params.trackId);
+    if (params?.testNumber !== undefined) query.set('testNumber', String(params.testNumber));
+    const qs = query.toString();
+    return request<{ attempts: AttemptHistoryItem[] }>(`/api/attempts${qs ? `?${qs}` : ''}`);
+  },
+
+  // PYQ Analyzer
+  getPyqAnalyses() {
+    return request<{ analyses: PyqAnalysisRecord[] }>('/api/pyq/analyses');
+  },
+
+  analyzePyq(formData: FormData) {
+    return request<PyqAnalysisRecord>('/api/pyq/analyze', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  // Rajya Seva Mains Descriptive Evaluator
+  getMainsBlueprint() {
+    return request<{
+      unlocked: boolean;
+      descriptiveTrack: DescriptiveTrackMeta;
+      evaluations: MainsEvaluationRecord[];
+    }>('/api/mains/blueprint');
+  },
+
+  evaluateMainsAnswer(payload: {
+    paper: DescriptivePaperId;
+    questionText: string;
+    answerText: string;
+    maxMarks: number;
+    language: string;
+  }) {
+    return request<MainsEvaluationRecord>('/api/mains/evaluate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // Tricks & Shortcuts Hub
+  getTricks() {
+    return request<{
+      customTricks: TrickCardItem[];
+      bookmarkIds: string[];
+    }>('/api/tricks');
+  },
+
+  toggleTrickBookmark(trickId: string, bookmarked?: boolean) {
+    return request<{
+      trickId: string;
+      bookmarked: boolean;
+      bookmarkIds: string[];
+    }>('/api/tricks/bookmarks', {
+      method: 'POST',
+      body: JSON.stringify({ trickId, bookmarked }),
+    });
+  },
+
+  generateTrick(payload: { topic: string; subjectId?: TrickSubjectId }) {
+    return request<{
+      trick: TrickCardItem;
+      cached: boolean;
+      source: 'gemini' | 'curated_fallback';
+      aiNotice?: string;
+    }>('/api/tricks/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteCustomTrick(trickId: string) {
+    return request<{ deleted: boolean; trickId: string }>(
+      `/api/tricks/custom/${encodeURIComponent(trickId)}`,
+      { method: 'DELETE' }
+    );
+  },
+};

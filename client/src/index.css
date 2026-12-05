@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-paper: #F9F5EB;
+  --bg-surface: rgba(255, 255, 255, 0.90);
+  --bg-surface-solid: #FFFFFF;
+  --border-hairline: #E4DCCF;
+  --text-ink: #002B5B;
+  --text-muted: #57534E;
+  --accent-crimson: #EA5455;
+  --accent-forest: #1F6F50;
+}
+
+.dark {
+  --bg-paper: #161616;
+  --bg-surface: rgba(34, 34, 34, 0.88);
+  --bg-surface-solid: #222222;
+  --border-hairline: #333333;
+  --text-ink: #ECDBBA;
+  --text-muted: #A89F91;
+  --accent-crimson: #C84B31;
+  --accent-forest: #346751;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', 'Anek Devanagari', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-paper);
+    color: var(--text-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Anek Devanagari', system-ui, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.font-marathi {
+  font-family: 'Anek Devanagari', sans-serif;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Color Hunt Editorial Surfaces */
+.paper-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(8px);
+}
+
+/* ThreeUI Tactile Keycap Buttons */
+.threeui-keycap-primary {
+  background-color: #002B5B;
+  color: #F9F5EB;
+  border: 1px solid #001A38;
+  box-shadow: 0 3px 0 #001A38;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 150ms ease;
+}
+.threeui-keycap-primary:hover:not(:disabled) {
+  background-color: #003875;
+}
+.threeui-keycap-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #001A38;
+}
+.dark .threeui-keycap-primary {
+  background-color: #C84B31;
+  color: #ECDBBA;
+  border-color: #7E2D1C;
+  box-shadow: 0 3px 0 #7E2D1C;
+}
+.dark .threeui-keycap-primary:hover:not(:disabled) {
+  background-color: #D9573B;
+}
+.dark .threeui-keycap-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7E2D1C;
+}
+
+.threeui-keycap-crimson {
+  background-color: #EA5455;
+  color: #FFFFFF;
+  border: 1px solid #B53233;
+  box-shadow: 0 3px 0 #B53233;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 150ms ease;
+}
+.threeui-keycap-crimson:hover:not(:disabled) {
+  background-color: #DF4445;
+}
+.threeui-keycap-crimson:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #B53233;
+}
+.dark .threeui-keycap-crimson {
+  background-color: #C84B31;
+  color: #ECDBBA;
+  border-color: #7E2D1C;
+  box-shadow: 0 3px 0 #7E2D1C;
+}
+
+.threeui-keycap-locked {
+  background-color: #E4DCCF;
+  color: #57534E;
+  border: 1px solid #D3C8B8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.dark .threeui-keycap-locked {
+  background-color: #2C2C2C;
+  color: #8A8275;
+  border-color: #3D3D3D;
+}
+
+/* ThreeUI Tideform Outline / Sliding Micro-action */
+.threeui-tideform-btn {
+  background-color: rgba(255, 255, 255, 0.86);
+  color: #002B5B;
+  border: 1px solid #C8BFA8;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background-color 160ms ease;
+}
+.threeui-tideform-btn:hover:not(:disabled) {
+  border-color: #002B5B;
+  background-color: #FFFFFF;
+  transform: translateY(-1px);
+}
+.threeui-tideform-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.dark .threeui-tideform-btn {
+  background-color: rgba(34, 34, 34, 0.88);
+  color: #ECDBBA;
+  border-color: #3B3B3B;
+}
+.dark .threeui-tideform-btn:hover:not(:disabled) {
+  border-color: #C84B31;
+  background-color: #2A2A2A;
+}
+
+/* ThreeUI Molded Rocker Switch Well */
+.threeui-rocker {
+  background-color: #EFE9DB;
+  border: 1px solid #DDD3C2;
+  box-shadow: inset 0 1px 2px rgba(0, 43, 91, 0.08);
+}
+.dark .threeui-rocker {
+  background-color: #1B1B1B;
+  border-color: #333333;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}

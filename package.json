@@ -1,0 +1,20 @@
+{
+  "name": "mpsc-ai-prep-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack MPSC Exam Preparation & AI Mock Test Platform",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,green\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "start": "npm --prefix server run start",
+    "cap:sync": "npm run build && npm --prefix client run cap:sync",
+    "android": "npm --prefix client run cap:open"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,737 @@
+{
+  "subjects": [
+    {
+      "id": "maths_reasoning",
+      "mr": "गणित व बुद्धिमत्ता",
+      "en": "Maths & Reasoning",
+      "shortMr": "गणित-बुद्धिमत्ता",
+      "shortEn": "Maths & Logic"
+    },
+    {
+      "id": "marathi_grammar",
+      "mr": "मराठी व्याकरण",
+      "en": "Marathi Grammar",
+      "shortMr": "मराठी व्याकरण",
+      "shortEn": "Marathi"
+    },
+    {
+      "id": "english_grammar",
+      "mr": "इंग्रजी व्याकरण",
+      "en": "English Grammar",
+      "shortMr": "इंग्रजी व्याकरण",
+      "shortEn": "English"
+    },
+    {
+      "id": "geography",
+      "mr": "भूगोल — महाराष्ट्र व भारत",
+      "en": "Geography (MH & India)",
+      "shortMr": "भूगोल",
+      "shortEn": "Geography"
+    },
+    {
+      "id": "history",
+      "mr": "इतिहास",
+      "en": "History",
+      "shortMr": "इतिहास",
+      "shortEn": "History"
+    },
+    {
+      "id": "polity",
+      "mr": "राज्यशास्त्र",
+      "en": "Polity",
+      "shortMr": "राज्यशास्त्र",
+      "shortEn": "Polity"
+    },
+    {
+      "id": "economics",
+      "mr": "अर्थशास्त्र",
+      "en": "Economics",
+      "shortMr": "अर्थशास्त्र",
+      "shortEn": "Economics"
+    },
+    {
+      "id": "science",
+      "mr": "सामान्य विज्ञान",
+      "en": "General Science",
+      "shortMr": "विज्ञान",
+      "shortEn": "Science"
+    }
+  ],
+  "tricks": [
+    {
+      "id": "math-cube-root-3sec",
+      "subjectId": "maths_reasoning",
+      "title": {
+        "mr": "३ सेकंदात घनमूळ (Cube Root) काढण्याची ट्रिक",
+        "en": "Cube Root in 3 Seconds (Last-Digit Mapping)"
+      },
+      "tags": ["cube root", "घनमूळ", "ghanmul", "number system", "csat", "simplification"],
+      "trick": {
+        "mr": "१) शेवटच्या अंकाचे मॅपिंग लक्षात ठेवा: १→१, ४→४, ५→५, ६→६, ९→९, ०→०; फक्त २↔८ आणि ३↔७ अदलाबदल होतात.\n२) संख्येचे उजवीकडील शेवटचे ३ अंक सोडून द्या.\n३) उरलेल्या डाव्या भागापेक्षा लहान किंवा समान असलेला सर्वात मोठा पूर्ण घन शोधा — तो दशक स्थानचा अंक असतो.",
+        "en": "1) Unit-digit mirror rule: 1→1, 4→4, 5→5, 6→6, 9→9, 0→0; only 2↔8 and 3↔7 swap.\n2) Drop the last 3 digits from the right.\n3) Find the largest perfect cube ≤ the remaining left part — its cube root gives the tens digit."
+      },
+      "example": {
+        "mr": "उदा. ∛54872 काढा:\n• पायरी १: एकक स्थान '2' आहे → मॅपिंगनुसार (2↔8) उत्तराचा एकक अंक = 8.\n• पायरी २: शेवटचे ३ अंक (872) सोडून द्या → उरले 54.\n• पायरी ३: 3³ = 27 ≤ 54 < 64 (4³) → दशक अंक = 3.\n• अंतिम उत्तर: ∛54872 = 38.",
+        "en": "Find ∛54872:\n• Step 1: Last digit is 2 → swap rule (2↔8) gives unit digit = 8.\n• Step 2: Drop last 3 digits (872) → left part = 54.\n• Step 3: 3³ = 27 ≤ 54 < 64 (4³) → tens digit = 3.\n• Final Answer: ∛54872 = 38."
+      },
+      "howMpscAsks": {
+        "mr": "MPSC गट-क, गट-ब व राज्यसेवा CSAT मध्ये ∛54872 + √(...) किंवा दशांश घनमूळ (उदा. ∛0.054872) या स्वरूपात सरलीकरण (Simplification) आणि अंकमालिका प्रश्न विचारते.",
+        "en": "MPSC asks simplification expressions combining ∛54872 + √(...) or decimal cube roots (e.g., ∛0.054872) in Group C, Group B, and CSAT."
+      },
+      "trapAlert": {
+        "mr": "हा नियम फक्त पूर्ण घन (Perfect Cube) संख्यांसाठी चालतो. तसेच दशांश चिन्हात उजवीकडून प्रत्येक ३ अंकांमागे १ दशांश स्थान येते (६ अंक = २ दशांश स्थान); घाईत २ अंकांमागे दशांश घेतल्यास -0.25 किंवा -0.50 गुण जातात.",
+        "en": "Works only for perfect cubes. For decimals, every group of 3 decimal places yields 1 decimal place in the root (6 decimal digits → 2 digits after decimal, NOT 3!)."
+      }
+    },
+    {
+      "id": "math-2digit-cube-ratio",
+      "subjectId": "maths_reasoning",
+      "title": {
+        "mr": "२-अंकी संख्येचा घन (Cube): (a+b)³ गुणोत्तर व १००-बेस पद्धत",
+        "en": "Cube of Any 2-Digit Number: (a+b)³ Ratio & Base-100 Shortcut"
+      },
+      "tags": ["cube", "घन", "algebra", "fast calculation", "base 100"],
+      "trick": {
+        "mr": "• (a+b)³ गुणोत्तर पद्धत: ४ रकान्यांत [a³ | a²b | ab² | b³] लिहा. मधल्या दोन्ही पदांची (a²b व ab²) दुप्पट खाली जोडा (कारण 3a²b = a²b + 2a²b) आणि उजवीकडून १-१ अंक ठेवून हातचा (Carry) डावीकडे द्या.\n• १००-बेस ट्रिक (96–109): (100+d)³ = [100 + 3d | 3d² | d³] (प्रत्येक भागात २-२ अंक ठेवा).",
+        "en": "• (a+b)³ Ratio Method: Write 4 columns [a³ | a²b | ab² | b³]. Double the two middle terms and add below, then carry forward keeping 1 digit per right column.\n• Base-100 (for 101–109): [100 + 3d | 3d² | d³] keeping 2 digits in the last two blocks."
+      },
+      "example": {
+        "mr": "उदा. 23³ (a=2, b=3):\n• ४ रकाने: [8 | 12 | 18 | 27]\n• मधले दुप्पट: [ — | 24 | 36 | — ]\n• बेरीज: [8 | 36 | 54 | 27]\n• उजवीकडून हातचा: 7 (हातचा 2) → 54+2=56 (6, हातचा 5) → 36+5=41 (1, हातचा 4) → 8+4=12 → 12167.\n• उदा. 104³ (d=4): [100+12 | 3×16 | 64] = 1124864.",
+        "en": "Example 23³ (a=2, b=3):\n• Columns: [8 | 12 | 18 | 27]\n• Double middle: [ — | 24 | 36 | — ] → Sum: [8 | 36 | 54 | 27]\n• Carry from right: 7 (c2) → 56→6 (c5) → 41→1 (c4) → 8+4=12 ⇒ 12167.\n• Base-100 for 104³ (d=4): [112 | 48 | 64] = 1124864."
+      },
+      "howMpscAsks": {
+        "mr": "चक्रवाढ व्याज (३ वर्षे, उदा. 10% किंवा 4% दराने 104³), घनफळ (Volume = side³) आणि सरासरी/संख्यांमधील फरक काढताना मोठ्या घन संख्या झटपट सोडवायला लागतात.",
+        "en": "Appears inside 3-year Compound Interest (e.g., (1.04)³), cube volume problems (side³), and algebraic identity (a³ − b³) questions."
+      },
+      "trapAlert": {
+        "mr": "मधली पदे '३ पट' न करता फक्त '२ पट' करून बेरीज करायची असते (१ पट आधीच असते म्हणून १+२ = ३ होते). तसेच बेस-१०० मध्ये दोन अंकांपेक्षा जास्त आल्यास तिसरा अंक डाव्या भागात मिळवायला विसरू नका.",
+        "en": "Remember to ADD the double (2×) to the original (1×) so total becomes 3×—do NOT add 3× on top of 1×! Keep exact 2-digit blocks in Base-100."
+      }
+    },
+    {
+      "id": "math-square-squareroot",
+      "subjectId": "maths_reasoning",
+      "title": {
+        "mr": "वर्ग व वर्गमूळ शॉर्टकट्स (शेवटी ५, ५० व १०० जवळच्या संख्या)",
+        "en": "Square & Square Root Shortcuts (Ending in 5, Near 50 & 100)"
+      },
+      "tags": ["square", "square root", "वर्ग", "वर्गमूळ", "50 base", "100 base"],
+      "trick": {
+        "mr": "• शेवटी ५ असलेली संख्या (n5)²: [n × (n+1) | 25]\n• ५० जवळ (50±d)²: [(25 ± d) | d²] (d² ला २ अंक ठेवा)\n• १०० जवळ (100±d)²: [(N ± d) | d²] (d² ला २ अंक ठेवा)\n• वर्गमूळ शेवटचा अंक: 1→(1/9), 4→(2/8), 5→5, 6→(4/6), 9→(3/7); २, ३, ७, ८ शेवटी असल्यास ती संख्या कधीही पूर्ण वर्ग नसते!",
+        "en": "• Ending in 5: (n5)² = [n(n+1) | 25]\n• Near 50: (50 ± d)² = [25 ± d | d²] (2 digits on right)\n• Near 100: (100 ± d)² = [N ± d | d²]\n• Unit-digit rule: Numbers ending in 2, 3, 7, 8 or single zero are NEVER perfect squares!"
+      },
+      "example": {
+        "mr": "• 75² = [7×8 | 25] = 5625\n• 46² (50−4): [25−4 | 4²] = 2116\n• 94² (100−6): [94−6 | 6²] = 8836\n• √4225: शेवटी 25 → एकक 5; 42 = 6×7 → लहान अंक 6 ⇒ उत्तर 65.",
+        "en": "• 75² = [7×8 | 25] = 5625\n• 46² (50−4): [25−4 | 4²] = 2116\n• 94² (100−6): [94−6 | 6²] = 8836\n• √4225: ends in 25 → 5; 42 = 6×7 → pick smaller 6 ⇒ 65."
+      },
+      "howMpscAsks": {
+        "mr": "'खालीलपैकी कोणती संख्या पूर्ण वर्ग नाही?' हा गट-क चा आवडता प्रश्न आहे; तसेच क्षेत्रफळ (Area) व पायथागोरस त्रिकूट प्रश्नांत वापर होतो.",
+        "en": "MPSC frequently asks 'Which of the following cannot be a perfect square?' plus Pythagoras & mensuration calculations."
+      },
+      "trapAlert": {
+        "mr": "(50±d)² मध्ये '25 ± d' वापरायचे असते (50 नव्हे), तर (100±d)² मध्ये मूळ संख्या 'N ± d' वापरतात. विषम संख्येची शून्ये (उदा. 4000) कधीही पूर्ण वर्ग नसते.",
+        "en": "Near 50 uses base 25 (25 ± d), whereas near 100 uses the number itself (N ± d). An odd count of trailing zeros (like 4000) is never a perfect square."
+      }
+    },
+    {
+      "id": "math-calendar-clock",
+      "subjectId": "maths_reasoning",
+      "title": {
+        "mr": "कॅलेंडर व घड्याळ: ज्यादा दिवस, शतक लीप सापळा आणि कोन सूत्र",
+        "en": "Calendar & Clock: Odd Days, Century Leap Trap & Angle Formula"
+      },
+      "tags": ["calendar", "clock", "कॅलेंडर", "घड्याळ", "leap year", "angle"],
+      "trick": {
+        "mr": "• शतकांचे ज्यादा दिवस (Odd Days): 100 वर्षे = 5, 200 = 3, 300 = 1, 400 = 0 (कोड: 5-3-1-0).\n• आठवड्याचा कोड: 0=रवि, 1=सोम, ..., 6=शनि.\n• लीप वर्ष नियम: शतकीय वर्ष (1900, 2100) ४०० ने भाग गेल्यासच लीप असते; नुसत्या ४ ने भागून चालत नाही.\n• घड्याळ कोन सूत्र: θ = |30H − 5.5M| (जर θ > 180° तर 360° − θ घ्या).",
+        "en": "• Century Odd Days: 100 yrs = 5, 200 = 3, 300 = 1, 400 = 0.\n• Weekday Code: 0=Sun, 1=Mon, ..., 6=Sat.\n• Century Leap Rule: Century years (1900, 2000) must be divisible by 400 to be leap.\n• Clock Angle Formula: θ = |30H − 5.5M| (if θ > 180°, reflex angle = 360° − θ)."
+      },
+      "example": {
+        "mr": "• घड्याळ: ४ वाजून २० मिनिटांनी दोन काट्यांमधील कोन:\n  θ = |30(4) − 5.5(20)| = |120 − 110| = 10°.\n• 1900 हे लीप वर्ष नाही (1900 ÷ 400 ≠ पूर्णांक), पण 2000 लीप वर्ष आहे (2000 ÷ 400 = 5).\n• सामान्य वर्षात १ ज्यादा दिवस (पुढच्या वर्षी तारीख १ दिवसाने पुढे), लीपमध्ये २९ फेब्रुवारी ओलांडल्यास २ दिवस पुढे.",
+        "en": "• Clock angle at 4:20:\n  θ = |30(4) − 5.5(20)| = |120 − 110| = 10°.\n• 1900 is NOT a leap year (1900 % 400 ≠ 0), whereas 2000 IS a leap year.\n• Crossing Feb 29 shifts the weekday by +2; otherwise +1 per year."
+      },
+      "howMpscAsks": {
+        "mr": "MPSC अनेकदा '१८९६ ते १९०४ दरम्यान किती लीप वर्षे येतात?' किंवा 'पुन्हा तेच कॅलेंडर कोणत्या वर्षी वापरता येईल?' व 'दोन्ही काटे किती वेळा एकमेकांवर / काटकोनात येतात?' असे विचारते.",
+        "en": "MPSC tests 'How many leap years between 1896 and 1904?' (answer is 2, not 3!), calendar repeat years (+6/+11/+28), and clock 90°/180° overlaps in 12h/24h."
+      },
+      "trapAlert": {
+        "mr": "१२ तासांत काटे २२ वेळा काटकोनात (९०°) आणि ११ वेळा एकमेकांवर (०°) व ११ वेळा विरुद्ध (१८०°) येतात (२४ तासांत ४४ वेळा ९०° आणि २२ वेळा ०°). १२ तासांत १२ किंवा २४ मानू नका!",
+        "en": "Hands coincide 11 times in 12h (22 in 24h) and form 90° 22 times in 12h (44 in 24h)—never 12/24! Also check if Feb 29 is actually crossed in a leap year."
+      }
+    },
+    {
+      "id": "math-coding-ejoty",
+      "subjectId": "maths_reasoning",
+      "title": {
+        "mr": "सांकेतिक भाषा व मालिका: EJOTY व विरुद्ध अक्षर जोड्या",
+        "en": "Coding-Decoding & Series: EJOTY & Reverse-Pair Mnemonics"
+      },
+      "tags": ["coding", "decoding", "ejoty", "series", "alphabet", "reasoning"],
+      "trick": {
+        "mr": "• EJOTY = 5 - 10 - 15 - 20 - 25 (किंवा CFILORUX = ३ चा पाढा).\n• विरुद्ध अक्षरे (बेरीज = 27): A↔Z (AZad), B↔Y (BoY), C↔X (CraX), D↔W (DeW), E↔V (EVen), F↔U (FUll), G↔T (GT Road), H↔S (High School), I↔R (Indian Railway), J↔Q (Jungle Queen), K↔P (KanPur), L↔O (LOve), M↔N (MaN).\n• शेवटच्या कडेचे अक्षर = (27 − सरळ क्रमांक).",
+        "en": "• EJOTY = 5, 10, 15, 20, 25 (or CFILORUX = multiples of 3).\n• Reverse Pairs (sum = 27): AZ, BY, CX, DW, EV, FU, GT, HS, IR, JQ, KP, LO, MN.\n• Reverse position of any letter = 27 − forward rank."
+      },
+      "example": {
+        "mr": "उदा. 'MPSC' चा विरुद्ध कोड:\n• M(13) → N(14) [MaN]\n• P(16) → K(11) [KanPur]\n• S(19) → H(8) [High School]\n• C(3) → X(24) [CraX]\n⇒ उत्तर: NKHX. सर्व जोड्यांची बेरीज 13+14=27 तपासता येते.",
+        "en": "Opposite code of 'MPSC':\n• M(13)↔N(14), P(16)↔K(11), S(19)↔H(8), C(3)↔X(24)\n⇒ NKHX (each pair sums to 27)."
+      },
+      "howMpscAsks": {
+        "mr": "अक्षर-अंक मिश्र मालिका, पहिल्या व शेवटच्या अक्षरांची अदलाबदल (Cross-pattern) आणि 'खालीलपैकी विसंगत गट (Odd Man Out) ओळखा' या स्वरूपात विचारले जाते.",
+        "en": "Tested in mixed alphanumeric series, cross-shifted coding, and 'Find the Odd Letter Cluster' questions."
+      },
+      "trapAlert": {
+        "mr": "काहीवेळा कोडिंग उलट क्रमांकाऐवजी स्वरांच्या (A-E-I-O-U = 1-2-3-4-5) क्रमांकावर किंवा मूळ अंकांच्या (Prime difference) फरकावर असते; पहिले व शेवटचे अक्षर आधी तपासा.",
+        "en": "Don't assume constant shift immediately—check vowel codes (A=1..U=5), cross-reversal, and prime-number differences before picking."
+      }
+    },
+    {
+      "id": "math-time-trains-percent",
+      "subjectId": "maths_reasoning",
+      "title": {
+        "mr": "काळ-काम (LCM), रेल्वे (5/18) व शेकडेवारी (a + b + ab/100)",
+        "en": "Time-Work (LCM), Trains (5/18 vs 18/5) & Successive % Formula"
+      },
+      "tags": ["time and work", "lcm", "trains", "percentage", "5/18", "profit loss"],
+      "trick": {
+        "mr": "• काळ-काम LCM पद्धत: एकूण काम = दिवसांचा LCM; कार्यक्षमता = LCM ÷ दिवस.\n• वेग रूपांतरण: km/h → m/s साठी ×(5/18); m/s → km/h साठी ×(18/5).\n• सलग शेकडा बदल: निव्वळ % = a + b + (ab)/100 (वाढ = +, घट/सूट = −).\n• किंमत x% वाढल्यास खर्च न वाढवण्यासाठी वापर घट = [x / (100 + x)] × 100%.",
+        "en": "• Time & Work LCM: Total Work = LCM of days; Efficiency = Work ÷ Days.\n• Speed conversion: km/h → m/s multiply by 5/18; m/s → km/h multiply by 18/5.\n• Successive %: Net % = a + b + (ab)/100 (increase +, decrease/discount −).\n• Consumption cut for x% price hike = [x / (100 + x)] × 100%."
+      },
+      "example": {
+        "mr": "• A ला १२ दिवस, B ला १५ दिवस → LCM = 60 एकक काम. A=5/दिवस, B=4/दिवस. एकत्र = 60 ÷ (5+4) = 6⅔ दिवस.\n• सवलत 20% नंतर 10% घट: -20 - 10 + (200/100) = -28% निव्वळ सूट.\n• 72 km/h = 72 × (5/18) = 20 m/s.",
+        "en": "• A=12d, B=15d → LCM = 60 units. Rates: A=5, B=4. Together = 60 ÷ 9 = 6⅔ days.\n• Successive discounts 20% & 10%: −20 − 10 + (200/100) = −28% net discount.\n• 72 km/h = 72 × (5/18) = 20 m/s."
+      },
+      "howMpscAsks": {
+        "mr": "'दोन रेल्वे विरुद्ध दिशेने / एकाच दिशेने धावत असताना एकमेकींना ओलांडायला लागणारा वेळ' आणि 'साखरेची किंमत २५% वाढली तर वापर किती % कमी करावा?' हे हमखास विचारतात.",
+        "en": "Classic MPSC questions on trains crossing (add lengths, relative speed add/subtract) and price-consumption invariance."
+      },
+      "trapAlert": {
+        "mr": "दोन्ही रेल्वे एकाच दिशेने जाताना सापेक्ष वेग 'वजा' (v₁ − v₂) होतो, तर विरुद्ध दिशेला 'बेरीज' (v₁ + v₂) होतो; पण दोन्हींची लांबी मात्र नेहमी 'बेरीज' (L₁ + L₂) होते!",
+        "en": "Relative speed is (v₁ − v₂) for same direction and (v₁ + v₂) for opposite direction—but total distance covered is ALWAYS (L₁ + L₂) in both cases!"
+      }
+    },
+    {
+      "id": "marathi-prayog-5sec",
+      "subjectId": "marathi_grammar",
+      "title": {
+        "mr": "प्रयोग ओळखण्याची ५-सेकंदाची सोपी चाचणी",
+        "en": "5-Second Marathi Prayog (Voice) Identification Test"
+      },
+      "tags": ["प्रयोग", "prayog", "कर्तरी", "कर्मणी", "भावे", "marathi"],
+      "trick": {
+        "mr": "वाक्यातील कर्ता व कर्म यांना विभक्ती प्रत्यय (ने, ला, स, ना, ते) आहेत का ते तपासा:\n१) कर्त्याला प्रत्यय नाही → कर्तरी प्रयोग (कर्म असल्यास सकर्मक, नसल्यास अकर्मक).\n२) कर्त्याला प्रत्यय आहे + कर्माला प्रत्यय नाही → कर्मणी प्रयोग.\n३) कर्ता व कर्म दोघांनाही प्रत्यय आहे (किंवा कर्म नसून कर्त्याला प्रत्यय + क्रियापद एकवचनी नपुंसकलिंगी 'ए/ओ/ई' रूप) → भावे प्रयोग.",
+        "en": "Check case suffixes (प्रत्यय like ने, ला, स, ना, ते) on Subject (कर्ता) & Object (कर्म):\n1) No suffix on Subject → कर्तरी प्रयोग.\n2) Suffix on Subject + NO suffix on Object → कर्मणी प्रयोग.\n3) Suffix on BOTH Subject & Object (or no object + neuter singular verb) → भावे प्रयोग."
+      },
+      "example": {
+        "mr": "• 'राम आंबा खातो' → कर्त्याला (राम) प्रत्यय नाही ⇒ सकर्मक कर्तरी.\n• 'रामाने आंबा खाल्ला' → कर्त्याला 'ने' प्रत्यय, कर्म 'आंबा' प्रत्ययविरहित ⇒ कर्मणी.\n• 'रामाने रावणाला मारले' → दोघांनाही (ने, ला) प्रत्यय ⇒ सकर्मक भावे.\n• 'तिला मळमळते' / 'त्याने उंच उडी मारली' → प्रत्ययानुसार ताळा करा.",
+        "en": "• 'राम आंबा खातो' → Subject unmarked ⇒ कर्तरी.\n• 'रामाने आंबा खाल्ला' → Subject marked ('ने'), Object unmarked ⇒ कर्मणी.\n• 'रामाने रावणाला मारले' → Both marked ('ने', 'ला') ⇒ भावे."
+      },
+      "howMpscAsks": {
+        "mr": "गट-ब व गट-क मुख्य परीक्षेत उपप्रकारांवर प्रश्न येतात: शक्य कर्मणी ('आजीला आता चालवते'), समापन कर्मणी ('त्याचे पत्र लिहून झाले'), पुराण कर्मणी ('जे जो जे कीजे'), अकर्मक भावे व संकीर्ण प्रयोग.",
+        "en": "MPSC Group B/C Mains tests sub-types: शक्य कर्मणी, समापन कर्मणी, नवीन कर्मणी ('कडून'), पुराण कर्मणी ('जे/कीजे'), and संकीर्ण प्रयोग."
+      },
+      "trapAlert": {
+        "mr": "सकर्मक कर्तरी वाक्यात कर्माला प्रत्यय असला तरीही कर्त्याला प्रत्यय नसल्यामुळे तो कर्तरीच राहतो (उदा. 'आई बाळाला खेळवते' हा सकर्मक कर्तरी आहे, भावे नाही!).",
+        "en": "In 'आई बाळाला खेळवते', the object has 'ला', yet Subject 'आई' has NO suffix—so it is सकर्मक कर्तरी, NOT भावे! Always check the Subject first."
+      }
+    },
+    {
+      "id": "marathi-samas-quick",
+      "subjectId": "marathi_grammar",
+      "title": {
+        "mr": "समास (Samas) त्वरित ओळख तक्ता व PYQ उदाहरणे",
+        "en": "Marathi Samas (Compound Words) Quick Identifier"
+      },
+      "tags": ["समास", "samas", "अव्ययीभाव", "तत्पुरुष", "द्वंद्व", "बहुव्रीही"],
+      "trick": {
+        "mr": "कोणते पद महत्त्वाचे (प्रधान) आहे यावरून ४ मुख्य प्रकार:\n१) पहिले पद प्रधान → अव्ययीभाव (उपसर्ग: आ, यथा, प्रति, दर, बे, गैर; द्विगु नाही!).\n२) दुसरे पद प्रधान → तत्पुरुष (विभक्ती प्रत्यय लपलेला; उपप्रकार: कर्मधारय, द्विगु-संख्यापूर्व, नञ्-अ/ना/न).\n३) दोन्ही पदे प्रधान → द्वंद्व (इतरेतर='आणि', वैकल्पिक='किंवा', समाहार='इत्यादी').\n४) तिसऱ्याच पदाचा बोध → बहुव्रीही (विशेषणसारखे काम करते).",
+        "en": "Identify by which member is dominant (प्रधान):\n1) First word dominant → अव्ययीभाव (prefixes आ, यथा, प्रति, दर, बे, गैर).\n2) Second word dominant → तत्पुरुष (includes कर्मधारय, द्विगु with number first, नञ्).\n3) Both equal → द्वंद्व (आणि / किंवा / इत्यादी).\n4) Refers to a 3rd entity → बहुव्रीही."
+      },
+      "example": {
+        "mr": "• अव्ययीभाव: यथाशक्ती, आजन्म, प्रतिदिन, दररोज, गावोगाव (द्विरुक्ती).\n• तत्पुरुष / द्विगु: देवघर (चतुर्थी), तोंडपाठ (तृतीया), पंचवटी / नवरात्र (द्विगु), अनंत (नञ् तत्पुरुष — पण 'ज्याला अंत नाही असा तो देव' असा संदर्भ असल्यास बहुव्रीही!).\n• द्वंद्व: आईबाप (इतरेतर), खरेखोटे (वैकल्पिक), विटीदांडू / भाजीपाला (समाहार).\n• बहुव्रीही: नीलकंठ, चक्रपाणी, दशानन, लंबोदर, निस्तेज (सह/नञ् बहुव्रीही).",
+        "en": "• अव्ययीभाव: यथाशक्ती, आजन्म, प्रतिदिन, घरोघर.\n• तत्पुरुष: देवघर, राजपुत्र; द्विगु: त्रैलोक्य, सप्तरंग.\n• द्वंद्व: रामलक्ष्मण (इतरेतर), पापपुण्य (वैकल्पिक), चहापाणी (समाहार).\n• बहुव्रीही: नीलकंठ, गजानन, जितेंद्रिय."
+      },
+      "howMpscAsks": {
+        "mr": "'अयोग्य जोडी ओळखा' किंवा 'चतुर्थी तत्पुरुष समासाचे उदाहरण कोणते?' तसेच सप्तपदी/त्रैलोक्य (द्विगु) विरुद्ध दशानन/चतुर्भुज (बहुव्रीही) यातील सूक्ष्म फरक विचारला जातो.",
+        "en": "MPSC asks 'Match the compound with its exact sub-type' and distinguishes number-first द्विगु (नवरात्र = समूहाचा बोध) from बहुव्रीही (दशानन = रावण)."
+      },
+      "trapAlert": {
+        "mr": "'गावोगाव, घरोघर, दारोदार' सारखे शब्द अव्ययीभाव असतात, द्वंद्व नव्हे! तसेच 'चातुर्मास' (द्विगु) आणि 'चतुर्भुज' (बहुव्रीही — विष्णू) गल्लत करू नका.",
+        "en": "Repeated-word forms like 'घरोघर, गल्लोगल्ली' are अव्ययीभाव (NOT द्वंद्व). Number-first words referring to a deity/person (दशानन, लंबोदर) are बहुव्रीही, not द्विगु."
+      }
+    },
+    {
+      "id": "marathi-sandhi-alankar",
+      "subjectId": "marathi_grammar",
+      "title": {
+        "mr": "संधी व अलंकार: कीवर्ड ट्रिगर्स आणि जोडी-सापळा",
+        "en": "Marathi Sandhi & Alankar Keyword Triggers"
+      },
+      "tags": ["संधी", "अलंकार", "sandhi", "alankar", "उत्प्रेक्षा", "रूपक", "व्यतिरेक"],
+      "trick": {
+        "mr": "• अलंकार कीवर्ड्स:\n  - सम, सारखा, समान, परी, तुल्य → उपमा.\n  - जणू, गमे, वाटे, भासे, की → उत्प्रेक्षा.\n  - उपमेय व उपमान एकरूप (अभेद) → रूपक ('लहानपण देगा देवा, मुंगी साखरेचा रवा').\n  - उपमेय उपमानापेक्षा श्रेष्ठ → व्यतिरेक ('अमृताहुनी गोड नाम तुझे देवा').\n• संधी नियम: क्/च्/ट्/त्/प् + मृदू व्यंजन → तिसरे व्यंजन (वाक्+ईश=वागीश, सत्+आचार=सदाचार); अनुनासिक (वाक्+मय=वाङ्मय).",
+        "en": "• Alankar Keyword Triggers:\n  - सम, सारखा, परी → उपमा | जणू, गमे, वाटे, भासे → उत्प्रेक्षा.\n  - Direct identity (no comparison word) → रूपक.\n  - Upameya superior to Upamana → व्यतिरेक.\n• Sandhi Trigger: Hard consonant (क-च-ट-त-प) + soft sound → 3rd letter (ग-ज-ड-द-ब); + nasal → 5th nasal (ङ्, ञ्, ण्, न्, म्)."
+      },
+      "example": {
+        "mr": "• 'हा आंबा जणू साखरच' → 'जणू' शब्द = उत्प्रेक्षा.\n• 'हा आंबा साखरेसारखा गोड' → 'सारखा' = उपमा.\n• 'हा आंबा म्हणजे साखरच' → अभेद = रूपक.\n• संधी: मनः+रथ = मनोरथ (विसर्ग उकार संधी); पुनः+जन्म = पुनर्जन्म (विसर्ग र संधी); जगत्+नाथ = जगन्नाथ.",
+        "en": "• 'जणू' → उत्प्रेक्षा; 'सारखा' → उपमा; direct equation → रूपक.\n• Sandhi: मनः+रथ = मनोरथ, निः+अर्थक = निरर्थक, जगत्+नाथ = जगन्नाथ."
+      },
+      "howMpscAsks": {
+        "mr": "संत तुकाराम, ज्ञानेश्वर किंवा कवींच्या प्रसिद्ध ओळी देऊन अलंकार ओळखण्यास सांगतात, किंवा ४ संधी जोड्या देऊन 'अयोग्य जोडी ओळखा' विचारतात.",
+        "en": "MPSC gives classic poetic lines to name the Alankar, or 4 Sandhi splits asking for the single incorrect pair (अयोग्य जोडी)."
+      },
+      "trapAlert": {
+        "mr": "संधी विग्रह करताना दोन्ही पदे अर्थपूर्ण असली पाहिजेत ('हिम+आलय = हिमालय', 'हिमा+लय' नाही!). तसेच अतिशयोक्ती व व्यतिरेक यात गोंधळ करू नका — व्यतिरेकात तुलना स्पष्ट असते.",
+        "en": "In Sandhi splitting, both separated stems must be valid words (सत्+जन, not सज्+जन). Also distinguish विरोधाभास vs असंगती and व्यतिरेक vs अतिशयोक्ती."
+      }
+    },
+    {
+      "id": "eng-passive-narration",
+      "subjectId": "english_grammar",
+      "title": {
+        "mr": "Active–Passive व Direct–Indirect: २-सेकंद एलिमिनेशन ट्रिक",
+        "en": "Active–Passive & Narration: 2-Second Elimination Matrix"
+      },
+      "tags": ["active passive", "voice", "direct indirect", "narration", "english"],
+      "trick": {
+        "mr": "• Voice बदलताना काळ (Tense) कधीही बदलत नाही!\n  - Continuous (V-ing) → वाक्यात 'being + V3' शोधायचे.\n  - Perfect (has/have/had + V3) → 'been + V3' शोधायचे.\n  - Modal / Simple Future → 'be + V3' शोधायचे.\n• Direct → Indirect करताना काळ १ पाऊल मागे (Backshift) जातो ('now→then, today→that day, ago→before, yesterday→the previous day').",
+        "en": "• Voice NEVER changes Tense!\n  - V-ing (Continuous) → look for 'being + V3'.\n  - has/have/had (Perfect) → look for 'been + V3'.\n  - Modal/will → look for 'be + V3'.\n• Narration shifts tense 1 step back (unless Universal Truth / Reporting verb in Present or Future)."
+      },
+      "example": {
+        "mr": "• Active: 'She is writing a letter.'\n  → 'is + V-ing' आहे, म्हणजे पर्यायात 'is being written' हेच बरोबर (बाकी ३ लगेच बाद).\n• Direct: He said, 'Honesty is the best policy.'\n  → शाश्वत सत्य असल्याने 'was' करू नका → '...that honesty is the best policy.'",
+        "en": "• Active: 'They have completed the audit.' → look strictly for 'has been completed' (singular 'audit').\n• Narration: 'He says, \"I am ready.\"' → reporting verb 'says' is Present, so NO backshift: 'He says that he is ready.'"
+      },
+      "howMpscAsks": {
+        "mr": "MPSC गट-क व गट-ब मध्ये Imperative ('Let + object + be + V3'), Wh-questions ('Who taught you?' → 'By whom were you taught?') आणि Optative वाक्ये विचारते.",
+        "en": "MPSC loves 'Who wrote this?' → 'By whom was this written?', 'Let' imperatives, and indirect questions (no 'do/did' inversion after 'asked')."
+      },
+      "trapAlert": {
+        "mr": "Direct-Indirect मध्ये प्रश्नार्थक वाक्याचे रूपांतर करताना 'He asked me where was I going' असे लिहिणे चूक आहे; योग्य क्रम 'where I was going' (Subject आधी, Verb नंतर) असाच हवा!",
+        "en": "In Indirect questions, NEVER keep question inversion ('asked where was he')—always put Subject before Verb ('asked where he was'). Also remove 'that' before Wh-words!"
+      }
+    },
+    {
+      "id": "eng-conditionals",
+      "subjectId": "english_grammar",
+      "title": {
+        "mr": "Conditional Clauses (Zero, 1st, 2nd, 3rd) अचूक सूत्र तक्ता",
+        "en": "Conditional Clauses (Zero, 1st, 2nd, 3rd) Formula Sheet"
+      },
+      "tags": ["conditional", "clauses", "had v3", "would have", "english"],
+      "trick": {
+        "mr": "• Zero (शाश्वत सत्य): If + V1, V1.\n• 1st (शक्य घटना): If + Simple Present (V1/V5), will/shall/can + V1.\n• 2nd (काल्पनिक वर्तमान): If + V2 / were (सर्व कर्त्यांना 'were'!), would/could + V1.\n• 3rd (भूतकाळातील अशक्य अट): If + had + V3 (किंवा 'Had + Subject + V3'), would/could/might + have + V3.",
+        "en": "• Zero: If + V1, V1\n• 1st (Real): If + Simple Present, will + V1\n• 2nd (Unreal Present): If + V2 / were, would + V1\n• 3rd (Unreal Past): If + had + V3 (or Had + S + V3), would have + V3"
+      },
+      "example": {
+        "mr": "• 2nd: 'If I were the Collector, I would reform revenue offices.' ('was' नाही, 'were').\n• 3rd: 'Had he studied consistently, he would have cleared Rajya Seva.' ('would clear' चूक!).",
+        "en": "• 2nd: 'If she knew the shortcut, she would save time.'\n• 3rd: 'If they had started earlier, they would not have missed the train.'"
+      },
+      "howMpscAsks": {
+        "mr": "'Fill in the blank' आणि 'Spot the Error' मध्ये दोन्ही भागांत 'will' वापरणे ('If it will rain...') किंवा 'Had + S + V3' सोबत 'would + V1' देऊन फसवले जाते.",
+        "en": "MPSC tests error spotting by putting 'will' in the If-clause, using 'was' instead of 'were', or pairing 'If + had + V3' with 'would + V1' instead of 'would have + V3'."
+      },
+      "trapAlert": {
+        "mr": "'If he had a car' मध्ये 'had' मुख्य क्रियापद (V2 — 2nd Conditional) आहे, 'had + V3' नाही! त्यामुळे येथे उत्तर 'would drive' येईल, 'would have driven' नाही.",
+        "en": "Trap: 'If I had money' = 'had' is Simple Past (V2, 2nd Conditional) → 'would buy', NOT 'would have bought'! Look for 'had + V3' before picking 'would have + V3'."
+      }
+    },
+    {
+      "id": "eng-error-preposition-traps",
+      "subjectId": "english_grammar",
+      "title": {
+        "mr": "Error Spotting व Preposition सापळे (Despite, No sooner, Comprise)",
+        "en": "MPSC Error Spotting & Preposition Traps"
+      },
+      "tags": ["error spotting", "preposition", "despite", "no sooner", "hardly", "english"],
+      "trick": {
+        "mr": "• Despite = In spite of ('Despite of' कायम चूक!).\n• Comprise = Consist of ('Comprises of' चूक!).\n• Discuss / Describe / Order / Enter (ठिकाणी जाणे) यांच्यानंतर थेट Object येते — 'about/on/into' नको.\n• Correlatives + Inversion: 'No sooner + did/had + S ... than' ('then/when' नको); 'Hardly / Scarcely + had + S ... when' ('than' नको!).",
+        "en": "• Despite (NO 'of') = In spite of.\n• Comprise (NO 'of') = Consist of.\n• No extra preposition after: Discuss (no 'about'), Describe (no 'about'), Order (no 'for'), Enter (no 'into' for physical room).\n• Pairs: No sooner...than (with did/had inversion) | Hardly/Scarcely...when."
+      },
+      "example": {
+        "mr": "• चूक: 'Despite of hard work, he failed.' → बरोबर: 'Despite hard work...' / 'In spite of hard work...'\n• चूक: 'No sooner the bell rang then...' → बरोबर: 'No sooner did the bell ring than...'\n• Prefer + Gerund/Noun + 'to' (not 'than'): 'I prefer tea to coffee.'",
+        "en": "• 'Hardly had the officer entered the hall when the meeting began.'\n• 'The syllabus comprises six subjects.' (NOT 'comprises of').\n• 'Senior / Junior / Superior / Prefer' take 'to', never 'than'."
+      },
+      "howMpscAsks": {
+        "mr": "३-४ भागांत वाक्य तोडून '(a) / (b) / (c) / (d) No error' प्रश्न किंवा 'Choose the grammatically correct sentence' प्रश्न विचारतात.",
+        "en": "Tested heavily in 'Find the error in part a/b/c' and 'Which of the following sentences are correct? (A only / A and B)'."
+      },
+      "trapAlert": {
+        "mr": "'Scarcely / Hardly / Seldom / Never / Little / No sooner' ने वाक्य सुरू झाल्यास कर्त्यापूर्वी सहाय्यक क्रियापद (did/had/does) आलेच पाहिजे (Inversion Rule). तसेच 'did' नंतर नेहमी V1 रूप वापरा.",
+        "en": "When a sentence starts with a negative adverb (No sooner / Hardly / Seldom), you MUST invert auxiliary before subject—and after 'did', use V1 base verb, never V2!"
+      }
+    },
+    {
+      "id": "geo-mh-mountains-rivers",
+      "subjectId": "geography",
+      "title": {
+        "mr": "महाराष्ट्रातील पर्वतरांगा व नद्या (उत्तरेकडून दक्षिणेकडे क्रम)",
+        "en": "Maharashtra Mountain Ranges & Rivers (North → South Sequence)"
+      },
+      "tags": ["geography", "भूगोल", "नद्या", "पर्वत", "maharashtra", "godavari", "tapi"],
+      "trick": {
+        "mr": "उत्तरेकडून दक्षिणेकडे एकाआड एक रांग व नदीखोरे:\n१) सातपुडा रांग → २) तापी-पूर्णा खोरे → ३) सातमाळा-अजिंठा डोंगररांग → ४) गोदावरी खोरे → ५) हरिश्चंद्र-बालाघाट डोंगररांग → ६) भीमा खोरे → ७) शंभू महादेव डोंगररांग → ८) कृष्णा खोरे.\n• कोड: 'सा-ता-सा-गो-ह-भी-शं-कृ'",
+        "en": "Alternating Mountain Ridge & River Basin (North → South):\n1) Satpura Range → 2) Tapi-Purna Basin → 3) Satmala-Ajanta Range → 4) Godavari Basin → 5) Harishchandra-Balaghat Range → 6) Bhima Basin → 7) Shambhu Mahadev Range → 8) Krishna Basin.\n• Code: Sa-Ta-Sa-Go-Ha-Bhi-Sha-Kri."
+      },
+      "example": {
+        "mr": "उदा. विचारले की 'गोदावरी व भीमा खोरे यांना कोणती रांग वेगळी करते?' → यादीत गोदावरी(४) व भीमा(६) मध्ये ५ नंबरला 'हरिश्चंद्र-बालाघाट' रांग येते!\nतसेच कोकणातील प्रमुख नद्या उत्तरेकडून दक्षिणेकडे: दमणगंगा → वैतरणा → उल्हास → सावित्री → वशिष्ठी → शास्त्री → कारली → तेरेखोल.",
+        "en": "Q: Which ridge divides Godavari & Bhima basins? → Position 5 between Godavari (4) and Bhima (6) is Harishchandra-Balaghat!\nKonkan rivers N→S: Damanganga → Vaitarna → Ulhas → Savitri → Vashishthi → Shastri → Terekhol."
+      },
+      "howMpscAsks": {
+        "mr": "MPSC चा हमखास प्रश्न: 'नद्या किंवा डोंगररांगा उत्तरेकडून दक्षिणेकडे / दक्षिणेकडून उत्तरेकडे क्रमाने लावा', किंवा 'जलविभाजक (Water Divide) ओळखा'.",
+        "en": "Recurring MPSC question: Arrange 4 rivers or hill ranges North-to-South (or South-to-North!), or match a water divide ridge with two basins."
+      },
+      "trapAlert": {
+        "mr": "तापी व नर्मदा पश्चिमवाहिनी आहेत, पण तापीचे खोरे सातपुडा पर्वताच्या 'दक्षिणेस' तर नर्मदा 'उत्तरेस' (नंदुरबार सीमेवर) वाहते! तसेच भीमा नदी महाराष्ट्रात स्वतंत्र खोरे मानली तरी ती शेवटी कृष्णेचीच उपनदी आहे (कर्नाटक रायचूर).",
+        "en": "Check whether MPSC asks N→S OR S→N (reversed order!). Also, Satpura separates Narmada (North) from Tapi (South), while Bhima joins Krishna outside Maharashtra."
+      }
+    },
+    {
+      "id": "geo-ghats-peaks",
+      "subjectId": "geography",
+      "title": {
+        "mr": "सह्याद्रीची शिखरे ('क-सा-म-अ-स-तो') आणि घाट मार्ग (उत्तरेकडून दक्षिणेकडे)",
+        "en": "Maharashtra Peaks ('क-सा-म-अ-स-तो') & Western Ghats Passes"
+      },
+      "tags": ["peaks", "शिखरे", "घाट", "passes", "kalsubai", "sahyadri", "भूगोल"],
+      "trick": {
+        "mr": "• उंचीनुसार शिखरे: 'क-सा-म-अ-स-तो त्र्यं':\n  कळसूबाई (1646m) > साल्हेर (1567m) > महाबळेश्वर (1438m) > हरिश्चंद्रगड (1424m) > सप्तशृंगी (1416m) > तोरणा (1404m) > अस्तंभा (1325m, सातपुडा!) > त्र्यंबकेश्वर (1304m).\n• घाट उत्तरेकडून दक्षिणेकडे (मुंबई/पुणे बाजू): थळ/कसारा (नाशिक) → माळशेज (कल्याण-अहिल्यानगर) → बोर/खंडाळा (मुंबई-पुणे) → वरंधा (भोर-महाड) → कुंभार्ली (कराड-चिपळूण) → आंबा (कोल्हापूर-रत्नागिरी) → फोंडा (कोल्हापूर-पणजी) → अंबोली (सावंतवाडी-बेळगाव).",
+        "en": "• Peak Heights: Kalsubai (1646m) > Salher (1567m) > Mahabaleshwar (1438m) > Harishchandragad (1424m) > Saptashrungi (1416m) > Torna (1404m) > Astambha (1325m, Satpura!).\n• Passes N→S: Thal (Mumbai-Nashik) → Malshej → Bhor (Mumbai-Pune) → Varandha → Kumbharli (Karad-Chiplun) → Amba (Kolhapur-Ratnagiri) → Phonda → Amboli."
+      },
+      "example": {
+        "mr": "• थळघाट = मुंबई-नाशिक-आग्रा (NH).\n• बोरघाट = मुंबई-पुणे.\n• कुंभार्ली घाट = कराड-चिपळूण.\n• दिवा व कात्रज घाट = पुणे शहर परिसरात (सह्याद्रीच्या उपरांगेत).",
+        "en": "• Thal Ghat = Mumbai–Nashik\n• Bhor Ghat = Mumbai–Pune\n• Kumbharli Ghat = Karad–Chiplun\n• Tamhini = Pune–Mangaon"
+      },
+      "howMpscAsks": {
+        "mr": "४ शिखरे देऊन उंचीचा उतरता क्रम लावणे, किंवा ४ घाट व ते जोडणारी शहरे यांच्या जोड्या जुळवणे (Match the Pairs) दरवर्षी येते.",
+        "en": "Every cycle tests descending height order of 4 peaks or Match-the-Pairs between Passes (घाट) and City Routes."
+      },
+      "trapAlert": {
+        "mr": "साल्हेर (नाशिक, 1567m) हे महाराष्ट्रातील दुसऱ्या क्रमांकाचे उंच शिखर आहे — अनेक विद्यार्थी महाबळेश्वर किंवा हरिश्चंद्रगडला दुसरे समजून चूक करतात!",
+        "en": "Salher (1567 m, Nashik) is the 2nd highest peak in Maharashtra—higher than Mahabaleshwar (1438 m)! And Astambha is in Satpura, not Sahyadri."
+      }
+    },
+    {
+      "id": "geo-soil-monsoon-minerals",
+      "subjectId": "geography",
+      "title": {
+        "mr": "मृदा, मान्सून व महाराष्ट्रातील खनिज पट्टे झटपट ओळख",
+        "en": "Maharashtra Soils, Monsoon & Mineral Belts Cheat Sheet"
+      },
+      "tags": ["soil", "मृदा", "regur", "minerals", "खनिजे", "monsoon"],
+      "trick": {
+        "mr": "• काळी कापूस मृदा (रेगूर): बेसॉल्ट खडकापासून, महाराष्ट्रात ~७५% क्षेत्र, ओलावा टिकवण्याची क्षमता सर्वाधिक.\n• जांभी मृदा (Laterite): अतिवृष्टीचे कोकण (रत्नागिरी-सिंधुदुर्ग) व सह्याद्री माथा — आंबा, काजू, बॉक्साईट साठे.\n• खनिज जिल्हे: कोळसा = चंद्रपूर, नागपूर, यवतमाळ; मँगनीज = भंडारा, नागपूर; बॉक्साईट = कोल्हापूर, रत्नागिरी, रायगड; लोहखनिज = गडचिरोली, सिंधुदुर्ग (रेडी).",
+        "en": "• Black Cotton / Regur Soil: Formed from Basalt (Deccan Trap); covers ~75% MH; highest moisture retention.\n• Laterite (जांभी): High rainfall Konkan (Ratnagiri, Sindhudurg) → Mango/Cashew & Bauxite.\n• Mineral Belts: Coal = Chandrapur/Nagpur/Yavatmal; Manganese = Nagpur/Bhandara; Bauxite = Kolhapur/Ratnagiri/Raigad; Iron Ore = Gadchiroli/Sindhudurg."
+      },
+      "example": {
+        "mr": "• कोकणाकडून पूर्व विदर्भाकडे पाऊस कमी-जास्त होत जातो: कोकण (300cm+) → सह्याद्री माथा (अंबोली/महाबळेश्वर) → पर्जन्यछायेचा प्रदेश (बारामती-फलटण-अहिल्यानगर ~50cm) → विदर्भ (पुन्हा वाढतो, गडचिरोली ~150cm).",
+        "en": "Rainfall gradient W→E: Konkan (300+ cm) → Sahyadri crest → Rain-shadow belt (Baramati/Phaltan ~50 cm) → rises again in East Vidarbha (Gadchiroli ~150 cm)."
+      },
+      "howMpscAsks": {
+        "mr": "अम्बोली (सर्वाधिक पाऊस — महाराष्ट्राचे चेरापुंजी) विरुद्ध म्हसवड/दहिवडी (कमी पाऊस), तसेच खनिजांचे महाराष्ट्रातील टक्केवारी व जिल्हे जोड्या लावण्यास येतात.",
+        "en": "Tests rain-shadow districts (Solapur/Sangli/Satara east), East-to-West vs West-to-East rainfall trend, and mineral-district matching."
+      },
+      "trapAlert": {
+        "mr": "पश्चिमेकडून पूर्वेकडे जाताना महाराष्ट्रात पाऊस 'सतत कमी होतो' हे विधान चूक आहे — सह्याद्री ओलांडल्यावर पर्जन्यछायेत कमी होतो पण पूर्व विदर्भात बंगालच्या उपसागराच्या शाखेमुळे पुन्हा वाढतो!",
+        "en": "False trap: Rainfall does NOT decrease monotonically West-to-East—it drops sharply in the Pune/Solapur rain shadow, then rises again in East Vidarbha!"
+      }
+    },
+    {
+      "id": "polity-schedules-tears",
+      "subjectId": "polity",
+      "title": {
+        "mr": "राज्यघटनेची १२ परिशिष्टे (TEARS OF OLD PM) व ७३/७४ वी घटनादुरुस्ती",
+        "en": "12 Constitutional Schedules ('TEARS OF OLD PM') & 73rd/74th Amendments"
+      },
+      "tags": ["polity", "schedules", "परिशिष्टे", "tears of old pm", "73rd amendment", "panchayat"],
+      "trick": {
+        "mr": "T-E-A-R-S  O-F  O-L-D  P-M:\n1) T = Territories (राज्य व केंद्रशासित प्रदेश)\n2) E = Emoluments (वेतन व भत्ते)\n3) A = Affirmations/Oaths (शपथ)\n4) R = Rajya Sabha seats\n5) S = Scheduled Areas (अनुसूचित क्षेत्रे)\n6) O = Other Tribal Areas (AMTM = आसाम, मेघालय, त्रिपुरा, मिझोराम)\n7) F = Federal Lists (केंद्र, राज्य, समवर्ती सूची)\n8) O = Official Languages (२२ भाषा)\n9) L = Land Reforms (१ ली दुरुस्ती 1951)\n10) D = Defection (पक्षांतर बंदी, ५२ वी दुरुस्ती 1985)\n11) P = Panchayats (७३ वी दुरुस्ती 1992, २९ विषय)\n12) M = Municipalities (७४ वी दुरुस्ती 1992, १८ विषय)",
+        "en": "T-E-A-R-S  O-F  O-L-D  P-M:\n1) Territories | 2) Emoluments | 3) Affirmations (Oaths) | 4) Rajya Sabha seats\n5) Scheduled Areas | 6) Other Tribal Areas (AMTM: Assam, Meghalaya, Tripura, Mizoram)\n7) Federal 3 Lists | 8) Official Languages (22) | 9) Land Reforms (1st Amend 1951)\n10) Defection (52nd 1985) | 11) Panchayats (73rd 1992, 29 items) | 12) Municipalities (74th 1992, 18 items)."
+      },
+      "example": {
+        "mr": "• ६ व्या परिशिष्टात कोणती ४ राज्ये? → कोड 'AMTM' = आसाम, मेघालय, त्रिपुरा, मिझोराम (येथे मणिपूर किंवा नागालँड नाही!).\n• ७ व्या परिशिष्टात: केंद्रसूची (97→100), राज्यसूची (66→61), समवर्ती सूची (47→52).",
+        "en": "• Schedule 6 = AMTM (Assam, Meghalaya, Tripura, Mizoram — NOT Manipur!).\n• 7th Schedule shifts by 42nd Amendment (1976): 5 subjects (Education, Forests, Weights, Wildlife, Admin of Justice) moved State → Concurrent."
+      },
+      "howMpscAsks": {
+        "mr": "MPSC ७ व्या परिशिष्टात ४२ व्या दुरुस्तीने स्थलांतरित झालेले ५ विषय, ६ व्या परिशिष्टातील ४ राज्यांतून 'मणिपूर' टाकून चुकीची जोडी, आणि ११/१२ व्या परिशिष्टातील विषय संख्या (२९ व १८) विचारते.",
+        "en": "MPSC traps students with 'Manipur' in Schedule 6, asks which 5 items shifted via the 42nd Amendment, and checks mandatory vs voluntary provisions of Art. 243."
+      },
+      "trapAlert": {
+        "mr": "२ऱ्या परिशिष्टात (वेतन) उपराष्ट्रपतींचे पदसिद्ध सभापती म्हणून वेतन असले तरी केंद्रीय मंत्री व खासदार यांचे वेतन त्यात नसते! तसेच ९व्या परिशिष्टातील कायदे आता न्यायिक पुनर्विलोकनाखाली (I.R. Coelho 2007, कट-ऑफ २४ एप्रिल १९७३) येतात.",
+        "en": "9th Schedule laws after April 24, 1973 ARE open to Judicial Review (I.R. Coelho, 2007)—an option saying '9th Schedule is completely immune' is FALSE!"
+      }
+    },
+    {
+      "id": "polity-borrowed-fr-dpsp",
+      "subjectId": "polity",
+      "title": {
+        "mr": "घटनेचे स्रोत (Borrowed Features), मूलभूत हक्क व मार्गदर्शक तत्त्वे सापळे",
+        "en": "Constitutional Sources, FR vs DPSP & Amendment Traps"
+      },
+      "tags": ["polity", "borrowed features", "fundamental rights", "dpsp", "amendment"],
+      "trick": {
+        "mr": "• स्रोत झटपट: ब्रिटन (संसदीय पद्धत, एकेरी नागरिकत्व, रिट्स) | अमेरिका (मूलभूत हक्क, न्यायिक पुनर्विलोकन, महाभियोग, उपराष्ट्रपती) | आयर्लंड (DPSP, राष्ट्रपती निवडणूक पद्धत, राज्यसभा १२ नामनिर्देशित) | कॅनडा (प्रबळ केंद्रासह संघराज्य, राज्यपाल नेमणूक) | ऑस्ट्रेलिया (समवर्ती सूची, संयुक्त बैठक १०८) | जर्मनी (आणीबाणीत FR स्थगिती) | सोव्हिएत रशिया (मूलभूत कर्तव्ये, सामाजिक-आर्थिक-राजकीय न्याय) | द. आफ्रिका (३६८ घटनादुरुस्ती).",
+        "en": "• Sources: UK (Parliamentary, Single Citizenship, Writs) | USA (FR, Judicial Review, Impeachment) | Ireland (DPSP, Pres. Electoral Method, 12 RS Nominees) | Canada (Strong Centre Federation, Governor Appt) | Australia (Concurrent List, Joint Sitting 108) | Germany (FR suspension in Emergency) | USSR (Fundamental Duties, Justice ideals) | South Africa (Art. 368 Amendment)."
+      },
+      "example": {
+        "mr": "• मूलभूत हक्क (भाग ३, कलम १२–३५) न्यायप्रविष्ट (Justiciable); DPSP (भाग ४, कलम ३६–५१) व कर्तव्ये (भाग ४A, कलम ५१A) अन्यायप्रविष्ट.\n• फक्त नागरिकांना असलेले हक्क: कलम 15, 16, 19, 29, 30.",
+        "en": "• FRs available ONLY to Indian Citizens: Articles 15, 16, 19, 29, 30 (all other FRs apply to foreigners too).\n• Art. 20 & 21 can NEVER be suspended even during National Emergency (44th Amendment)."
+      },
+      "howMpscAsks": {
+        "mr": "'खालीलपैकी कोणते मूलभूत कर्तव्य ८६ व्या दुरुस्तीने (२००२) जोडले गेले?' (११ वे कर्तव्य 51A(k)) किंवा 'डीपीएसपी मधील समाजवादी / गांधीवादी / उदारमतवादी तत्त्वांचे वर्गीकरण करा'.",
+        "en": "MPSC tests Citizen-only FRs (15,16,19,29,30), 42nd vs 44th vs 86th Amendments, and Socialist vs Gandhian vs Liberal DPSP classification."
+      },
+      "trapAlert": {
+        "mr": "भारतात 'आणीबाणीची तरतूद' १९३५ च्या कायद्यातून घेतली आहे, तर फक्त 'आणीबाणीदरम्यान मूलभूत हक्क स्थगित होणे' हे जर्मनी (Weimar) मधून घेतले आहे — हे दोन्ही वेगळे लक्षात ठेवा!",
+        "en": "Emergency provisions themselves come from the GoI Act 1935, while SUSPENSION of Fundamental Rights during Emergency comes from Germany (Weimar)!"
+      }
+    },
+    {
+      "id": "polity-pres-gov-traps",
+      "subjectId": "polity",
+      "title": {
+        "mr": "राष्ट्रपती विरुद्ध राज्यपाल तुलना व बहु-विधान सापळे (फक्त / बहुमत)",
+        "en": "President vs. Governor Comparison & Multi-Statement Traps"
+      },
+      "tags": ["president", "governor", "राष्ट्रपती", "राज्यपाल", "veto", "ordinance", "majority"],
+      "trick": {
+        "mr": "• वटहुकूम (Ordinance): राष्ट्रपती कलम 123 | राज्यपाल कलम 213.\n• क्षमादान (Pardon): राष्ट्रपती कलम 72 (फाशी माफी + लष्करी कोर्ट मार्शल दोन्ही) | राज्यपाल कलम 161 (फाशी पूर्ण माफ करू शकत नाही — फक्त स्थगित/सौम्य करू शकतो, लष्करी कोर्ट अधिकार नाही).\n• विधेयक राखून ठेवणे: राज्यपाल कलम 200 अन्वये राष्ट्रपतींच्या विचारार्थ विधेयक राखून ठेवू शकतात (कलम 201).",
+        "en": "• Ordinance: President Art. 123 | Governor Art. 213.\n• Pardoning Power: President Art. 72 (can pardon death sentence & court-martial) | Governor Art. 161 (CANNOT pardon death sentence or court-martial, can only suspend/commute death sentence).\n• Bill Reservation: Governor reserves bill for President under Art. 200; President decides under Art. 201."
+      },
+      "example": {
+        "mr": "• बहुमताचे प्रकार:\n  - महाभियोग (कलम ६१): एकूण सदस्यसंख्येच्या २/३ बहुमत (सर्वांत कठीण!).\n  - कलम ३६८ घटनादुरुस्ती: एकूण सदस्यांचे साधे बहुमत + उपस्थित व मतदान करणाऱ्यांचे २/३ बहुमत.\n  - धनविधेयक (कलम ११०): फक्त लोकसभेतच, राज्यसभा फक्त १४ दिवस रोखू शकते.",
+        "en": "• Impeachment (Art. 61) needs 2/3 of TOTAL membership of each House (strictest!).\n• Art. 368 needs >50% of total strength + 2/3 present & voting.\n• Joint Sitting (Art. 108) is NEVER allowed for Money Bills or Constitutional Amendment Bills."
+      },
+      "howMpscAsks": {
+        "mr": "विधान (अ): 'राज्यपाल आणीबाणी घोषित करू शकतात.' विधान (ब): 'राज्यपाल मृत्युदंडाची शिक्षा पूर्णतः माफ करू शकतात.' — अयोग्य विधाने ओळखण्यास सांगतात.",
+        "en": "Classic multi-statement questions swap Art. 72/161 powers, put Money Bills in Joint Sitting, or claim the Governor has diplomatic/military/emergency powers."
+      },
+      "trapAlert": {
+        "mr": "MPSC मध्ये 'फक्त / केवळ / नेहमी / कोणत्याही परिस्थितीत नाही' (Only / Always / Never) असे शब्द असल्यास ९०% वेळा ते विधान अतिशयोक्त व चूक असते; जसे 'राष्ट्रपती नेहमी मंत्रिमंडळाच्या सल्ल्यानेच स्वेच्छाधिकार वापरतात' (त्रिशंकू संसदेत स्वेच्छाधिकार असतो!).",
+        "en": "Watch extreme qualifiers ('फक्त / Only', 'नेहमी / Always', 'कधीही नाही / Never') in Polity statements—e.g., 'President has NO situational discretion' is FALSE!"
+      }
+    },
+    {
+      "id": "history-mh-reformers",
+      "subjectId": "history",
+      "title": {
+        "mr": "महाराष्ट्राचे समाजसुधारक: संस्था–वृत्तपत्र–ग्रंथ मॅचिंग टेबल",
+        "en": "Maharashtra Social Reformers: Organization, Paper & Book Matrix"
+      },
+      "tags": ["history", "समाजसुधारक", "फुले", "आंबेडकर", "आगरकर", "कर्वे", "शाहू महाराज"],
+      "trick": {
+        "mr": "• म. फुले: सत्यशोधक समाज (२४ सप्टेंबर १८७३, पुणे) | ग्रंथ: तृतीय रत्न (१८५५), गुलामगिरी (१८७३), शेतकऱ्याचा आसूड, सार्वजनिक सत्यधर्म | वृत्तपत्र: दीनबंधू (कृष्णराव भालेकर, १८७७).\n• गो. ग. आगरकर: केसरी (पहिले संपादक १८८१), सुधारक (१८८८).\n• लोकहितवादी (गो. ह. देशमुख): शतपत्रे (प्रभाकर वृत्तपत्रात १८४८–५०).\n• महर्षी कर्वे: अनाथ बालिकाश्रम (१८९९), महिला विद्यापीठ SNDT (१९१६).\n• डॉ. आंबेडकर: मूकनायक (१९२०), बहिष्कृत हितकारिणी सभा (१९२४), बहिष्कृत भारत (१९२७), जनता (१९३०), स्वतंत्र मजूर पक्ष (१९३६).",
+        "en": "• Mahatma Phule: Satyashodhak Samaj (24 Sep 1873) | Books: Gulamgiri (1873), Shetkaryacha Asud, Sarvajanik Satyadharma | Paper: Dinbandhu (1877, Bhalekar).\n• Agarkar: Kesari (1st editor 1881), Sudharak (1888).\n• Lokhitwadi: Shatpatre (in Prabhakar, 1848).\n• Maharshi Karve: Anath Balikashram (1899), SNDT Women's Univ (1916).\n• Dr. Ambedkar: Mooknayak (1920), Bahishkrit Hitakarini Sabha (1924), Bahishkrit Bharat (1927), ILP (1936)."
+      },
+      "example": {
+        "mr": "• न्यायमूर्ती रानडे: पुणे सार्वजनिक सभा (१८७०), डेक्कन एज्युकेशन, दख्खन शेतकरी कायदा समर्थन.\n• विठ्ठल रामजी शिंदे: डिप्रेस्ड क्लासेस मिशन (१९०६).\n• राजर्षी शाहू महाराज: १९०२ मध्ये ५०% आरक्षण कोल्हापूर संस्थानात, वेदोक्त प्रकरण (१९०१–०५), मुक्तीपत्र.",
+        "en": "• M.G. Ranade: Poona Sarvajanik Sabha (1870).\n• V.R. Shinde: Depressed Classes Mission (1906).\n• Rajarshi Shahu Maharaj: 50% reservation in Kolhapur State (1902), Vedokta controversy."
+      },
+      "howMpscAsks": {
+        "mr": "४ समाजसुधारक व त्यांचे ग्रंथ/वृत्तपत्रे/स्थापना वर्षे यांच्या जोड्या जुळवणे, किंवा 'केसरीचे पहिले संपादक कोण?' (आगरकर, टिळक नाहीत!) असे प्रश्न विचारतात.",
+        "en": "MPSC tests Match-the-Pairs (Reformer ↔ Newspaper/Book/Year) and subtle ownership facts like Agarkar being Kesari's FIRST editor (not Tilak)."
+      },
+      "trapAlert": {
+        "mr": "'दीनबंधू' हे सत्यशोधक समाजाचे मुखपत्र फुले यांनी नाही तर कृष्णराव भालेकर यांनी सुरू केले! आणि 'दर्पण' (१८३२, बाळशास्त्री जांभेकर) हे पहिले मराठी वृत्तपत्र होते, तर 'दिग्दर्शन' (१८४०) पहिले मासिक.",
+        "en": "'Dinbandhu' was started by Krishnarao Bhalekar (1877), NOT directly by Jyotiba Phule! Also: 'Darpan' (1832) = 1st Marathi newspaper; 'Digdarshan' (1840) = 1st magazine."
+      }
+    },
+    {
+      "id": "history-chronology-anchors",
+      "subjectId": "history",
+      "title": {
+        "mr": "राष्ट्रीय चळवळ कालानुक्रम नांगर (1885 → 1905 → 1919 → 1930 → 1942)",
+        "en": "Freedom Struggle Chronology Anchors (1885 → 1947)"
+      },
+      "tags": ["chronology", "इतिहास", "1885", "1905", "1919", "1930", "1942", "gandhi"],
+      "trick": {
+        "mr": "मुख्य वर्ष-नांगर तोंडपाठ ठेवा:\n• 1885: INC स्थापना (मुंबई, गोकुळदास तेजपाल संस्कृत कॉलेज, ७२ प्रतिनिधी, डब्ल्यू. सी. बॅनर्जी).\n• 1905: बंगाल फाळणी (१६ ऑक्टोबर, लॉर्ड कर्झन) → स्वदेशी चळवळ → 1907 सुरत फूट.\n• 1916: लखनौ करार (मवाळ-जहाल एकत्र + INC-मुस्लीम लीग) व होमरूल लीग (टिळक एप्रिल, बेझंट सप्टें).\n• 1919: रौलट कायदा → जालियनवाला बाग (१३ एप्रिल) → माँट-फोर्ड कायदा → 1920 असहकार.\n• 1930: दांडी यात्रा (१२ मार्च–६ एप्रिल) → सविनय कायदेभंग → 1931 गांधी-आयर्विन.\n• 1942: क्रिप्स मिशन → भारत छोडो (८ ऑगस्ट, मुंबई गोवालिया टँक).",
+        "en": "• 1885: INC founded (Bombay, 72 delegates, W.C. Bonnerjee).\n• 1905: Partition of Bengal (Curzon) → Swadeshi → 1907 Surat Split.\n• 1916: Lucknow Pact & Home Rule Leagues (Tilak Apr, Besant Sep).\n• 1919: Rowlatt Act → Jallianwala (13 Apr) → GoI Act 1919 → 1920 NCM.\n• 1930: Dandi March (12 Mar–6 Apr) → CDM → 1931 Gandhi-Irwin Pact.\n• 1942: Cripps Mission → Quit India (8 Aug, Gowalia Tank, Bombay)."
+      },
+      "example": {
+        "mr": "उदा. घटनाक्रम लावा: (१) चंपारण्य (१९१७) → (२) अहमदाबाद गिरणी संप (फेब्रु–मार्च १९१८) → (३) खेडा सत्याग्रह (मार्च–जून १९१८) → (४) रौलट सत्याग्रह (१९१९). याचे सूत्र: 'C-A-K-R (केक)'!",
+        "en": "Gandhi's early satyagraha order: Champaran (1917) → Ahmedabad Mill Strike (Feb–Mar 1918) → Kheda (Mar–Jun 1918) → Rowlatt (1919) — Mnemonic: 'CAKE' (C-A-K)!"
+      },
+      "howMpscAsks": {
+        "mr": "४ घटना देऊन 'कालानुक्रमे लावा' हा प्रश्न दरवर्षी किमान २ वेळा येतो (उदा. वैयक्तिक सत्याग्रह १९४०, ऑगस्ट ऑफर १९४०, क्रिप्स १९४२, वेव्हेल १९४५, कॅबिनेट मिशन १९४६).",
+        "en": "Chronological ordering of 1940–46 milestones (August Offer 1940, Individual Satyagraha Oct 1940, Cripps 1942, Quit India Aug 1942, Wavell 1945, Cabinet Mission 1946)."
+      },
+      "trapAlert": {
+        "mr": "१९१८ मध्ये 'अहमदाबाद गिरणी संप' आधी आणि 'खेडा सत्याग्रह' त्यानंतर झाला होता (सप्टेंबर नाही, मार्च-जून). तसेच टिळकांची होमरूल लीग बेझंटच्या लीगपेक्षा ५ महिने आधी (एप्रिल १९१६, बेळगाव) स्थापन झाली.",
+        "en": "Ahmedabad Mill Strike came BEFORE Kheda Satyagraha in 1918! And Tilak launched his Home Rule League (Apr 1916) 5 months BEFORE Annie Besant (Sep 1916)."
+      }
+    },
+    {
+      "id": "history-1857-pre-inc",
+      "subjectId": "history",
+      "title": {
+        "mr": "१८५७ चा उठाव (केंद्रे व नेते) आणि काँग्रेसपूर्व संघटना क्रम",
+        "en": "1857 Revolt Leaders & Pre-INC Political Associations"
+      },
+      "tags": ["1857", "revolt", "pre inc", "associations", "bombay association"],
+      "trick": {
+        "mr": "• १८५७ नेते व दडपशाही करणारे ब्रिटिश: दिल्ली (बहादूरशहा/बख्त खान — निकोल्सन/हडसन) | कानपूर (नानासाहेब/तात्या टोपे — कॅम्पबेल) | लखनौ (बेगम हजरतमहल — कॅम्पबेल) | झाशी (राणी लक्ष्मीबाई — ह्यू रोज) | बिहार/जगदीशपूर (कुंवर सिंह — विल्यम टेलर).\n• काँग्रेसपूर्व मुंबईतील संघटना: बॉम्बे असोसिएशन (१८५२, जगन्नाथ शंकरशेट) → ईस्ट इंडिया असोसिएशन (१८६६, दादाभाई नौरोजी, लंडन) → पुणे सार्वजनिक सभा (१८७०, ग. वा. जोशी/रानडे) → इंडियन असोसिएशन (१८७६, सुरेंद्रनाथ बॅनर्जी) → बॉम्बे प्रेसिडेन्सी असोसिएशन (१८८५, मेहता-तेलंग-तैयबजी).",
+        "en": "• 1857 Centers & Leaders: Delhi (Bahadur Shah/Bakht Khan) | Kanpur (Nana Saheb/Tatya Tope) | Lucknow (Begum Hazrat Mahal) | Jhansi (Laxmibai vs Hugh Rose) | Arrah/Bihar (Kunwar Singh).\n• Pre-INC Order: Bombay Association (1852, Jagannath Shankarseth) → East India Assoc (1866, Naoroji) → Poona Sarvajanik Sabha (1870) → Indian Assoc (1876) → Bombay Presidency Assoc (1885)."
+      },
+      "example": {
+        "mr": "महाराष्ट्रातील १८५७ च्या घटना: रंगो बापूजी गुप्ते (सातारा), चिमासाहेब (कोल्हापूर), भागोजी नाईक व काजीसिंह नाईक (भिल्ल उठाव — पेठ/खानदेश).",
+        "en": "Maharashtra 1857 leaders: Rango Bapuji Gupte (Satara), Chima Saheb (Kolhapur), Bhagoji Naik & Kajisingh Naik (Bhil uprising in Khandesh/Nashik)."
+      },
+      "howMpscAsks": {
+        "mr": "१८५७ बद्दलची पुस्तके ('१८५७ चे स्वातंत्र्यसमर' — सावरकर; 'Eighteen Fifty-Seven' — एस. एन. सेन) आणि महाराष्ट्रातील उठावाचे नेते व प्रदेश यांवर प्रश्न येतात.",
+        "en": "MPSC asks authors on 1857 (Savarkar, S.N. Sen, R.C. Majumdar) and Maharashtra-specific 1857 leaders + chronological order of pre-1885 associations."
+      },
+      "trapAlert": {
+        "mr": "'बॉम्बे असोसिएशन (१८५२)' आणि 'बॉम्बे प्रेसिडेन्सी असोसिएशन (१८८५)' ही दोन वेगळी मंडळे आहेत — स्थापना वर्ष व संस्थापकांत गफलत करू नका!",
+        "en": "Do NOT confuse Bombay Association (1852, Jagannath Shankarseth) with Bombay Presidency Association (1885, Pherozeshah Mehta, K.T. Telang, Badruddin Tyabji)!"
+      }
+    },
+    {
+      "id": "econ-rbi-monetary",
+      "subjectId": "economics",
+      "title": {
+        "mr": "RBI चलनविषयक धोरण: कारण–परिणाम साखळी (Repo/CRR ↑ → महागाई ↓)",
+        "en": "RBI Monetary Policy Cause–Effect Chain (Repo / CRR / OMO)"
+      },
+      "tags": ["economics", "rbi", "repo rate", "crr", "slr", "inflation", "अर्थशास्त्र"],
+      "trick": {
+        "mr": "• महागाई (Inflation) नियंत्रणासाठी 'महाग चलन धोरण' (Dear/Hawkish Money Policy):\n  Repo Rate / SDF / Bank Rate / CRR / SLR ↑ (वाढवला)\n  → बँकांचे व्याजदर ↑ → बाजारातील तरलता (Liquidity / Money Supply) ↓\n  → एकूण मागणी (Aggregate Demand) ↓ → महागाई (Inflation) ↓.\n• मंदी (Recession) दूर करण्यासाठी सर्व दर ↓ ('स्वस्त चलन धोरण').\n• Open Market Operations (OMO): महागाईत RBI सरकारी रोखे विकते (पैसा शोषून घेते); मंदीत खरेदी करते (पैसा सोडते).",
+        "en": "• To Curb Inflation (Hawkish / Tight Policy):\n  Repo / SDF / CRR / SLR ↑ → Bank lending rates ↑ → Market Liquidity ↓ → Aggregate Demand ↓ → Inflation ↓.\n• To Boost Growth (Dovish / Cheap Money): Cut Repo / CRR / SLR ↓.\n• OMO: RBI SELLS G-Secs to absorb liquidity (fight inflation) and BUYS G-Secs to inject liquidity."
+      },
+      "example": {
+        "mr": "• प्रश्न: 'महागाई कमी करण्यासाठी RBI ने काय करावे?'\n  उत्तर: रेपो रेट व CRR वाढवावा आणि OMO द्वारे सरकारी रोखे विकावेत.\n• CRR (रोख राखीव प्रमाण): बँकांना RBI कडे रोख ठेवावा लागतो (व्याज मिळत नाही!). SLR (वैधानिक तरलता): बँक स्वतःकडे रोख/सोने/सरकारी रोख्यांत ठेवते.",
+        "en": "• CRR = Cash kept with RBI (earns ZERO interest for banks!).\n• SLR = Cash, Gold, or approved G-Secs kept by the bank itself.\n• Monetary Policy Committee (MPC) has 6 members (3 RBI + 3 Govt, Governor has casting vote)."
+      },
+      "howMpscAsks": {
+        "mr": "दरवर्षी एक संकल्पनात्मक प्रश्न असतो: 'RBI ने CRR वाढवल्यास खालीलपैकी कोणते परिणाम होतील?' किंवा 'संख्यात्मक (Quantitative) व गुणात्मक (Qualitative) साधने वेगळी करा'.",
+        "en": "Tested via cause-effect MCQs ('If RBI hikes CRR/Repo, what happens to money multiplier and credit creation?') and Quantitative vs Qualitative instruments."
+      },
+      "trapAlert": {
+        "mr": "बँकांना CRR वर RBI कडून कोणतेही व्याज मिळत नाही, पण SLR मधील सरकारी रोख्यांवर मात्र व्याज मिळते! तसेच OMO मध्ये 'विकणे = पैसा कमी होणे' हे विसरू नका.",
+        "en": "Banks earn NO interest on CRR balances with RBI, whereas SLR securities DO earn interest. Also in OMO, 'Selling bonds' drains cash from the economy."
+      }
+    },
+    {
+      "id": "econ-fyp-poverty",
+      "subjectId": "economics",
+      "title": {
+        "mr": "पंचवार्षिक योजना, सुट्ट्या आणि दारिद्र्य मोजमाप समित्या (ALTR)",
+        "en": "Five-Year Plans, Plan Holidays & Poverty Committees (ALTR)"
+      },
+      "tags": ["economics", "five year plans", "poverty", "tendulkar", "rangarajan", "पंचवार्षिक"],
+      "trick": {
+        "mr": "• दारिद्र्य समित्या क्रम ('ALTR'):\n  १) अलघ (Alagh 1979): कॅलरी निकष (ग्रामीण २४००, शहरी २१००).\n  २) लकडावाला (Lakdawala 1993): राज्यनिहाय किंमत निर्देशांक.\n  ३) तेंडुलकर (Tendulkar 2009): कॅलरी सोडून शिक्षण+आरोग्य खर्चासह खर्च टोपली (MRP ते URP बदल, 21.9% दारिद्र्य 2011-12).\n  ४) रंगराजन (Rangarajan 2014): स्वतंत्र ग्रामीण व शहरी बास्केट (29.5% दारिद्र्य 2011-12).\n• योजना मॉडेल्स: १ली (हॅरोड-डोमर, शेती) | २री (पी.सी. महालनोबिस, जड उद्योग) | सुट्टी (1966–69) | ५वी (गरिबी हटाव, ४ वर्षे) | सरकती योजना (1978–80) | १९९१ LPG सुधारणा (८व्या योजनेपूर्वी वार्षिक योजना 1990–92).",
+        "en": "• Poverty Committees ('ALTR'): Alagh (1979: 2400/2100 kcal) → Lakdawala (1993: State CPI) → Tendulkar (2009: Mixed Ref Period, Health+Edu included, 21.9% in 2011-12) → Rangarajan (2014: 29.5% in 2011-12).\n• Plan Models: 1st Harrod-Domar | 2nd Mahalanobis | Plan Holiday 1966-69 | 5th Garibi Hatao | Rolling Plan 1978-80 | Annual Plans 1990-92 (1991 LPG)."
+      },
+      "example": {
+        "mr": "• भिलाई (रशिया), रुरकेला (जर्मनी), दुर्गापूर (ब्रिटन) हे तिन्ही लोह-पोलाद कारखाने २ऱ्या पंचवार्षिक योजनेत उभारले, तर बोकारो (रशिया) ३ऱ्या योजनेत.",
+        "en": "• Bhilai (USSR), Rourkela (Germany), Durgapur (UK) steel plants → 2nd Plan; Bokaro (USSR) → 3rd Plan."
+      },
+      "howMpscAsks": {
+        "mr": "दारिद्र्य समित्यांचा कालानुक्रम व निकष (कॅलरी vs MRP/MMRP खर्च), तसेच हरितक्रांती व बँक राष्ट्रीयीकरण (१९६९ = चौथी योजना) कोणत्या योजनेत झाले ते विचारतात.",
+        "en": "MPSC tests chronological order of poverty panels, 21.9% vs 29.5% estimates, and matching Green Revolution / 14-Bank Nationalization (1969) to Plan periods."
+      },
+      "trapAlert": {
+        "mr": "१४ बँकांचे राष्ट्रीयीकरण (१९ जुलै १९६९) आणि इस्रो स्थापना (१९६९) ४थ्या योजनेत झाले, तर हरितक्रांतीची सुरुवात १९६६–६९ च्या 'योजना सुट्टी' (वार्षिक योजना) काळात झाली!",
+        "en": "14-Bank Nationalization (1969) occurred in the 4th Plan (1969–74), whereas the Green Revolution began during the 1966–69 Plan Holiday!"
+      }
+    },
+    {
+      "id": "econ-fiscal-fc",
+      "subjectId": "economics",
+      "title": {
+        "mr": "राजकोषीय तूट सूत्रे (FRBM) आणि वित्त आयोग (कलम २८०)",
+        "en": "Fiscal Deficit Formulas, FRBM & Finance Commission (Art. 280)"
+      },
+      "tags": ["fiscal deficit", "primary deficit", "frbm", "finance commission", "economics"],
+      "trick": {
+        "mr": "• महसुली तूट (Revenue Deficit) = महसुली खर्च − महसुली जमा.\n• राजकोषीय तूट (Fiscal Deficit) = एकूण खर्च − (महसुली जमा + कर्जविरहित भांडवली जमा) ≈ सरकारची एकूण कर्ज उभारणी.\n• प्राथमिक तूट (Primary Deficit) = राजकोषीय तूट − व्याज देणी (Interest Payments).\n• वित्त आयोग (कलम २८०): १५ वा (एन. के. सिंग — राज्यांना ४१% वाटा); १६ वा (डॉ. अरविंद पनगडिया, २०२६–३१ साठी).",
+        "en": "• Revenue Deficit = Revenue Exp − Revenue Receipts.\n• Fiscal Deficit = Total Exp − Total Non-Debt Receipts (equals net borrowing).\n• Primary Deficit = Fiscal Deficit − Interest Payments.\n• Finance Commission (Art. 280): 15th (N.K. Singh, 41% vertical devolution); 16th (Dr. Arvind Panagariya, 2026–31)."
+      },
+      "example": {
+        "mr": "जर राजकोषीय तूट ₹1000 कोटी आणि व्याज देणी ₹400 कोटी असतील, तर प्राथमिक तूट = 1000 − 400 = ₹600 कोटी (चालू वर्षाच्या धोरणातील खरी तूट).",
+        "en": "If Fiscal Deficit = ₹1000 Cr and Interest Payments = ₹400 Cr → Primary Deficit = ₹600 Cr (shows current-year borrowing excluding past debt interest)."
+      },
+      "howMpscAsks": {
+        "mr": "'प्राथमिक तूट शून्य असेल तर याचा अर्थ काय?' (सरकार फक्त जुन्या कर्जावरील व्याज फेडण्यासाठीच नवीन कर्ज घेत आहे!) आणि १५ व्या वित्त आयोगाचे राज्यांच्या वाटपाचे निकष (लोकसंख्या १५%, क्षेत्रफळ १५%, उत्पन्न अंतर ४५%, लोकसंख्याशास्त्रीय कामगिरी १२.५%, वन व पर्यावरण १०%, कर प्रयत्न २.५%).",
+        "en": "Asks the economic meaning of 'Zero Primary Deficit', exact 15th FC horizontal devolution weights (Income Distance 45% highest!), and FRBM targets."
+      },
+      "trapAlert": {
+        "mr": "कर्जफेडीतील 'मुद्दल' (Principal repayment) हे व्याज देण्यांत येत नाही — प्राथमिक तुटीत फक्त 'व्याज देणी' (Interest Payments) वजा करतात!",
+        "en": "Primary Deficit subtracts ONLY Interest Payments—never Principal Repayment! And Fiscal Deficit excludes borrowings from Total Receipts."
+      }
+    },
+    {
+      "id": "sci-vitamins-deficiency",
+      "subjectId": "science",
+      "title": {
+        "mr": "जीवनसत्त्वे (KEDA vs BC), रासायनिक नावे व अभावजन्य रोग ट्रिक",
+        "en": "Vitamins (Fat vs Water Soluble), Chemical Names & Deficiency Trick"
+      },
+      "tags": ["science", "vitamins", "जीवनसत्त्वे", "deficiency", "scurvy", "rickets"],
+      "trick": {
+        "mr": "• विद्राव्यता: मेद-विद्राव्य = 'K-E-D-A' (यकृतात साठवली जातात) | जल-विद्राव्य = 'B व C' (लघवीवाटे बाहेर जातात, रोज घ्यावी लागतात).\n• रासायनिक नावे कोड ('रथ एक टॉफी'):\n  A = Retinol (रातांधळेपणा) | B₁ = Thiamine (बेरीबेरी) | C = Ascorbic Acid (स्कर्व्ही) | D = Calciferol (मुडदूस/Rickets) | E = Tocopherol (वंध्यत्व) | K = Phylloquinone (रक्त न गोठणे).\n• B-कॉम्प्लेक्स मुख्य: B₃ Niacin (पेलाग्रा 3D), B₉ Folic Acid & B₁₂ Cyanocobalamin (कोबाल्ट धातु, अ‍ॅनिमिया).",
+        "en": "• Solubility: Fat-soluble = 'K-E-D-A' (stored in liver) | Water-soluble = 'B & C' (excreted daily).\n• Chemical Names & Deficiency:\n  A (Retinol → Night Blindness) | B1 (Thiamine → Beriberi) | C (Ascorbic → Scurvy) | D (Calciferol → Rickets) | E (Tocopherol → Sterility) | K (Phylloquinone → Clotting failure).\n• B3 = Niacin (Pellagra), B12 = Cyanocobalamin (contains Cobalt → Pernicious Anaemia)."
+      },
+      "example": {
+        "mr": "• प्रश्न: 'शिजवताना कोणते जीवनसत्त्व सर्वात लवकर नष्ट होते?' → Vitamin C.\n• कोबाल्ट असणारे जीवनसत्त्व = B₁₂ (Cyanocobalamin); दुधात नसणारे जीवनसत्त्व = Vitamin C.",
+        "en": "• Destroyed fastest by heat/cooking: Vitamin C.\n• Vitamin absent in milk & eggs: Vitamin C.\n• Sunshine vitamin acting like a hormone: Vitamin D."
+      },
+      "howMpscAsks": {
+        "mr": "जीवनसत्त्वांची रासायनिक नावे व रोग जोड्या लावा, किंवा 'पेलाग्रा कोणत्या जीवनसत्त्वाच्या अभावामुळे होतो?' (B₃ नायसीन).",
+        "en": "Regular Match-the-Pairs between chemical names, diseases (Pellagra, Osteomalacia, Xerophthalmia), and water vs fat solubility."
+      },
+      "trapAlert": {
+        "mr": "लहान मुलांत Vitamin D अभावाने 'Rickets (मुडदूस)' होतो, तर प्रौढांत 'Osteomalacia' होतो. तसेच B₁ (Thiamine) आणि B₂ (Riboflavin — Cheilosis) गोंधळू नका.",
+        "en": "Vitamin D deficiency causes Rickets in children, Osteomalacia in adults. Also don't confuse B3 Niacin (Pellagra) with B1 Thiamine (Beriberi)."
+      }
+    },
+    {
+      "id": "sci-diseases-pathogens",
+      "subjectId": "science",
+      "title": {
+        "mr": "जीवाणू, विषाणू व आदिजीवजन्य रोग ओळखण्याचे स्मरणसूत्र",
+        "en": "Bacterial vs Viral vs Protozoal Diseases Memory Sentences"
+      },
+      "tags": ["diseases", "bacteria", "virus", "protozoa", "रोग", "जीवाणू", "विषाणू", "science"],
+      "trick": {
+        "mr": "• जीवाणूजन्य (Bacteria): टायफॉइड (Salmonella typhi), क्षयरोग/TB (Mycobacterium), कॉलरा (Vibrio cholerae), कुष्ठरोग, धनुर्वात (Tetanus), प्लेग (Yersinia pestis), घटसर्प (Diphtheria).\n• विषाणूजन्य (Virus): पोलिओ, गोवर (Measles), कावीळ/Hepatitis, डेंग्यू (Aedes aegypti डास), रेबीज, AIDS (HIV), इन्फ्लुएंझा, चिकुनगुनिया.\n• आदिजीव (Protozoa): मलेरिया (Plasmodium — Anopheles मादी डास), अमिबा (Entamoeba), काला अझर (Leishmania), निद्रानाश (Trypanosoma — Tsetse माशी).",
+        "en": "• Bacterial: Typhoid (Salmonella), TB, Cholera (Vibrio), Leprosy, Tetanus, Plague, Diphtheria, Pertussis.\n• Viral: Polio, Measles, Hepatitis, Dengue (Aedes mosquito), Rabies, HIV/AIDS, Influenza, Chikungunya.\n• Protozoal: Malaria (Plasmodium via female Anopheles), Amoebiasis, Kala-azar (Leishmania via Sandfly), Sleeping Sickness (Trypanosoma via Tsetse fly)."
+      },
+      "example": {
+        "mr": "• मलेरिया औषध: क्विनाईन (Cinchona झाडाची साल).\n• चाचण्या: Widal Test = टायफॉइड | Mantoux Test = TB | ELISA = HIV/AIDS | VDRL = सिफिलिस.",
+        "en": "• Diagnostic Tests: Widal → Typhoid | Mantoux → TB | ELISA/Western Blot → HIV | Quinine from Cinchona bark → Malaria."
+      },
+      "howMpscAsks": {
+        "mr": "रोग + कारक जीव (Bacteria/Virus/Protozoa) + रोगवाहक (डास/माशी) किंवा निदान चाचणी (Widal, ELISA) यांच्या ४ जोड्या जुळवण्यास देतात.",
+        "en": "MPSC asks 4-pair matching of Disease ↔ Pathogen Type ↔ Vector (Aedes vs Anopheles vs Culex vs Sandfly) ↔ Diagnostic Test."
+      },
+      "trapAlert": {
+        "mr": "मलेरिया हा 'डासामुळे' पसरतो (Vector = मादी अ‍ॅनोफिलिस), पण त्याचा खरा कारक विषाणू नसून 'प्लाझ्मोडियम' हा आदिजीव (Protozoa) आहे! तर डेंग्यू 'विषाणू'मुळे (Aedes डास) होतो.",
+        "en": "Malaria is caused by a PROTOZOAN (Plasmodium), NOT a virus or the mosquito itself (Anopheles is only the vector!). Dengue & Zika are VIRAL (Aedes vector)."
+      }
+    },
+    {
+      "id": "sci-mirror-lens-optics",
+      "subjectId": "science",
+      "title": {
+        "mr": "आरसा व भिंग चिन्ह संकेत, सूत्र (1/v ± 1/u) आणि नेत्रदोष ट्रिक",
+        "en": "Mirror & Lens Sign Convention, Power (P = 1/f) & Eye Defects"
+      },
+      "tags": ["mirror", "lens", "optics", "myopia", "hypermetropia", "आरसा", "भिंग", "science"],
+      "trick": {
+        "mr": "• आरसा सूत्र (Mirror): 1/f = 1/v + 1/u (बेरीज) | भिंग सूत्र (Lens): 1/f = 1/v − 1/u (वजाबाकी).\n• चिन्ह संकेत: u (वस्तू अंतर) नेहमी उणे (−); बहिर्वक्र (Convex) नाभीय अंतर f = धन (+); अंतर्वक्र (Concave) f = ऋण (−).\n• शक्ती (Power): P = 1 / f(मीटरमध्ये), एकक डायॉप्टर (D).\n• नेत्रदोष कोड: 'न-अं / दू-ब':\n  - निकटदृष्टिता (Myopia) → अंतर्वक्र भिंग (Concave, −D).\n  - दूरदृष्टिता (Hypermetropia) → बहिर्वक्र भिंग (Convex, +D).\n  - वृद्धदृष्टिता (Presbyopia) → द्विनाभीय (Bifocal).",
+        "en": "• Mirror Formula: 1/f = 1/v + 1/u | Lens Formula: 1/f = 1/v − 1/u.\n• Sign Rule: u is always (−); Convex f & Power are (+); Concave f & Power are (−).\n• Lens Power: P = 1 / f(m) in Dioptres (D).\n• Eye Defects: Myopia (near-sighted) → Concave (−D) | Hypermetropia (far-sighted) → Convex (+D) | Presbyopia → Bifocal."
+      },
+      "example": {
+        "mr": "• जर चष्म्याची शक्ती +2.0 D असेल, तर भिंग 'बहिर्वक्र (Convex)' असून नाभीय अंतर f = 1/2 = +0.5 m (+50 cm) आहे आणि दोष 'दूरदृष्टिता (Hypermetropia)' आहे.\n• गाड्यांचे Side Mirror = बहिर्वक्र आरसा (Convex — नेहमी लहान, सुलट व आभासी प्रतिमा); दातांचे डॉक्टर / हेडलाईट = अंतर्वक्र आरसा (Concave).",
+        "en": "• Lens power +2.0 D ⇒ Convex lens, f = +0.5 m (+50 cm), corrects Hypermetropia.\n• Rear-view mirror = Convex mirror (wide field, erect diminished image); Dentist mirror / Torch reflector = Concave mirror."
+      },
+      "howMpscAsks": {
+        "mr": "चष्म्याचा नंबर (-1.5D किंवा +2D) देऊन नाभीय अंतर व नेत्रदोष ओळखणे, किंवा अंतर्वक्र आरशापुढे वस्तू F व P मध्ये असल्यास प्रतिमा कशी मिळेल हे विचारतात.",
+        "en": "Numerical MCQs finding lens focal length from +/− Dioptre power, matching uses of Concave vs Convex mirrors, and image nature (Real+Inverted vs Virtual+Erect)."
+      },
+      "trapAlert": {
+        "mr": "अंतर्वक्र (Concave) 'भिंग' व 'आरसा' यांचे गुणधर्म उलट असतात! तसेच शक्ती काढताना f नेहमी 'मीटर'मध्ये बदला (उदा. f = 25 cm = 0.25 m ⇒ P = 4 D; 1/25 लिहू नका!).",
+        "en": "Always convert focal length f from cm to METRES before computing P = 1/f! Also don't mix up Concave MIRROR (used by dentists, converges) with Concave LENS (diverges, fixes myopia)."
+      }
+    }
+  ]
+}
