@@ -1,0 +1,1126 @@
+import prelimsBlueprint from '../../../backend/data/mpsc_pyq_weightage_blueprint.json';
+import mainsBlueprint from '../../../backend/data/mpsc_mains_talathi_technical_blueprint.json';
+import { buildFallbackQuestionsFromCounts } from '../../../server/src/data/fallbackQuestionsCore.ts';
+import type { McqQuestion } from '../../../server/src/types.ts';
+import type {
+  ActiveTestSession,
+  AttemptHistoryItem,
+  AttemptResult,
+  DescriptivePaperId,
+  DescriptiveTrackMeta,
+  DifficultyTierInfo,
+  ExamQuestion,
+  ExamTrack,
+  ExamTrackId,
+  MainsEvaluationRecord,
+  MainsEvaluationResult,
+  MainsHubId,
+  MainsHubStatusMap,
+  PyqAnalysisRecord,
+  ReviewQuestion,
+  SubjectBreakdownItem,
+  TrickCardItem,
+  TrickSubjectId,
+  User,
+} from '../types';
+
+const ALLOWED_PHONES = new Map<string, number>([
+  ['+917350170707', 1],
+  ['+918767839834', 2],
+]);
+
+const ACCESS_RESTRICTED_MESSAGE =
+  'Access Restricted: This app is private and only authorized for registered members. (प्रवेश मर्यादित: हे अ‍ॅप खाजगी असून केवळ नोंदणीकृत सदस्यांसाठीच उपलब्ध आहे.)';
+
+const STATE_KEY = 'minus025_standalone_state_v1';
+const SESSION_TOKEN_KEY = 'mpsc_jwt_token';
+
+interface RawSubject {
+  subject: string;
+  marathi_name: string;
+  target_questions: number;
+  use_google_search?: boolean;
+  high_frequency_topics: string[];
+  standard_reference_sources: string[];
+  common_mpsc_traps: string[];
+  pyq_trend_note: string;
+}
+
+interface RawTrack {
+  id: ExamTrackId;
+  category: 'MPSC Prelims' | 'MPSC Mains' | 'State & Technical Exams';
+  mains_hub?: MainsHubId;
+  post_id?: string;
+  post_label?: string;
+  post_badge?: string;
+  paper_label?: string;
+  title: string;
+  marathi_title: string;
+  subtitle: string;
+  marks_per_correct: number;
+  negative_marks_per_incorrect: number;
+  default_question_count: number;
+  default_duration_minutes: number;
+  passing_percentage: number;
+  subjects: RawSubject[];
+}
+
+interface StoredUserRecord {
+  id: number;
+  phone: string;
+  fullName: string;
+  passwordHash: string;
+  isVerified: boolean;
+}
+
+interface StoredOtpRecord {
+  phone: string;
+  purpose: 'signup' | 'login';
+  code: string;
+  expiresAt: number;
+  attempts: number;
+}
+
+interface StoredMockTest {
+  id: string;
+  userId: number;
+  trackId: ExamTrackId;
+  testNumber: number;
+  questionCount: number;
+  difficultyTier: number;
+  durationMinutes: number;
+  source: 'curated_fallback';
+  questions: McqQuestion[];
+  createdAt: string;
+}
+
+interface StoredAttemptRecord extends AttemptResult {
+  userId: number;
+  questionCount: number;
+}
+
+interface StandaloneState {
+  users: Record<string, StoredUserRecord>;
+  otps: Record<string, StoredOtpRecord>;
+  unlockedUpTo: Record<string, number>;
+  mainsHubUnlockedAt: Record<string, string>;
+  mockTests: Record<string, StoredMockTest>;
+  attempts: StoredAttemptRecord[];
+  pyqAnalyses: (PyqAnalysisRecord & { userId: number })[];
+  mainsEvaluations: (MainsEvaluationRecord & { userId: number })[];
+  trickBookmarks: Record<number, string[]>;
+  customTricks: Record<number, TrickCardItem[]>;
+  nextAttemptId: number;
+  nextRecordId: number;
+}
+
+function defaultState(): StandaloneState {
+  return {
+    users: {},
+    otps: {},
+    unlockedUpTo: {},
+    mainsHubUnlockedAt: {},
+    mockTests: {},
+    attempts: [],
+    pyqAnalyses: [],
+    mainsEvaluations: [],
+    trickBookmarks: {},
+    customTricks: {},
+    nextAttemptId: 1,
+    nextRecordId: 1,
+  };
+}
+
+function loadState(): StandaloneState {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return defaultState();
+    return { ...defaultState(), ...(JSON.parse(raw) as Partial<StandaloneState>) };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState(state: StandaloneState): void {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function normalizeIndianPhone(input: string): string | null {
+  const digits = input.replace(/\D/g, '');
+  let tenDigits = '';
+  if (digits.length === 10) tenDigits = digits;
+  else if (digits.length === 12 && digits.startsWith('91')) tenDigits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith('0')) tenDigits = digits.slice(1);
+  else return null;
+  if (!/^[6-9]\d{9}$/.test(tenDigits)) return null;
+  return `+91${tenDigits}`;
+}
+
+async function hashText(text: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const buf = new TextEncoder().encode(text);
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return String(h >>> 0);
+}
+
+function generateSixDigitOtp(): string {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return String(100000 + (arr[0] % 900000));
+  }
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function encodeStaticToken(user: User): string {
+  return `static.${btoa(unescape(encodeURIComponent(JSON.stringify(user))))}`;
+}
+
+function decodeStaticToken(token: string | null): User | null {
+  if (!token || !token.startsWith('static.')) return null;
+  try {
+    const json = decodeURIComponent(escape(atob(token.slice(7))));
+    const parsed = JSON.parse(json) as User;
+    if (parsed && typeof parsed.id === 'number' && typeof parsed.phone === 'string') {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function getCurrentStaticUser(): User {
+  const token = localStorage.getItem(SESSION_TOKEN_KEY);
+  const user = decodeStaticToken(token);
+  if (!user || !ALLOWED_PHONES.has(user.phone)) {
+    throw new Error('Authentication required');
+  }
+  return user;
+}
+
+// Build Track Blueprints from JSON
+const DIFFICULTY_TIERS: DifficultyTierInfo[] =
+  prelimsBlueprint.difficulty_progression_1_to_10.map((t) => ({
+    tier: t.tier,
+    band: t.label,
+    marathiBand: t.marathi_label,
+    description: t.description,
+    questionStyleMix: `Trap Density: ${t.trap_density} • Archetypes: ${t.archetype_mix.join(', ')}`,
+    trapDensity: t.trap_density,
+  }));
+
+const RAW_TRACKS: RawTrack[] = [
+  ...(Object.values(prelimsBlueprint.tracks) as RawTrack[]),
+  ...(Object.values(mainsBlueprint.tracks) as RawTrack[]),
+];
+
+const BASE_TRACK_META: Record<
+  ExamTrackId,
+  Omit<ExamTrack, 'unlockedUpTo' | 'passedCount' | 'mockTests'>
+> = Object.fromEntries(
+  RAW_TRACKS.map((raw) => {
+    const negText =
+      raw.negative_marks_per_incorrect === 0
+        ? '0.00 (No Negative Marking)'
+        : `-${raw.negative_marks_per_incorrect.toFixed(2)} Negative Marking`;
+    return [
+      raw.id,
+      {
+        id: raw.id,
+        category: raw.category,
+        mainsHub: raw.mains_hub,
+        postId: raw.post_id,
+        postLabel: raw.post_label,
+        postBadge: raw.post_badge,
+        paperLabel: raw.paper_label,
+        title: raw.title,
+        marathiTitle: raw.marathi_title,
+        subtitle: raw.subtitle,
+        marksPerCorrect: raw.marks_per_correct,
+        negativeMarksPerIncorrect: raw.negative_marks_per_incorrect,
+        defaultQuestionCount: raw.default_question_count,
+        defaultDurationMinutes: raw.default_duration_minutes,
+        passingPercentage: raw.passing_percentage,
+        examPatternNote: `${raw.default_question_count} Questions | ${
+          raw.default_question_count * raw.marks_per_correct
+        } Marks | ${raw.default_duration_minutes} Minutes | +${raw.marks_per_correct.toFixed(
+          2
+        )} / ${negText} | Pass >= ${raw.passing_percentage}%`,
+        subjects: raw.subjects.map((s) => ({
+          subject: s.subject,
+          marathiName: s.marathi_name,
+          weightagePercent: s.target_questions,
+          targetQuestions: s.target_questions,
+          useGoogleSearch: Boolean(s.use_google_search),
+          highYieldTopics: s.high_frequency_topics,
+          standardReferenceSources: s.standard_reference_sources,
+          commonMpscTraps: s.common_mpsc_traps,
+          pyqTrendNote: s.pyq_trend_note,
+        })),
+      },
+    ];
+  })
+) as Record<
+  ExamTrackId,
+  Omit<ExamTrack, 'unlockedUpTo' | 'passedCount' | 'mockTests'>
+>;
+
+const DESCRIPTIVE_TRACK = {
+  id: mainsBlueprint.rajya_seva_mains_descriptive.id,
+  mainsHub: mainsBlueprint.rajya_seva_mains_descriptive.mains_hub as MainsHubId,
+  title: mainsBlueprint.rajya_seva_mains_descriptive.title,
+  marathiTitle: mainsBlueprint.rajya_seva_mains_descriptive.marathi_title,
+  subtitle: mainsBlueprint.rajya_seva_mains_descriptive.subtitle,
+  papers: mainsBlueprint.rajya_seva_mains_descriptive.papers.map((p) => ({
+    id: p.id as DescriptivePaperId,
+    title: p.title,
+    marathiTitle: p.marathi_title,
+    maxMarks: p.max_marks,
+    paperTotalMarks: p.paper_total_marks,
+    qualifyingNote: p.qualifying_note,
+    wordLimit: p.word_limit,
+    description: p.description,
+    rubricCriteria: p.rubric_criteria,
+    samplePrompts: p.sample_prompts,
+  })),
+} satisfies DescriptiveTrackMeta;
+
+const MAINS_HUB_META: Record<
+  MainsHubId,
+  {
+    id: MainsHubId;
+    title: string;
+    marathiTitle: string;
+    subtitle: string;
+    requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva';
+    requiredPrelimsLabel: string;
+  }
+> = {
+  group_c_mains: {
+    id: 'group_c_mains',
+    title: 'MPSC Group C Mains Hub',
+    marathiTitle: 'MPSC गट-क मुख्य परीक्षा हब',
+    subtitle:
+      'MPSC 20 May 2026 Scheme (400 Marks, +2.00 / -0.50): Talathi, Clerk-Typist, Tax Asst., Excise SI, Tech Asst. & AMVI/Technical',
+    requiredPrelimsTrackId: 'group_c',
+    requiredPrelimsLabel: 'Group C Prelims',
+  },
+  group_b_mains: {
+    id: 'group_b_mains',
+    title: 'MPSC Group B Mains Hub',
+    marathiTitle: 'MPSC गट-ब मुख्य परीक्षा हब',
+    subtitle:
+      'Official 400-Mark Post-Wise Series: PSI, STI, ASO & Sub-Registrar / Stamp Inspector',
+    requiredPrelimsTrackId: 'group_b',
+    requiredPrelimsLabel: 'Group B Prelims',
+  },
+  rajya_seva_mains: {
+    id: 'rajya_seva_mains',
+    title: 'MPSC Rajya Seva Mains Hub',
+    marathiTitle: 'MPSC राज्यसेवा मुख्य परीक्षा हब (वर्णनात्मक)',
+    subtitle:
+      'Qualifying Marathi & English (300 each, 25%) + Essay (250) + GS I–IV (250 each) + Optional (500)',
+    requiredPrelimsTrackId: 'rajya_seva',
+    requiredPrelimsLabel: 'Rajya Seva Prelims',
+  },
+};
+
+const PRELIMS_TO_MAINS_HUB: Partial<Record<ExamTrackId, MainsHubId>> = {
+  group_c: 'group_c_mains',
+  group_b: 'group_b_mains',
+  rajya_seva: 'rajya_seva_mains',
+};
+
+function allocateSubjectCountsClient(
+  trackId: ExamTrackId,
+  totalQuestions: number
+): Record<string, number> {
+  const subjects = BASE_TRACK_META[trackId].subjects;
+  const totalBlueprintCount = subjects.reduce((sum, s) => sum + s.targetQuestions, 0);
+  const result: Record<string, number> = {};
+  let allocated = 0;
+
+  const remainders: { subject: string; frac: number }[] = [];
+  for (const s of subjects) {
+    const exact = (s.targetQuestions / totalBlueprintCount) * totalQuestions;
+    const floored = Math.floor(exact);
+    result[s.subject] = floored;
+    allocated += floored;
+    remainders.push({ subject: s.subject, frac: exact - floored });
+  }
+
+  remainders.sort((a, b) => b.frac - a.frac);
+  let idx = 0;
+  while (allocated < totalQuestions) {
+    result[remainders[idx % remainders.length].subject] += 1;
+    allocated += 1;
+    idx += 1;
+  }
+  return result;
+}
+
+function getMainsHubStatusesClient(state: StandaloneState, userId: number): MainsHubStatusMap {
+  return {
+    group_c_mains: {
+      ...MAINS_HUB_META.group_c_mains,
+      unlocked: Boolean(state.mainsHubUnlockedAt[`${userId}:group_c_mains`]),
+      unlockedAt: state.mainsHubUnlockedAt[`${userId}:group_c_mains`] ?? null,
+    },
+    group_b_mains: {
+      ...MAINS_HUB_META.group_b_mains,
+      unlocked: Boolean(state.mainsHubUnlockedAt[`${userId}:group_b_mains`]),
+      unlockedAt: state.mainsHubUnlockedAt[`${userId}:group_b_mains`] ?? null,
+    },
+    rajya_seva_mains: {
+      ...MAINS_HUB_META.rajya_seva_mains,
+      unlocked: Boolean(state.mainsHubUnlockedAt[`${userId}:rajya_seva_mains`]),
+      unlockedAt: state.mainsHubUnlockedAt[`${userId}:rajya_seva_mains`] ?? null,
+    },
+  };
+}
+
+function roundToTwo(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function sanitizeQuestionsForExam(questions: McqQuestion[]): ExamQuestion[] {
+  return questions.map((q) => ({
+    id: q.id,
+    questionNumber: q.questionNumber,
+    subject: q.subject,
+    topic: q.topic,
+    questionType: q.questionType,
+    question: q.question,
+    options: q.options,
+    groundedWithSearch: Boolean(q.groundedWithSearch),
+  }));
+}
+
+export function shouldUseStaticStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  const isCapacitor =
+    window.location.protocol === 'capacitor:' ||
+    Boolean(
+      (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor
+        ?.isNativePlatform?.()
+    );
+  if (isCapacitor) return false;
+  const configuredApi = (import.meta.env.VITE_API_URL || '').trim();
+  if (configuredApi) return false;
+  return host !== 'localhost' && host !== '127.0.0.1';
+}
+
+export const staticApi = {
+  async requestOtp(payload: {
+    phone: string;
+    password?: string;
+    purpose?: 'signup' | 'login';
+    mode?: 'signup' | 'login';
+    fullName?: string;
+  }) {
+    const phone = normalizeIndianPhone(payload.phone || '');
+    if (!phone) {
+      throw new Error(
+        'कृपया वैध १०-अंकी भारतीय मोबाईल क्रमांक (+91) प्रविष्ट करा. (Enter a valid 10-digit Indian mobile number.)'
+      );
+    }
+    if (!ALLOWED_PHONES.has(phone)) {
+      throw new Error(ACCESS_RESTRICTED_MESSAGE);
+    }
+
+    const password = payload.password || '';
+    if (password.length < 6) {
+      throw new Error(
+        'पासवर्ड किमान ६ अक्षरांचा असावा. (Password must be at least 6 characters.)'
+      );
+    }
+
+    const state = loadState();
+    const existing = state.users[phone];
+    const requestedMode = payload.mode ?? payload.purpose ?? (existing ? 'login' : 'signup');
+    const pwHash = await hashText(`${phone}:${password}`);
+    const userId = ALLOWED_PHONES.get(phone)!;
+
+    let finalPurpose: 'signup' | 'login' = requestedMode;
+
+    if (!existing) {
+      state.users[phone] = {
+        id: userId,
+        phone,
+        fullName: (payload.fullName || '').trim() || `Member ${userId}`,
+        passwordHash: pwHash,
+        isVerified: false,
+      };
+      finalPurpose = 'signup';
+    } else if (existing.isVerified) {
+      if (requestedMode === 'signup') {
+        throw new Error(
+          'हा क्रमांक आधीच नोंदणीकृत आहे. कृपया "लॉगिन" टॅब वापरा. (Account already exists — switch to Login.)'
+        );
+      }
+      if (existing.passwordHash !== pwHash) {
+        throw new Error(
+          'मोबाईल क्रमांक किंवा पासवर्ड चुकीचा आहे. (Invalid mobile number or password.)'
+        );
+      }
+      finalPurpose = 'login';
+    } else {
+      // Update password/name if retrying unverified signup
+      existing.passwordHash = pwHash;
+      if (payload.fullName?.trim()) existing.fullName = payload.fullName.trim();
+      finalPurpose = 'signup';
+    }
+
+    const otp = generateSixDigitOtp();
+    state.otps[`${phone}:${finalPurpose}`] = {
+      phone,
+      purpose: finalPurpose,
+      code: otp,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+      attempts: 0,
+    };
+    saveState(state);
+
+    return {
+      requiresOtp: true,
+      message: '६-अंकी OTP तयार झाला आहे. (6-digit OTP generated.)',
+      phone,
+      purpose: finalPurpose,
+      expiresInSeconds: 300,
+      devOtp: otp,
+    };
+  },
+
+  async signup(payload: { phone: string; password: string; fullName: string }) {
+    return this.requestOtp({ ...payload, mode: 'signup' });
+  },
+
+  async login(payload: { phone: string; password: string }) {
+    return this.requestOtp({ ...payload, mode: 'login' });
+  },
+
+  async resendOtp(payload: { phone: string; purpose: 'signup' | 'login' }) {
+    const phone = normalizeIndianPhone(payload.phone || '');
+    if (!phone || !ALLOWED_PHONES.has(phone)) {
+      throw new Error(ACCESS_RESTRICTED_MESSAGE);
+    }
+    const state = loadState();
+    const otp = generateSixDigitOtp();
+    state.otps[`${phone}:${payload.purpose}`] = {
+      phone,
+      purpose: payload.purpose,
+      code: otp,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+      attempts: 0,
+    };
+    saveState(state);
+    return {
+      message: 'नवीन OTP पाठवला आहे. (New OTP sent.)',
+      phone,
+      purpose: payload.purpose,
+      expiresInSeconds: 300,
+      devOtp: otp,
+    };
+  },
+
+  async verifyOtp(payload: { phone: string; otp: string; purpose: 'signup' | 'login' }) {
+    const phone = normalizeIndianPhone(payload.phone || '');
+    if (!phone || !ALLOWED_PHONES.has(phone)) {
+      throw new Error(ACCESS_RESTRICTED_MESSAGE);
+    }
+    const state = loadState();
+    const rec = state.otps[`${phone}:${payload.purpose}`];
+    if (!rec || Date.now() > rec.expiresAt) {
+      throw new Error('OTP कालबाह्य झाला आहे किंवा सापडला नाही. कृपया नवीन OTP मागवा.');
+    }
+    if (rec.code !== payload.otp.trim()) {
+      rec.attempts += 1;
+      saveState(state);
+      throw new Error('चुकीचा OTP! कृपया तपासून पुन्हा प्रविष्ट करा.');
+    }
+    delete state.otps[`${phone}:${payload.purpose}`];
+    const u = state.users[phone];
+    if (!u) {
+      throw new Error('User record not found.');
+    }
+    u.isVerified = true;
+    saveState(state);
+
+    const user: User = { id: u.id, phone: u.phone, fullName: u.fullName };
+    const token = encodeStaticToken(user);
+    localStorage.setItem(SESSION_TOKEN_KEY, token);
+    return { message: 'Verified', token, user };
+  },
+
+  async logout() {
+    localStorage.removeItem(SESSION_TOKEN_KEY);
+    return { message: 'Logged out' };
+  },
+
+  async me() {
+    const user = decodeStaticToken(localStorage.getItem(SESSION_TOKEN_KEY));
+    if (!user || !ALLOWED_PHONES.has(user.phone)) {
+      return { user: null };
+    }
+    return { user };
+  },
+
+  async getTracks() {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+
+    const tracks: ExamTrack[] = (Object.keys(BASE_TRACK_META) as ExamTrackId[]).map(
+      (trackId) => {
+        const meta = BASE_TRACK_META[trackId];
+        const unlockedUpTo = state.unlockedUpTo[`${user.id}:${trackId}`] ?? 1;
+        const trackAttempts = state.attempts.filter(
+          (a) => a.userId === user.id && a.trackId === trackId
+        );
+        const cachedTests = Object.values(state.mockTests).filter(
+          (m) => m.userId === user.id && m.trackId === trackId
+        );
+
+        const mockTests = DIFFICULTY_TIERS.map((tierInfo) => {
+          const testNumber = tierInfo.tier;
+          const matchingAttempts = trackAttempts
+            .filter((a) => a.testNumber === testNumber)
+            .sort((a, b) => b.attemptId - a.attemptId);
+          const bestAttempt = matchingAttempts.reduce<StoredAttemptRecord | null>(
+            (best, cur) =>
+              !best || cur.score.scorePercentage > best.score.scorePercentage ? cur : best,
+            null
+          );
+          const latest = matchingAttempts[0] ?? null;
+
+          return {
+            testNumber,
+            difficultyTier: tierInfo,
+            unlocked: testNumber <= unlockedUpTo,
+            passed: matchingAttempts.some((a) => a.score.passed),
+            attemptCount: matchingAttempts.length,
+            bestScorePercentage: bestAttempt ? bestAttempt.score.scorePercentage : null,
+            latestAttempt: latest
+              ? {
+                  attemptId: latest.attemptId,
+                  finalScore: latest.score.finalScore,
+                  maxScore: latest.score.maxScore,
+                  scorePercentage: latest.score.scorePercentage,
+                  accuracyPercentage: latest.score.accuracyPercentage,
+                  passed: latest.score.passed,
+                  submittedAt: latest.submittedAt,
+                }
+              : null,
+            cachedLengths: cachedTests
+              .filter((c) => c.testNumber === testNumber)
+              .map((c) => ({
+                testId: c.id,
+                questionCount: c.questionCount,
+                source: c.source,
+              })),
+          };
+        });
+
+        return {
+          ...meta,
+          unlockedUpTo,
+          passedCount: mockTests.filter((m) => m.passed).length,
+          mockTests,
+        };
+      }
+    );
+
+    return {
+      tracks,
+      descriptiveTrack: DESCRIPTIVE_TRACK,
+      mainsHubStatus: getMainsHubStatusesClient(state, user.id),
+    };
+  },
+
+  async startTest(payload: {
+    trackId: ExamTrackId;
+    testNumber: number;
+    questionCount: number;
+    forceRegenerate?: boolean;
+  }): Promise<ActiveTestSession> {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const meta = BASE_TRACK_META[payload.trackId];
+    if (!meta) throw new Error('Invalid exam track.');
+
+    if (meta.mainsHub && !state.mainsHubUnlockedAt[`${user.id}:${meta.mainsHub}`]) {
+      throw new Error(
+        `Complete ${MAINS_HUB_META[meta.mainsHub].requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock Start Test.`
+      );
+    }
+
+    const unlockedUpTo = state.unlockedUpTo[`${user.id}:${payload.trackId}`] ?? 1;
+    if (payload.testNumber > unlockedUpTo) {
+      throw new Error(`Pass Mock Test ${payload.testNumber - 1} (≥40%) first to unlock.`);
+    }
+
+    const cacheKey = `${user.id}:${payload.trackId}:${payload.testNumber}:${payload.questionCount}`;
+    const existing = state.mockTests[cacheKey];
+    const tierInfo =
+      DIFFICULTY_TIERS.find((t) => t.tier === payload.testNumber) ?? DIFFICULTY_TIERS[0];
+
+    if (existing && !payload.forceRegenerate) {
+      return {
+        testId: existing.id,
+        trackId: existing.trackId,
+        trackTitle: meta.title,
+        testNumber: existing.testNumber,
+        difficultyTier: tierInfo,
+        questionCount: existing.questionCount,
+        durationMinutes: existing.durationMinutes,
+        source: 'curated_fallback',
+        cached: true,
+        questions: sanitizeQuestionsForExam(existing.questions),
+      };
+    }
+
+    // Anti-cheat: exclude stems used by peer user for this test
+    const peerId = user.id === 1 ? 2 : 1;
+    const peerMock = state.mockTests[`${peerId}:${payload.trackId}:${payload.testNumber}:${payload.questionCount}`];
+    const excludedStems = new Set<string>(
+      (peerMock?.questions ?? []).map((q) => q.question.en.trim())
+    );
+
+    const counts = allocateSubjectCountsClient(payload.trackId, payload.questionCount);
+    const seed =
+      user.id * 9973 +
+      payload.testNumber * 131 +
+      (payload.forceRegenerate ? Date.now() % 10000 : 17);
+    const questions = buildFallbackQuestionsFromCounts(
+      payload.trackId,
+      payload.testNumber,
+      counts,
+      { excludedStems, seed }
+    );
+
+    const durationMinutes = Math.max(
+      5,
+      Math.round((meta.defaultDurationMinutes * payload.questionCount) / meta.defaultQuestionCount)
+    );
+    const testId = `static-${user.id}-${payload.trackId}-t${payload.testNumber}-${Date.now()}`;
+
+    const record: StoredMockTest = {
+      id: testId,
+      userId: user.id,
+      trackId: payload.trackId,
+      testNumber: payload.testNumber,
+      questionCount: questions.length,
+      difficultyTier: payload.testNumber,
+      durationMinutes,
+      source: 'curated_fallback',
+      questions,
+      createdAt: new Date().toISOString(),
+    };
+    state.mockTests[cacheKey] = record;
+    saveState(state);
+
+    return {
+      testId,
+      trackId: payload.trackId,
+      trackTitle: meta.title,
+      testNumber: payload.testNumber,
+      difficultyTier: tierInfo,
+      questionCount: questions.length,
+      durationMinutes,
+      source: 'curated_fallback',
+      cached: false,
+      questions: sanitizeQuestionsForExam(questions),
+    };
+  },
+
+  async submitTest(
+    testId: string,
+    payload: { answers: Record<string, number | null>; timeTakenSeconds: number }
+  ): Promise<AttemptResult> {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const mock = Object.values(state.mockTests).find(
+      (m) => m.id === testId && m.userId === user.id
+    );
+    if (!mock) throw new Error('Mock test session not found.');
+
+    const meta = BASE_TRACK_META[mock.trackId];
+    let totalCorrect = 0;
+    let totalIncorrect = 0;
+    let totalUnattempted = 0;
+
+    const subjectStats = new Map<
+      string,
+      { total: number; correct: number; incorrect: number; unattempted: number }
+    >();
+
+    const reviewQuestions: ReviewQuestion[] = mock.questions.map((q) => {
+      const selected = payload.answers[q.id] ?? null;
+      const cur = subjectStats.get(q.subject) ?? {
+        total: 0,
+        correct: 0,
+        incorrect: 0,
+        unattempted: 0,
+      };
+      cur.total += 1;
+
+      let status: 'correct' | 'incorrect' | 'unattempted' = 'unattempted';
+      if (selected === null || selected === undefined) {
+        totalUnattempted += 1;
+        cur.unattempted += 1;
+      } else if (selected === q.correctOptionIndex) {
+        totalCorrect += 1;
+        cur.correct += 1;
+        status = 'correct';
+      } else {
+        totalIncorrect += 1;
+        cur.incorrect += 1;
+        status = 'incorrect';
+      }
+      subjectStats.set(q.subject, cur);
+
+      return {
+        id: q.id,
+        questionNumber: q.questionNumber,
+        subject: q.subject,
+        topic: q.topic,
+        questionType: q.questionType,
+        question: q.question,
+        options: q.options,
+        correctOptionIndex: q.correctOptionIndex,
+        selectedOptionIndex: selected,
+        status,
+        explanation: q.explanation,
+      };
+    });
+
+    const positiveMarks = roundToTwo(totalCorrect * meta.marksPerCorrect);
+    const negativeMarks = roundToTwo(totalIncorrect * meta.negativeMarksPerIncorrect);
+    const finalScore = roundToTwo(positiveMarks - negativeMarks);
+    const maxScore = roundToTwo(mock.questions.length * meta.marksPerCorrect);
+    const scorePercentage = maxScore > 0 ? roundToTwo((finalScore / maxScore) * 100) : 0;
+    const attempted = totalCorrect + totalIncorrect;
+    const accuracyPercentage = attempted > 0 ? roundToTwo((totalCorrect / attempted) * 100) : 0;
+    const passed = scorePercentage >= meta.passingPercentage;
+
+    const subjectBreakdown: SubjectBreakdownItem[] = Array.from(subjectStats.entries()).map(
+      ([subject, s]) => {
+        const subAttempted = s.correct + s.incorrect;
+        return {
+          subject,
+          total: s.total,
+          correct: s.correct,
+          incorrect: s.incorrect,
+          unattempted: s.unattempted,
+          accuracyPercentage: subAttempted > 0 ? roundToTwo((s.correct / subAttempted) * 100) : 0,
+          marksObtained: roundToTwo(
+            s.correct * meta.marksPerCorrect - s.incorrect * meta.negativeMarksPerIncorrect
+          ),
+          maxMarks: roundToTwo(s.total * meta.marksPerCorrect),
+        };
+      }
+    );
+
+    const now = new Date().toISOString();
+    let unlockedNextTest: number | null = null;
+    let unlockedMainsHub: AttemptResult['unlockedMainsHub'] = null;
+
+    if (passed) {
+      const prevUnlocked = state.unlockedUpTo[`${user.id}:${mock.trackId}`] ?? 1;
+      if (mock.testNumber >= prevUnlocked && mock.testNumber < 10) {
+        unlockedNextTest = mock.testNumber + 1;
+        state.unlockedUpTo[`${user.id}:${mock.trackId}`] = unlockedNextTest;
+      }
+      const targetHub = PRELIMS_TO_MAINS_HUB[mock.trackId];
+      if (targetHub && mock.testNumber === 1 && !state.mainsHubUnlockedAt[`${user.id}:${targetHub}`]) {
+        state.mainsHubUnlockedAt[`${user.id}:${targetHub}`] = now;
+        unlockedMainsHub = {
+          id: targetHub,
+          title: MAINS_HUB_META[targetHub].title,
+          marathiTitle: MAINS_HUB_META[targetHub].marathiTitle,
+        };
+      }
+    }
+
+    const attemptId = state.nextAttemptId++;
+    const result: StoredAttemptRecord = {
+      userId: user.id,
+      questionCount: mock.questionCount,
+      attemptId,
+      testId: mock.id,
+      trackId: mock.trackId,
+      trackTitle: meta.title,
+      testNumber: mock.testNumber,
+      source: mock.source,
+      timeTakenSeconds: payload.timeTakenSeconds,
+      submittedAt: now,
+      unlockedNextTest,
+      unlockedMainsHub,
+      score: {
+        trackId: mock.trackId,
+        totalQuestions: mock.questions.length,
+        totalCorrect,
+        totalIncorrect,
+        totalUnattempted,
+        marksPerCorrect: meta.marksPerCorrect,
+        negativeMarksPerIncorrect: meta.negativeMarksPerIncorrect,
+        positiveMarks,
+        negativeMarks,
+        finalScore,
+        maxScore,
+        scorePercentage,
+        accuracyPercentage,
+        passed,
+        passingPercentage: meta.passingPercentage,
+        subjectBreakdown,
+      },
+      questions: reviewQuestions,
+    };
+
+    state.attempts.unshift(result);
+    saveState(state);
+    return result;
+  },
+
+  async getAttempt(attemptId: number): Promise<AttemptResult> {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const found = state.attempts.find(
+      (a) => a.attemptId === attemptId && a.userId === user.id
+    );
+    if (!found) throw new Error('Attempt not found.');
+    return found;
+  },
+
+  async getAttempts(params?: { trackId?: ExamTrackId; testNumber?: number }) {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const filtered = state.attempts.filter((a) => {
+      if (a.userId !== user.id) return false;
+      if (params?.trackId && a.trackId !== params.trackId) return false;
+      if (params?.testNumber !== undefined && a.testNumber !== params.testNumber) return false;
+      return true;
+    });
+
+    const items: AttemptHistoryItem[] = filtered.map((a) => ({
+      attemptId: a.attemptId,
+      trackId: a.trackId,
+      trackTitle: a.trackTitle,
+      trackMarathiTitle: BASE_TRACK_META[a.trackId]?.marathiTitle,
+      testNumber: a.testNumber,
+      questionCount: a.questionCount,
+      finalScore: a.score.finalScore,
+      maxScore: a.score.maxScore,
+      scorePercentage: a.score.scorePercentage,
+      accuracyPercentage: a.score.accuracyPercentage,
+      passed: a.score.passed,
+      subjectBreakdown: a.score.subjectBreakdown,
+      timeTakenSeconds: a.timeTakenSeconds,
+      submittedAt: a.submittedAt,
+    }));
+
+    return { attempts: items };
+  },
+
+  async getPyqAnalyses() {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    return {
+      analyses: state.pyqAnalyses.filter((a) => a.userId === user.id),
+    };
+  },
+
+  async analyzePyq(formData: FormData): Promise<PyqAnalysisRecord> {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const trackId = (String(formData.get('trackId') || 'group_c') as ExamTrackId) || 'group_c';
+    const title = String(formData.get('title') || 'PYQ Blueprint Analysis');
+    const meta = BASE_TRACK_META[trackId] ?? BASE_TRACK_META.group_c;
+
+    const record: PyqAnalysisRecord & { userId: number } = {
+      id: state.nextRecordId++,
+      userId: user.id,
+      trackId,
+      title,
+      sourceType: formData.get('pdf') ? 'pdf' : 'text',
+      createdAt: new Date().toISOString(),
+      analysis: {
+        summary: `Structured MPSC 2026 weightage analysis for ${meta.title} based on official commission trends.`,
+        highFrequencyTopics: meta.subjects.slice(0, 6).map((s, idx) => ({
+          subject: s.subject,
+          topic: s.highYieldTopics[0] ?? s.subject,
+          frequencyScore: Math.max(70, 95 - idx * 4),
+          priorityLevel: idx < 3 ? 'High' : 'Medium',
+          sampleQuestionPattern: s.pyqTrendNote,
+          studyTip: `Focus on ${s.highYieldTopics.slice(0, 2).join(', ')}.`,
+        })),
+        subjectDistribution: meta.subjects.map((s) => ({
+          subject: s.subject,
+          estimatedPercent: s.weightagePercent,
+        })),
+        keyTrapsToWatch: meta.subjects.flatMap((s) => s.commonMpscTraps ?? []).slice(0, 5),
+      },
+    };
+    state.pyqAnalyses.unshift(record);
+    saveState(state);
+    return record;
+  },
+
+  async getMainsBlueprint() {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    return {
+      unlocked: Boolean(state.mainsHubUnlockedAt[`${user.id}:rajya_seva_mains`]),
+      descriptiveTrack: DESCRIPTIVE_TRACK,
+      evaluations: state.mainsEvaluations.filter((e) => e.userId === user.id),
+    };
+  },
+
+  async evaluateMainsAnswer(payload: {
+    paper: DescriptivePaperId;
+    questionText: string;
+    answerText: string;
+    maxMarks: number;
+    language: string;
+  }): Promise<MainsEvaluationRecord> {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const words = payload.answerText.trim().split(/\s+/).filter(Boolean).length;
+    const hasRefs =
+      /article|कलम|act|committee|समिती|maharashtra|महाराष्ट्र|73rd|pesa|satyashodhak/i.test(
+        payload.answerText
+      );
+    let ratio = 0.35;
+    if (words >= 80) ratio += 0.15;
+    if (words >= 140) ratio += 0.1;
+    if (payload.answerText.includes('\n')) ratio += 0.08;
+    if (hasRefs) ratio += 0.1;
+
+    const score = Math.min(payload.maxMarks, Math.max(1, Math.round(payload.maxMarks * ratio * 2) / 2));
+    const evaluation: MainsEvaluationResult = {
+      score,
+      maxMarks: payload.maxMarks,
+      gradeLabel: ratio >= 0.7 ? 'Strong' : ratio >= 0.55 ? 'Average' : 'Needs Structure',
+      strengths: [
+        `Attempted ${words} words covering core requirements of ${payload.paper}.`,
+        hasRefs
+          ? 'Includes relevant constitutional, statutory, or Maharashtra-specific references.'
+          : 'Clear attempt at addressing the prompt.',
+      ],
+      missingArticlesKeywords: [
+        'Cite exact Constitutional Articles, Committees, and Maharashtra Economic Survey figures.',
+        'Use structured Introduction → Analytical Body with subheadings → Way Forward.',
+      ],
+      improvementSuggestions: [
+        `Target ~${payload.maxMarks === 10 ? 150 : 250} words aligned with the directive term.`,
+      ],
+      modelTopperAnswer: {
+        en: `Introduction: Contextualize "${payload.questionText.slice(0, 70)}..." with constitutional/historical framing. Body: Analyze administrative, economic, and Maharashtra dimensions with data. Conclusion: Balanced administrative way forward.`,
+        mr: `प्रस्तावना: "${payload.questionText.slice(0, 70)}..." ची घटनात्मक/ऐतिहासिक पार्श्वभूमी मांडा. मुख्य भाग: महाराष्ट्र-केंद्रित उदाहरणे व आकडेवारी द्या. निष्कर्ष: सकारात्मक प्रशासकीय उपाययोजना सुचवा.`,
+      },
+    };
+
+    const record: MainsEvaluationRecord & { userId: number } = {
+      id: state.nextRecordId++,
+      userId: user.id,
+      ...payload,
+      source: 'curated_rubric',
+      createdAt: new Date().toISOString(),
+      evaluation,
+    };
+    state.mainsEvaluations.unshift(record);
+    saveState(state);
+    return record;
+  },
+
+  async getTricks() {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    return {
+      customTricks: state.customTricks[user.id] ?? [],
+      bookmarkIds: state.trickBookmarks[user.id] ?? [],
+    };
+  },
+
+  async toggleTrickBookmark(trickId: string, bookmarked?: boolean) {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const current = new Set(state.trickBookmarks[user.id] ?? []);
+    const nextSaved = typeof bookmarked === 'boolean' ? bookmarked : !current.has(trickId);
+    if (nextSaved) current.add(trickId);
+    else current.delete(trickId);
+    const list = Array.from(current);
+    state.trickBookmarks[user.id] = list;
+    saveState(state);
+    return { trickId, bookmarked: nextSaved, bookmarkIds: list };
+  },
+
+  async generateTrick(payload: { topic: string; subjectId?: TrickSubjectId }) {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const clean = payload.topic.trim();
+    const subjectId: TrickSubjectId = payload.subjectId ?? 'polity';
+    const trick: TrickCardItem = {
+      id: `local-${Date.now()}`,
+      subjectId,
+      title: {
+        mr: `${clean} — MPSC अभ्यास व एलिमिनेशन फ्रेमवर्क`,
+        en: `${clean} — MPSC Study & Elimination Framework`,
+      },
+      tags: [clean.toLowerCase(), subjectId, 'custom'],
+      trick: {
+        mr: `१) '${clean}' चे मुख्य नियम, कलमे/सूत्रे आणि अपवाद ३-बिंदू कार्डवर एकाच जागी लिहा.\n२) समान दिसणाऱ्या जोड्यांमधील मुख्य फरक (Anchor Word) अधोरेखित करा.`,
+        en: `1) Condense '${clean}' into Core Rule + Key Articles/Formulas + Exceptions on a 3-line card.\n2) Highlight the single anchor difference between lookalike facts.`,
+      },
+      example: {
+        mr: `'${clean}' वरील मागील ५ वर्षांच्या PYQ प्रश्नांमध्ये प्रत्येक पर्याय 'का बरोबर' व इतर ३ 'का चूक' ते तपासा.`,
+        en: `Take 3 MPSC PYQs on '${clean}' and note why 1 option fits AND the exact flaw in the 3 distractors.`,
+      },
+      howMpscAsks: {
+        mr: `MPSC '${clean}' वर अ-ब बहु-विधान प्रश्न, ४ जोड्या जुळवा किंवा 'अयोग्य जोडी ओळखा' विचारते.`,
+        en: `MPSC commonly tests '${clean}' via Multi-Statement (A/B/C/D), Match-the-Pairs, or Incorrect Pair formats.`,
+      },
+      trapAlert: {
+        mr: `अतिशयोक्त शब्द ('फक्त / नेहमी / सर्व') किंवा उलटा क्रम तपासल्याशिवाय उत्तर लॉक करू नका (-0.25 सापळा).`,
+        en: `Check extreme qualifiers ('Only/Always') and swapped dates/orders before locking your answer (-0.25 trap).`,
+      },
+      source: 'curated_fallback',
+      createdAt: new Date().toISOString(),
+    };
+    state.customTricks[user.id] = [trick, ...(state.customTricks[user.id] ?? [])];
+    saveState(state);
+    return {
+      trick,
+      cached: false,
+      source: 'curated_fallback' as const,
+      aiNotice: 'curated_fallback',
+    };
+  },
+
+  async deleteCustomTrick(trickId: string) {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    state.customTricks[user.id] = (state.customTricks[user.id] ?? []).filter(
+      (t) => t.id !== trickId
+    );
+    state.trickBookmarks[user.id] = (state.trickBookmarks[user.id] ?? []).filter(
+      (id) => id !== trickId
+    );
+    saveState(state);
+    return { deleted: true, trickId };
+  },
+};

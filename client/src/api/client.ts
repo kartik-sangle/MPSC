@@ -1,3 +1,4 @@
+import { shouldUseStaticStandalone, staticApi } from './staticStandalone';
 import type {
   ActiveTestSession,
   AttemptHistoryItem,
@@ -92,6 +93,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const api = {
   // Auth
   signup(payload: { phone: string; password: string; fullName: string }) {
+    if (shouldUseStaticStandalone()) return staticApi.signup(payload);
     return request<{
       message: string;
       phone: string;
@@ -105,6 +107,7 @@ export const api = {
   },
 
   login(payload: { phone: string; password: string }) {
+    if (shouldUseStaticStandalone()) return staticApi.login(payload);
     return request<{
       requiresOtp: boolean;
       message: string;
@@ -119,6 +122,7 @@ export const api = {
   },
 
   async verifyOtp(payload: { phone: string; otp: string; purpose: 'signup' | 'login' }) {
+    if (shouldUseStaticStandalone()) return staticApi.verifyOtp(payload);
     const res = await request<{ message: string; token?: string; user: User }>(
       '/api/auth/verify-otp',
       {
@@ -133,6 +137,7 @@ export const api = {
   },
 
   resendOtp(payload: { phone: string; purpose: 'signup' | 'login' }) {
+    if (shouldUseStaticStandalone()) return staticApi.resendOtp(payload);
     return request<{
       message: string;
       phone: string;
@@ -152,6 +157,7 @@ export const api = {
     mode?: 'signup' | 'login';
     fullName?: string;
   }) {
+    if (shouldUseStaticStandalone()) return staticApi.requestOtp(payload);
     return request<{
       requiresOtp?: boolean;
       message: string;
@@ -166,6 +172,7 @@ export const api = {
   },
 
   async logout() {
+    if (shouldUseStaticStandalone()) return staticApi.logout();
     try {
       return await request<{ message: string }>('/api/auth/logout', { method: 'POST' });
     } finally {
@@ -174,6 +181,7 @@ export const api = {
   },
 
   async me() {
+    if (shouldUseStaticStandalone()) return staticApi.me();
     const res = await request<{ user: User | null }>('/api/auth/me');
     if (!res.user) {
       clearStoredAuthToken();
@@ -183,6 +191,7 @@ export const api = {
 
   // Tracks & Tests
   getTracks() {
+    if (shouldUseStaticStandalone()) return staticApi.getTracks();
     return request<{
       tracks: ExamTrack[];
       descriptiveTrack: DescriptiveTrackMeta;
@@ -196,6 +205,7 @@ export const api = {
     questionCount: number;
     forceRegenerate?: boolean;
   }) {
+    if (shouldUseStaticStandalone()) return staticApi.startTest(payload);
     return request<ActiveTestSession>('/api/tests/start', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -206,6 +216,7 @@ export const api = {
     testId: string,
     payload: { answers: Record<string, number | null>; timeTakenSeconds: number }
   ) {
+    if (shouldUseStaticStandalone()) return staticApi.submitTest(testId, payload);
     return request<AttemptResult>(`/api/tests/${testId}/submit`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -213,10 +224,12 @@ export const api = {
   },
 
   getAttempt(attemptId: number) {
+    if (shouldUseStaticStandalone()) return staticApi.getAttempt(attemptId);
     return request<AttemptResult>(`/api/attempts/${attemptId}`);
   },
 
   getAttempts(params?: { trackId?: ExamTrackId; testNumber?: number }) {
+    if (shouldUseStaticStandalone()) return staticApi.getAttempts(params);
     const query = new URLSearchParams();
     if (params?.trackId) query.set('trackId', params.trackId);
     if (params?.testNumber !== undefined) query.set('testNumber', String(params.testNumber));
@@ -226,10 +239,12 @@ export const api = {
 
   // PYQ Analyzer
   getPyqAnalyses() {
+    if (shouldUseStaticStandalone()) return staticApi.getPyqAnalyses();
     return request<{ analyses: PyqAnalysisRecord[] }>('/api/pyq/analyses');
   },
 
   analyzePyq(formData: FormData) {
+    if (shouldUseStaticStandalone()) return staticApi.analyzePyq(formData);
     return request<PyqAnalysisRecord>('/api/pyq/analyze', {
       method: 'POST',
       body: formData,
@@ -238,6 +253,7 @@ export const api = {
 
   // Rajya Seva Mains Descriptive Evaluator
   getMainsBlueprint() {
+    if (shouldUseStaticStandalone()) return staticApi.getMainsBlueprint();
     return request<{
       unlocked: boolean;
       descriptiveTrack: DescriptiveTrackMeta;
@@ -252,6 +268,7 @@ export const api = {
     maxMarks: number;
     language: string;
   }) {
+    if (shouldUseStaticStandalone()) return staticApi.evaluateMainsAnswer(payload);
     return request<MainsEvaluationRecord>('/api/mains/evaluate', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -260,6 +277,7 @@ export const api = {
 
   // Tricks & Shortcuts Hub
   getTricks() {
+    if (shouldUseStaticStandalone()) return staticApi.getTricks();
     return request<{
       customTricks: TrickCardItem[];
       bookmarkIds: string[];
@@ -267,6 +285,7 @@ export const api = {
   },
 
   toggleTrickBookmark(trickId: string, bookmarked?: boolean) {
+    if (shouldUseStaticStandalone()) return staticApi.toggleTrickBookmark(trickId, bookmarked);
     return request<{
       trickId: string;
       bookmarked: boolean;
@@ -278,6 +297,7 @@ export const api = {
   },
 
   generateTrick(payload: { topic: string; subjectId?: TrickSubjectId }) {
+    if (shouldUseStaticStandalone()) return staticApi.generateTrick(payload);
     return request<{
       trick: TrickCardItem;
       cached: boolean;
@@ -290,6 +310,7 @@ export const api = {
   },
 
   deleteCustomTrick(trickId: string) {
+    if (shouldUseStaticStandalone()) return staticApi.deleteCustomTrick(trickId);
     return request<{ deleted: boolean; trickId: string }>(
       `/api/tricks/custom/${encodeURIComponent(trickId)}`,
       { method: 'DELETE' }
