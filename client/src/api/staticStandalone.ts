@@ -149,14 +149,14 @@ function saveState(state: StandaloneState): void {
 }
 
 function normalizeIndianPhone(input: string): string | null {
-  const digits = input.replace(/\D/g, '');
-  let tenDigits = '';
-  if (digits.length === 10) tenDigits = digits;
-  else if (digits.length === 12 && digits.startsWith('91')) tenDigits = digits.slice(2);
-  else if (digits.length === 11 && digits.startsWith('0')) tenDigits = digits.slice(1);
-  else return null;
-  if (!/^[6-9]\d{9}$/.test(tenDigits)) return null;
-  return `+91${tenDigits}`;
+  if (typeof input !== 'string') return null;
+  let digits = input.replace(/\D/g, '');
+  digits = digits.replace(/^0+/, '');
+  if (digits.length > 10 && digits.startsWith('91')) {
+    digits = digits.slice(digits.length - 10);
+  }
+  if (digits.length !== 10 || !/^[6-9]\d{9}$/.test(digits)) return null;
+  return `+91${digits}`;
 }
 
 function encodeStaticToken(user: User): string {
