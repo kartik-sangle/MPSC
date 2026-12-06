@@ -14,6 +14,7 @@
     "@capacitor/android": "^9.1.0",
     "@capacitor/core": "^9.1.0",
     "@designcodeio/threeui": "^1.2.0",
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
