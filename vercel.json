@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm --prefix client install",
-  "buildCommand": "npm --prefix client run build",
+  "installCommand": "if [ -d client ]; then npm --prefix client install; elif [ -d ../client ]; then npm --prefix ../client install; else npm install; fi",
+  "buildCommand": "if [ -d client ]; then npm --prefix client run build; elif [ -d ../client ]; then npm --prefix ../client run build && mkdir -p client && rm -rf client/dist && cp -r ../client/dist client/dist; else npm run build && mkdir -p client && rm -rf client/dist && cp -r dist client/dist; fi",
   "outputDirectory": "client/dist",
   "rewrites": [
     {
