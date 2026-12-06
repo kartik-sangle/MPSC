@@ -214,8 +214,8 @@ export function MaharashtraMapsHub({ onBack }: MaharashtraMapsHubProps) {
             <text x="64" y="64" className="fill-current text-[11px] font-bold opacity-70">
               {isMr ? '↖ गुजरात' : '↖ GUJARAT'}
             </text>
-            <text x="688" y="214" className="fill-current text-[11px] font-bold opacity-70">
-              {isMr ? 'छत्तीसगड ▶' : 'CHHATTISGARH ▶'}
+            <text x="742" y="214" textAnchor="middle" className="fill-current text-[10.5px] font-bold opacity-70">
+              {isMr ? 'छत्तीसगड ▶' : 'CG (2) ▶'}
             </text>
             <text x="530" y="346" className="fill-current text-[11px] font-bold opacity-70">
               {isMr ? '↘ तेलंगणा (४)' : '↘ TELANGANA (4)'}
@@ -351,6 +351,8 @@ export function MaharashtraMapsHub({ onBack }: MaharashtraMapsHubProps) {
               return (
                 <g
                   key={spot.id}
+                  role="button"
+                  tabIndex={0}
                   data-testid={`map-pin-${spot.id}`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -359,6 +361,7 @@ export function MaharashtraMapsHub({ onBack }: MaharashtraMapsHubProps) {
                   }}
                   className="cursor-pointer"
                 >
+                  <circle cx={spot.x} cy={spot.y} r="18" fill="transparent" />
                   <circle
                     cx={spot.x}
                     cy={spot.y}

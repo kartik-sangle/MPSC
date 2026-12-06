@@ -547,8 +547,8 @@ export const MAP_HOTSPOTS: MapHotspotItem[] = [
   {
     id: 'min-nagpur',
     layer: 'minerals',
-    x: 622,
-    y: 172,
+    x: 642,
+    y: 238,
     badgeMr: 'नागपूर विभाग • ६०% खनिजे',
     badgeEn: 'Nagpur • 60% Minerals',
     titleMr: 'पूर्व विदर्भ खनिज व व्याघ्र पट्टा (नागपूर ६०%)',
