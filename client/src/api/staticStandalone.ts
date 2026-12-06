@@ -1,5 +1,10 @@
 import prelimsBlueprint from '../../../backend/data/mpsc_pyq_weightage_blueprint.json';
 import mainsBlueprint from '../../../backend/data/mpsc_mains_talathi_technical_blueprint.json';
+import {
+  ACCESS_RESTRICTED_MESSAGE,
+  getDefaultDisplayName,
+  verifyFixedCredential,
+} from '../../../server/src/config/whitelist.ts';
 import { buildFallbackQuestionsFromCounts } from '../../../server/src/data/fallbackQuestionsCore.ts';
 import type { McqQuestion } from '../../../server/src/types.ts';
 import type {
@@ -28,9 +33,6 @@ const ALLOWED_PHONES = new Map<string, number>([
   ['+917350170707', 1],
   ['+918767839834', 2],
 ]);
-
-const ACCESS_RESTRICTED_MESSAGE =
-  'Access Restricted: This app is private and only authorized for registered members. (प्रवेश मर्यादित: हे अ‍ॅप खाजगी असून केवळ नोंदणीकृत सदस्यांसाठीच उपलब्ध आहे.)';
 
 const STATE_KEY = 'minus025_standalone_state_v1';
 const SESSION_TOKEN_KEY = 'mpsc_jwt_token';
@@ -158,31 +160,6 @@ function normalizeIndianPhone(input: string): string | null {
   else return null;
   if (!/^[6-9]\d{9}$/.test(tenDigits)) return null;
   return `+91${tenDigits}`;
-}
-
-async function hashText(text: string): Promise<string> {
-  if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const buf = new TextEncoder().encode(text);
-    const digest = await crypto.subtle.digest('SHA-256', buf);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-  }
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return String(h >>> 0);
-}
-
-function generateSixDigitOtp(): string {
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-    const arr = new Uint32Array(1);
-    crypto.getRandomValues(arr);
-    return String(100000 + (arr[0] % 900000));
-  }
-  return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 function encodeStaticToken(user: User): string {
@@ -444,65 +421,43 @@ export const staticApi = {
     }
 
     const password = payload.password || '';
-    if (password.length < 6) {
+    if (!password || !verifyFixedCredential(phone, password)) {
       throw new Error(
-        'पासवर्ड किमान ६ अक्षरांचा असावा. (Password must be at least 6 characters.)'
+        'चुकीचा मोबाईल क्रमांक किंवा पासवर्ड. (Invalid mobile number or password.)'
       );
     }
 
     const state = loadState();
     const existing = state.users[phone];
-    const requestedMode = payload.mode ?? payload.purpose ?? (existing ? 'login' : 'signup');
-    const pwHash = await hashText(`${phone}:${password}`);
     const userId = ALLOWED_PHONES.get(phone)!;
+    const isSignup = (payload.mode ?? payload.purpose) === 'signup';
+    const cleanInputName = (payload.fullName || '').trim();
+    const resolvedName =
+      isSignup && cleanInputName
+        ? cleanInputName
+        : existing?.fullName || getDefaultDisplayName(phone);
 
-    let finalPurpose: 'signup' | 'login' = requestedMode;
-
-    if (!existing) {
-      state.users[phone] = {
-        id: userId,
-        phone,
-        fullName: (payload.fullName || '').trim() || `Member ${userId}`,
-        passwordHash: pwHash,
-        isVerified: false,
-      };
-      finalPurpose = 'signup';
-    } else if (existing.isVerified) {
-      if (requestedMode === 'signup') {
-        throw new Error(
-          'हा क्रमांक आधीच नोंदणीकृत आहे. कृपया "लॉगिन" टॅब वापरा. (Account already exists — switch to Login.)'
-        );
-      }
-      if (existing.passwordHash !== pwHash) {
-        throw new Error(
-          'मोबाईल क्रमांक किंवा पासवर्ड चुकीचा आहे. (Invalid mobile number or password.)'
-        );
-      }
-      finalPurpose = 'login';
-    } else {
-      // Update password/name if retrying unverified signup
-      existing.passwordHash = pwHash;
-      if (payload.fullName?.trim()) existing.fullName = payload.fullName.trim();
-      finalPurpose = 'signup';
-    }
-
-    const otp = generateSixDigitOtp();
-    state.otps[`${phone}:${finalPurpose}`] = {
+    state.users[phone] = {
+      id: userId,
       phone,
-      purpose: finalPurpose,
-      code: otp,
-      expiresAt: Date.now() + 5 * 60 * 1000,
-      attempts: 0,
+      fullName: resolvedName,
+      passwordHash: 'verified-fixed',
+      isVerified: true,
     };
     saveState(state);
 
+    const user: User = { id: userId, phone, fullName: resolvedName };
+    const token = encodeStaticToken(user);
+    localStorage.setItem(SESSION_TOKEN_KEY, token);
+
     return {
-      requiresOtp: true,
-      message: '६-अंकी OTP तयार झाला आहे. (6-digit OTP generated.)',
+      requiresOtp: false,
+      message: 'लॉगिन यशस्वी! (Signed in successfully.)',
       phone,
-      purpose: finalPurpose,
-      expiresInSeconds: 300,
-      devOtp: otp,
+      purpose: (isSignup ? 'signup' : 'login') as 'signup' | 'login',
+      expiresInSeconds: 0,
+      token,
+      user,
     };
   },
 
@@ -514,57 +469,12 @@ export const staticApi = {
     return this.requestOtp({ ...payload, mode: 'login' });
   },
 
-  async resendOtp(payload: { phone: string; purpose: 'signup' | 'login' }) {
-    const phone = normalizeIndianPhone(payload.phone || '');
-    if (!phone || !ALLOWED_PHONES.has(phone)) {
-      throw new Error(ACCESS_RESTRICTED_MESSAGE);
-    }
-    const state = loadState();
-    const otp = generateSixDigitOtp();
-    state.otps[`${phone}:${payload.purpose}`] = {
-      phone,
-      purpose: payload.purpose,
-      code: otp,
-      expiresAt: Date.now() + 5 * 60 * 1000,
-      attempts: 0,
-    };
-    saveState(state);
-    return {
-      message: 'नवीन OTP पाठवला आहे. (New OTP sent.)',
-      phone,
-      purpose: payload.purpose,
-      expiresInSeconds: 300,
-      devOtp: otp,
-    };
+  async resendOtp(_payload: { phone: string; purpose: 'signup' | 'login' }) {
+    throw new Error('OTP is disabled; sign in directly with mobile & password.');
   },
 
-  async verifyOtp(payload: { phone: string; otp: string; purpose: 'signup' | 'login' }) {
-    const phone = normalizeIndianPhone(payload.phone || '');
-    if (!phone || !ALLOWED_PHONES.has(phone)) {
-      throw new Error(ACCESS_RESTRICTED_MESSAGE);
-    }
-    const state = loadState();
-    const rec = state.otps[`${phone}:${payload.purpose}`];
-    if (!rec || Date.now() > rec.expiresAt) {
-      throw new Error('OTP कालबाह्य झाला आहे किंवा सापडला नाही. कृपया नवीन OTP मागवा.');
-    }
-    if (rec.code !== payload.otp.trim()) {
-      rec.attempts += 1;
-      saveState(state);
-      throw new Error('चुकीचा OTP! कृपया तपासून पुन्हा प्रविष्ट करा.');
-    }
-    delete state.otps[`${phone}:${payload.purpose}`];
-    const u = state.users[phone];
-    if (!u) {
-      throw new Error('User record not found.');
-    }
-    u.isVerified = true;
-    saveState(state);
-
-    const user: User = { id: u.id, phone: u.phone, fullName: u.fullName };
-    const token = encodeStaticToken(user);
-    localStorage.setItem(SESSION_TOKEN_KEY, token);
-    return { message: 'Verified', token, user };
+  async verifyOtp(_payload: { phone: string; otp: string; purpose: 'signup' | 'login' }) {
+    throw new Error('OTP is disabled; sign in directly with mobile & password.');
   },
 
   async logout() {

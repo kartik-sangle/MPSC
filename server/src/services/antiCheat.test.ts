@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ALLOWED_PHONES, isPhoneWhitelisted } from '../config/whitelist.ts';
+import {
+  ALLOWED_PHONES,
+  isPhoneWhitelisted,
+  verifyFixedCredential,
+} from '../config/whitelist.ts';
 import { normalizeIndianPhone } from './otpService.ts';
 import { randomizeQuestionsAndOptions } from './questionRandomizer.ts';
 import { buildFallbackQuestions } from '../data/fallbackQuestions.ts';
@@ -26,6 +30,17 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
     const thirdUser = normalizeIndianPhone('+91 9999999999');
     assert.equal(thirdUser, '+919999999999');
     assert.equal(isPhoneWhitelisted(thirdUser!), false);
+  });
+
+  it('enforces distinct fixed passwords for the 2 whitelisted mobile numbers', () => {
+    assert.equal(verifyFixedCredential('+917350170707', 'Kartik*#@1290'), true);
+    assert.equal(verifyFixedCredential('+918767839834', 'Yash*#@1290'), true);
+
+    // Reject wrong or cross-user passwords
+    assert.equal(verifyFixedCredential('+917350170707', 'Yash*#@1290'), false);
+    assert.equal(verifyFixedCredential('+918767839834', 'Kartik*#@1290'), false);
+    assert.equal(verifyFixedCredential('+917350170707', 'wrongpass'), false);
+    assert.equal(verifyFixedCredential('+919999999999', 'Kartik*#@1290'), false);
   });
 
   it('preserves exact correctOptionIndex semantics when shuffling questions and options', () => {

@@ -92,33 +92,34 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   // Auth
-  signup(payload: { phone: string; password: string; fullName: string }) {
+  async signup(payload: { phone: string; password: string; fullName: string }) {
     if (shouldUseStaticStandalone()) return staticApi.signup(payload);
-    return request<{
+    const res = await request<{
+      requiresOtp?: boolean;
       message: string;
-      phone: string;
-      purpose: 'signup';
-      expiresInSeconds: number;
-      devOtp?: string;
+      token?: string;
+      user?: User;
     }>('/api/auth/signup', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+    if (res.token) setStoredAuthToken(res.token);
+    return res;
   },
 
-  login(payload: { phone: string; password: string }) {
+  async login(payload: { phone: string; password: string }) {
     if (shouldUseStaticStandalone()) return staticApi.login(payload);
-    return request<{
-      requiresOtp: boolean;
+    const res = await request<{
+      requiresOtp?: boolean;
       message: string;
-      phone: string;
-      purpose: 'signup' | 'login';
-      expiresInSeconds: number;
-      devOtp?: string;
+      token?: string;
+      user?: User;
     }>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+    if (res.token) setStoredAuthToken(res.token);
+    return res;
   },
 
   async verifyOtp(payload: { phone: string; otp: string; purpose: 'signup' | 'login' }) {
@@ -150,7 +151,7 @@ export const api = {
     });
   },
 
-  requestOtp(payload: {
+  async requestOtp(payload: {
     phone: string;
     password?: string;
     purpose?: 'signup' | 'login';
@@ -158,17 +159,17 @@ export const api = {
     fullName?: string;
   }) {
     if (shouldUseStaticStandalone()) return staticApi.requestOtp(payload);
-    return request<{
+    const res = await request<{
       requiresOtp?: boolean;
       message: string;
-      phone: string;
-      purpose: 'signup' | 'login';
-      expiresInSeconds: number;
-      devOtp?: string;
+      token?: string;
+      user?: User;
     }>('/api/auth/request-otp', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+    if (res.token) setStoredAuthToken(res.token);
+    return res;
   },
 
   async logout() {
