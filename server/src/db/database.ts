@@ -26,6 +26,23 @@ export function normalizePhoneForDb(input: string): string | null {
   return `+91${digits}`;
 }
 
+export function parseJsonCol<T>(val: unknown, fallback?: T): T {
+  if (val === null || val === undefined) {
+    if (fallback !== undefined) return fallback;
+    throw new Error('Unexpected null JSON column.');
+  }
+  if (typeof val === 'string') {
+    return JSON.parse(val) as T;
+  }
+  return val as T;
+}
+
+export function toIsoString(val: unknown): string {
+  if (val instanceof Date) return val.toISOString();
+  if (typeof val === 'string') return val;
+  return new Date().toISOString();
+}
+
 /**
  * Converts SQLite-style `?` positional parameters to PostgreSQL `$1, $2, ...`
  * while skipping `?` characters inside single-quoted string literals.
@@ -57,6 +74,24 @@ export function convertPlaceholdersToPg(sql: string): string {
   return out;
 }
 
+function validatePostgresUrl(url: string): void {
+  if (!isPostgresUrl(url)) {
+    throw new Error(
+      '[DB] Invalid DATABASE_URL: expected a valid PostgreSQL connection string (postgresql:// or postgres://).'
+    );
+  }
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname) {
+      throw new Error('Missing database hostname.');
+    }
+  } catch (err) {
+    throw new Error(
+      `[DB] Malformed DATABASE_URL: ${err instanceof Error ? err.message : 'invalid URI'}`
+    );
+  }
+}
+
 function resolveSqlitePath(): string {
   if (env.databaseUrl.startsWith('file:')) {
     const rawFile = env.databaseUrl.slice(5);
@@ -70,17 +105,17 @@ function resolveSqlitePath(): string {
   return path.resolve(serverRoot, './data/mpsc.db');
 }
 
-export const usePostgres = isPostgresUrl(env.databaseUrl);
+const rawDbUrl = env.databaseUrl;
+export const usePostgres = Boolean(rawDbUrl && !rawDbUrl.startsWith('file:'));
 
 let sqliteDb: DatabaseSync | null = null;
 let pgPool: Pool | null = null;
 
 if (usePostgres) {
-  const isLocalPg =
-    env.databaseUrl.includes('localhost') || env.databaseUrl.includes('127.0.0.1');
+  validatePostgresUrl(rawDbUrl);
   pgPool = new Pool({
-    connectionString: env.databaseUrl,
-    ssl: isLocalPg ? undefined : { rejectUnauthorized: false },
+    connectionString: rawDbUrl,
+    ssl: { rejectUnauthorized: false },
   });
 } else {
   const dbPath = resolveSqlitePath();
@@ -307,6 +342,9 @@ async function initSqliteSchema(): Promise<void> {
 }
 
 async function initPostgresSchema(): Promise<void> {
+  // Verify live PostgreSQL connection immediately so invalid URLs throw clearly
+  await pgPool!.query('SELECT 1');
+
   await pgPool!.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -314,7 +352,7 @@ async function initPostgresSchema(): Promise<void> {
       full_name TEXT NOT NULL,
       password_hash TEXT NOT NULL,
       is_verified INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS otps (
@@ -334,7 +372,7 @@ async function initPostgresSchema(): Promise<void> {
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       track_id TEXT NOT NULL,
       unlocked_up_to INTEGER NOT NULL DEFAULT 1,
-      updated_at TEXT NOT NULL,
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
       PRIMARY KEY (user_id, track_id)
     );
 
@@ -343,7 +381,7 @@ async function initPostgresSchema(): Promise<void> {
       hub_id TEXT NOT NULL,
       unlocked INTEGER NOT NULL DEFAULT 0,
       unlocked_by_attempt_id INTEGER,
-      unlocked_at TEXT,
+      unlocked_at TIMESTAMP,
       PRIMARY KEY (user_id, hub_id)
     );
 
@@ -352,7 +390,7 @@ async function initPostgresSchema(): Promise<void> {
       track_id TEXT NOT NULL,
       question_count INTEGER NOT NULL,
       unlocked_up_to INTEGER NOT NULL DEFAULT 1,
-      updated_at TEXT NOT NULL,
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
       PRIMARY KEY (user_id, track_id, question_count)
     );
 
@@ -362,7 +400,7 @@ async function initPostgresSchema(): Promise<void> {
       question_count INTEGER NOT NULL,
       unlocked INTEGER NOT NULL DEFAULT 0,
       unlocked_by_attempt_id INTEGER,
-      unlocked_at TEXT,
+      unlocked_at TIMESTAMP,
       PRIMARY KEY (user_id, hub_id, question_count)
     );
 
@@ -375,8 +413,8 @@ async function initPostgresSchema(): Promise<void> {
       difficulty_tier INTEGER NOT NULL,
       duration_minutes INTEGER NOT NULL,
       source TEXT NOT NULL,
-      questions_json TEXT NOT NULL,
-      created_at TEXT NOT NULL
+      questions_json JSONB NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     CREATE INDEX IF NOT EXISTS idx_mock_tests_lookup
@@ -389,7 +427,7 @@ async function initPostgresSchema(): Promise<void> {
       track_id TEXT NOT NULL,
       test_number INTEGER NOT NULL,
       question_count INTEGER NOT NULL,
-      answers_json TEXT NOT NULL,
+      answers_json JSONB NOT NULL,
       total_correct INTEGER NOT NULL,
       total_incorrect INTEGER NOT NULL,
       total_unattempted INTEGER NOT NULL,
@@ -401,9 +439,9 @@ async function initPostgresSchema(): Promise<void> {
       accuracy_percentage DOUBLE PRECISION NOT NULL,
       passed INTEGER NOT NULL,
       unlocked_next_test INTEGER,
-      subject_breakdown_json TEXT NOT NULL,
+      subject_breakdown_json JSONB NOT NULL,
       time_taken_seconds INTEGER NOT NULL,
-      submitted_at TEXT NOT NULL
+      submitted_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     CREATE INDEX IF NOT EXISTS idx_attempts_user_track
@@ -415,8 +453,8 @@ async function initPostgresSchema(): Promise<void> {
       track_id TEXT NOT NULL,
       title TEXT NOT NULL,
       source_type TEXT NOT NULL,
-      analysis_json TEXT NOT NULL,
-      created_at TEXT NOT NULL
+      analysis_json JSONB NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS mains_evaluations (
@@ -427,18 +465,18 @@ async function initPostgresSchema(): Promise<void> {
       answer_text TEXT NOT NULL,
       max_marks INTEGER NOT NULL,
       language TEXT NOT NULL,
-      evaluation_json TEXT NOT NULL,
+      evaluation_json JSONB NOT NULL,
       source TEXT NOT NULL,
-      created_at TEXT NOT NULL
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS ai_trick_cache (
       cache_key TEXT PRIMARY KEY,
       subject_id TEXT NOT NULL,
       topic TEXT NOT NULL,
-      trick_json TEXT NOT NULL,
+      trick_json JSONB NOT NULL,
       source TEXT NOT NULL,
-      created_at TEXT NOT NULL
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS user_custom_tricks (
@@ -447,18 +485,22 @@ async function initPostgresSchema(): Promise<void> {
       trick_id TEXT NOT NULL,
       subject_id TEXT NOT NULL,
       topic TEXT NOT NULL,
-      trick_json TEXT NOT NULL,
+      trick_json JSONB NOT NULL,
       source TEXT NOT NULL,
-      created_at TEXT NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
       UNIQUE(user_id, trick_id)
     );
 
     CREATE TABLE IF NOT EXISTS user_trick_bookmarks (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       trick_id TEXT NOT NULL,
-      created_at TEXT NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
       PRIMARY KEY (user_id, trick_id)
     );
+
+    CREATE OR REPLACE VIEW attempts AS SELECT * FROM test_attempts;
+    CREATE OR REPLACE VIEW cached_tests AS SELECT * FROM mock_tests;
+    CREATE OR REPLACE VIEW saved_tricks AS SELECT * FROM user_custom_tricks;
   `);
 }
 
@@ -485,13 +527,12 @@ async function deduplicateUsers(): Promise<void> {
       continue;
     }
 
-    // Merge duplicate account child records into primary.id
     await dbRun('UPDATE mock_tests SET user_id = ? WHERE user_id = ?', [primary.id, row.id]);
     await dbRun('UPDATE test_attempts SET user_id = ? WHERE user_id = ?', [primary.id, row.id]);
     await dbRun('UPDATE pyq_analyses SET user_id = ? WHERE user_id = ?', [primary.id, row.id]);
     await dbRun('UPDATE mains_evaluations SET user_id = ? WHERE user_id = ?', [primary.id, row.id]);
 
-    const dupTrackProg = await dbAll<{ track_id: string; unlocked_up_to: number; updated_at: string }>(
+    const dupTrackProg = await dbAll<{ track_id: string; unlocked_up_to: number; updated_at: unknown }>(
       'SELECT track_id, unlocked_up_to, updated_at FROM track_progress WHERE user_id = ?',
       [row.id]
     );
@@ -502,7 +543,7 @@ async function deduplicateUsers(): Promise<void> {
          ON CONFLICT(user_id, track_id) DO UPDATE SET
            unlocked_up_to = CASE WHEN excluded.unlocked_up_to > track_progress.unlocked_up_to THEN excluded.unlocked_up_to ELSE track_progress.unlocked_up_to END,
            updated_at = excluded.updated_at`,
-        [primary.id, tp.track_id, tp.unlocked_up_to, tp.updated_at]
+        [primary.id, tp.track_id, tp.unlocked_up_to, toIsoString(tp.updated_at)]
       );
     }
 
@@ -510,7 +551,7 @@ async function deduplicateUsers(): Promise<void> {
       track_id: string;
       question_count: number;
       unlocked_up_to: number;
-      updated_at: string;
+      updated_at: unknown;
     }>('SELECT track_id, question_count, unlocked_up_to, updated_at FROM track_length_progress WHERE user_id = ?', [
       row.id,
     ]);
@@ -521,7 +562,7 @@ async function deduplicateUsers(): Promise<void> {
          ON CONFLICT(user_id, track_id, question_count) DO UPDATE SET
            unlocked_up_to = CASE WHEN excluded.unlocked_up_to > track_length_progress.unlocked_up_to THEN excluded.unlocked_up_to ELSE track_length_progress.unlocked_up_to END,
            updated_at = excluded.updated_at`,
-        [primary.id, lp.track_id, lp.question_count, lp.unlocked_up_to, lp.updated_at]
+        [primary.id, lp.track_id, lp.question_count, lp.unlocked_up_to, toIsoString(lp.updated_at)]
       );
     }
 
@@ -529,7 +570,7 @@ async function deduplicateUsers(): Promise<void> {
       hub_id: string;
       unlocked: number;
       unlocked_by_attempt_id: number | null;
-      unlocked_at: string | null;
+      unlocked_at: unknown;
     }>('SELECT hub_id, unlocked, unlocked_by_attempt_id, unlocked_at FROM mains_hub_unlocks WHERE user_id = ?', [
       row.id,
     ]);
@@ -541,7 +582,13 @@ async function deduplicateUsers(): Promise<void> {
            unlocked = CASE WHEN excluded.unlocked > mains_hub_unlocks.unlocked THEN excluded.unlocked ELSE mains_hub_unlocks.unlocked END,
            unlocked_by_attempt_id = COALESCE(mains_hub_unlocks.unlocked_by_attempt_id, excluded.unlocked_by_attempt_id),
            unlocked_at = COALESCE(mains_hub_unlocks.unlocked_at, excluded.unlocked_at)`,
-        [primary.id, h.hub_id, h.unlocked, h.unlocked_by_attempt_id, h.unlocked_at]
+        [
+          primary.id,
+          h.hub_id,
+          h.unlocked,
+          h.unlocked_by_attempt_id,
+          h.unlocked_at ? toIsoString(h.unlocked_at) : null,
+        ]
       );
     }
 
@@ -550,7 +597,7 @@ async function deduplicateUsers(): Promise<void> {
       question_count: number;
       unlocked: number;
       unlocked_by_attempt_id: number | null;
-      unlocked_at: string | null;
+      unlocked_at: unknown;
     }>(
       'SELECT hub_id, question_count, unlocked, unlocked_by_attempt_id, unlocked_at FROM mains_hub_length_unlocks WHERE user_id = ?',
       [row.id]
@@ -563,7 +610,14 @@ async function deduplicateUsers(): Promise<void> {
            unlocked = CASE WHEN excluded.unlocked > mains_hub_length_unlocks.unlocked THEN excluded.unlocked ELSE mains_hub_length_unlocks.unlocked END,
            unlocked_by_attempt_id = COALESCE(mains_hub_length_unlocks.unlocked_by_attempt_id, excluded.unlocked_by_attempt_id),
            unlocked_at = COALESCE(mains_hub_length_unlocks.unlocked_at, excluded.unlocked_at)`,
-        [primary.id, hl.hub_id, hl.question_count, hl.unlocked, hl.unlocked_by_attempt_id, hl.unlocked_at]
+        [
+          primary.id,
+          hl.hub_id,
+          hl.question_count,
+          hl.unlocked,
+          hl.unlocked_by_attempt_id,
+          hl.unlocked_at ? toIsoString(hl.unlocked_at) : null,
+        ]
       );
     }
 
@@ -571,22 +625,23 @@ async function deduplicateUsers(): Promise<void> {
       trick_id: string;
       subject_id: string;
       topic: string;
-      trick_json: string;
+      trick_json: unknown;
       source: string;
-      created_at: string;
+      created_at: unknown;
     }>('SELECT trick_id, subject_id, topic, trick_json, source, created_at FROM user_custom_tricks WHERE user_id = ?', [
       row.id,
     ]);
     for (const t of dupTricks) {
+      const jsonStr = typeof t.trick_json === 'string' ? t.trick_json : JSON.stringify(t.trick_json);
       await dbRun(
         `INSERT INTO user_custom_tricks (user_id, trick_id, subject_id, topic, trick_json, source, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(user_id, trick_id) DO NOTHING`,
-        [primary.id, t.trick_id, t.subject_id, t.topic, t.trick_json, t.source, t.created_at]
+        [primary.id, t.trick_id, t.subject_id, t.topic, jsonStr, t.source, toIsoString(t.created_at)]
       );
     }
 
-    const dupBookmarks = await dbAll<{ trick_id: string; created_at: string }>(
+    const dupBookmarks = await dbAll<{ trick_id: string; created_at: unknown }>(
       'SELECT trick_id, created_at FROM user_trick_bookmarks WHERE user_id = ?',
       [row.id]
     );
@@ -595,7 +650,7 @@ async function deduplicateUsers(): Promise<void> {
         `INSERT INTO user_trick_bookmarks (user_id, trick_id, created_at)
          VALUES (?, ?, ?)
          ON CONFLICT(user_id, trick_id) DO NOTHING`,
-        [primary.id, b.trick_id, b.created_at]
+        [primary.id, b.trick_id, toIsoString(b.created_at)]
       );
     }
 
@@ -605,9 +660,20 @@ async function deduplicateUsers(): Promise<void> {
 
 export async function initDatabase(): Promise<void> {
   if (pgPool) {
-    await initPostgresSchema();
-    console.log('[DB] Connected to PostgreSQL (DATABASE_URL).');
+    try {
+      await initPostgresSchema();
+      console.log('DB Connected: Supabase PostgreSQL');
+    } catch (err) {
+      throw new Error(
+        `Failed to connect to Supabase PostgreSQL: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
   } else {
+    if (!env.isDev && !env.sqliteDbPath && !env.databaseUrl.startsWith('file:')) {
+      throw new Error(
+        '[DB] DATABASE_URL is required in production. Set your Supabase PostgreSQL connection string.'
+      );
+    }
     await initSqliteSchema();
     console.log('[DB] Using local SQLite database.');
   }

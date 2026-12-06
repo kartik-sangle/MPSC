@@ -21,10 +21,21 @@ import {
   Shield,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   Unlock,
   Wrench,
   Zap,
 } from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { useTheme } from '../context/ThemeContext';
 import {
   EXAM_TRACK_PATTERN_NOTE,
@@ -56,6 +67,7 @@ interface DashboardProps {
   onViewAttempt: (attemptId: number) => void;
   onOpenPyqAnalyzer: () => void;
   onOpenTricks: () => void;
+  onOpenCharts?: () => void;
   onSyncProgress?: () => void;
   syncingProgress?: boolean;
   startingTestKey: string | null;
@@ -199,12 +211,13 @@ export function Dashboard({
   onViewAttempt,
   onOpenPyqAnalyzer,
   onOpenTricks,
+  onOpenCharts,
   onSyncProgress,
   syncingProgress = false,
   startingTestKey,
   error,
 }: DashboardProps) {
-  const { language } = useTheme();
+  const { language, darkMode } = useTheme();
   const t = I18N[language].dashboard;
   const isMr = language === 'mr';
 
@@ -668,6 +681,26 @@ export function Dashboard({
     return isMr ? activeTrack.postLabel || 'मुख्य परीक्षा' : activeTrack.postLabel || 'Mains';
   })();
 
+  const attemptedTrackMocks = activeTrack.mockTests
+    .map((m) => {
+      const score = m.byLength?.[questionCount]?.bestScorePercentage ?? m.bestScorePercentage;
+      return score !== null && score !== undefined
+        ? {
+            name: isMr ? `चा${TO_DEVANAGARI_DIGITS(m.testNumber)}` : `M${m.testNumber}`,
+            score: Math.round(score * 10) / 10,
+          }
+        : null;
+    })
+    .filter((pt): pt is { name: string; score: number } => pt !== null);
+
+  const mobileChartData =
+    attemptedTrackMocks.length > 0
+      ? attemptedTrackMocks
+      : [1, 2, 3, 4].map((num) => ({
+          name: isMr ? `चा${TO_DEVANAGARI_DIGITS(num)}` : `M${num}`,
+          score: 0,
+        }));
+
   return (
     <main className="safe-bottom mx-auto max-w-7xl space-y-4 px-4 py-4 pb-24 sm:space-y-6 sm:px-6 sm:py-6 sm:pb-8">
       {error && (
@@ -843,6 +876,105 @@ export function Dashboard({
               </div>
             </div>
           </button>
+        </div>
+
+        {/* MOBILE INLINE CHARTS BENTO CARD (< 640px) */}
+        <div
+          data-testid="mobile-charts-bento"
+          className="rounded-2xl border border-[#E4DCCF] bg-white/95 p-3.5 dark:border-[#333333] dark:bg-[#222222]/95 sm:hidden"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#C84B31]">
+                <TrendingUp className="h-3.5 w-3.5" />
+              </span>
+              <div className="min-w-0">
+                <div
+                  className={`truncate text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
+                    isMr ? 'font-marathi' : ''
+                  }`}
+                >
+                  {isMr ? `${activeShortTitle} प्रगती आलेख` : `${activeShortTitle} Score Chart`}
+                </div>
+                <div className="font-mono-tabular text-[10px] text-[#57534E] dark:text-[#A89F91]">
+                  {attemptedTrackMocks.length > 0
+                    ? isMr
+                      ? `${TO_DEVANAGARI_DIGITS(attemptedTrackMocks.length)} चाचण्या • ${questionCount} प्रश्न`
+                      : `${attemptedTrackMocks.length} Tests • ${questionCount} Qs`
+                    : isMr
+                    ? 'चाचणी १ सोडवून आलेख पहा'
+                    : 'Attempt Mock 1 to plot scores'}
+                </div>
+              </div>
+            </div>
+
+            {onOpenCharts && (
+              <button
+                type="button"
+                data-testid="mobile-charts-expand-btn"
+                onClick={onOpenCharts}
+                className={`threeui-tideform-btn shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
+                  isMr ? 'font-marathi leading-none' : ''
+                }`}
+              >
+                {isMr ? 'पूर्ण आलेख →' : 'Full Charts →'}
+              </button>
+            )}
+          </div>
+
+          <div className="h-28 w-full rounded-xl border border-[#E4DCCF]/70 bg-[#F9F5EB]/55 px-1.5 pt-2 pb-1 dark:border-[#333333] dark:bg-[#161616]/70">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={mobileChartData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="mpscMobileScoreFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={darkMode ? '#C84B31' : '#EA5455'} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={darkMode ? '#C84B31' : '#EA5455'} stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke={darkMode ? '#2C2C2C' : '#E4DCCF'}
+                />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 10, fill: darkMode ? '#A89F91' : '#57534E' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  ticks={[0, 40, 100]}
+                  tick={{ fontSize: 9, fill: darkMode ? '#A89F91' : '#57534E' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <ReferenceLine
+                  y={40}
+                  stroke={darkMode ? '#52A882' : '#1F6F50'}
+                  strokeDasharray="3 3"
+                />
+                <Tooltip
+                  formatter={(v: unknown) => [`${v}%`, isMr ? 'गुण %' : 'Score']}
+                  contentStyle={{
+                    backgroundColor: darkMode ? '#222222' : '#FFFFFF',
+                    borderColor: darkMode ? '#333333' : '#E4DCCF',
+                    borderRadius: '0.5rem',
+                    fontSize: '11px',
+                    padding: '4px 8px',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="score"
+                  stroke={darkMode ? '#C84B31' : '#EA5455'}
+                  strokeWidth={2}
+                  fill="url(#mpscMobileScoreFill)"
+                  dot={{ r: 3, fill: darkMode ? '#C84B31' : '#EA5455' }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* 2-Option Segmented Stage Switcher (ThreeUI Molded Rocker) */}

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { dbAll, dbInsertReturningId } from '../db/database.js';
+import { dbAll, dbInsertReturningId, parseJsonCol, toIsoString } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { DIFFICULTY_TIERS, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.js';
 import { analyzePyqWithGemini, resolveGeminiApiKey } from '../services/geminiService.js';
@@ -43,8 +43,8 @@ pyqRouter.get('/analyses', requireAuth, async (req: AuthenticatedRequest, res) =
       trackId: r.track_id,
       title: r.title,
       sourceType: r.source_type,
-      analysis: JSON.parse(r.analysis_json),
-      createdAt: r.created_at,
+      analysis: parseJsonCol(r.analysis_json),
+      createdAt: toIsoString(r.created_at),
     })),
   });
 });

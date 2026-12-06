@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { dbAll, dbInsertReturningId } from '../db/database.js';
+import { dbAll, dbInsertReturningId, parseJsonCol, toIsoString } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { RAJYA_SEVA_MAINS_DESCRIPTIVE } from '../data/syllabusKnowledgeBase.js';
 import {
@@ -118,8 +118,8 @@ mainsRouter.get('/blueprint', requireAuth, async (req: AuthenticatedRequest, res
       maxMarks: r.max_marks,
       language: r.language,
       source: r.source,
-      createdAt: r.created_at,
-      evaluation: JSON.parse(r.evaluation_json) as MainsEvaluationResult,
+      createdAt: toIsoString(r.created_at),
+      evaluation: parseJsonCol<MainsEvaluationResult>(r.evaluation_json),
     })),
   });
 });

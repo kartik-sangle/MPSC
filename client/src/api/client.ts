@@ -58,8 +58,8 @@ export function clearStoredAuthToken(): void {
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const isFormData = options.body instanceof FormData;
   const headers: Record<string, string> = isFormData
-    ? {}
-    : { 'Content-Type': 'application/json' };
+    ? { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    : { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', Pragma: 'no-cache' };
 
   const bearerToken = getStoredAuthToken();
   if (bearerToken) {
@@ -68,6 +68,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
+    cache: 'no-store',
     credentials: 'include',
     headers: {
       ...headers,

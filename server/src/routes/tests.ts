@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import crypto from 'node:crypto';
-import { dbAll, dbGet, dbInsertReturningId, dbRun } from '../db/database.js';
+import { dbAll, dbGet, dbInsertReturningId, dbRun, parseJsonCol, toIsoString } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import {
   ALL_OBJECTIVE_TRACK_IDS,
@@ -24,6 +24,11 @@ import {
 import type { ExamTrackId, McqQuestion } from '../types.js';
 
 export const testsRouter = Router();
+
+function setNoStoreHeaders(res: Response): void {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+}
 
 const VALID_TRACKS: ExamTrackId[] = ALL_OBJECTIVE_TRACK_IDS;
 const VALID_QUESTION_COUNTS = new Set([25, 50, 100, 150]);
@@ -130,7 +135,7 @@ async function buildUserTracksPayload(userId: number) {
                 scorePercentage: lenLatest.score_percentage,
                 accuracyPercentage: lenLatest.accuracy_percentage,
                 passed: lenLatest.passed === 1,
-                submittedAt: lenLatest.submitted_at,
+                submittedAt: toIsoString(lenLatest.submitted_at),
               }
             : null,
         };
@@ -151,7 +156,7 @@ async function buildUserTracksPayload(userId: number) {
               scorePercentage: latestAttempt.score_percentage,
               accuracyPercentage: latestAttempt.accuracy_percentage,
               passed: latestAttempt.passed === 1,
-              submittedAt: latestAttempt.submitted_at,
+              submittedAt: toIsoString(latestAttempt.submitted_at),
             }
           : null,
         byLength,
@@ -175,6 +180,7 @@ async function buildUserTracksPayload(userId: number) {
 }
 
 testsRouter.get('/tracks', requireAuth, async (req: AuthenticatedRequest, res) => {
+  setNoStoreHeaders(res);
   const userId = req.user!.id;
   const [tracks, mainsHubStatus] = await Promise.all([
     buildUserTracksPayload(userId),
@@ -188,6 +194,7 @@ testsRouter.get('/tracks', requireAuth, async (req: AuthenticatedRequest, res) =
 });
 
 testsRouter.get('/user/progress', requireAuth, async (req: AuthenticatedRequest, res) => {
+  setNoStoreHeaders(res);
   const userId = req.user!.id;
   const [tracks, mainsHubStatus, attemptRows] = await Promise.all([
     buildUserTracksPayload(userId),
@@ -246,7 +253,7 @@ testsRouter.get('/user/progress', requireAuth, async (req: AuthenticatedRequest,
       accuracyPercentage: a.accuracy_percentage,
       passed: a.passed === 1,
       timeTakenSeconds: a.time_taken_seconds,
-      submittedAt: a.submitted_at,
+      submittedAt: toIsoString(a.submitted_at),
     })),
     highestScores,
     unlockedByLength,
@@ -323,7 +330,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     );
 
     if (existing && !forceRegenerate) {
-      const questions = JSON.parse(existing.questions_json) as McqQuestion[];
+      const questions = parseJsonCol<McqQuestion[]>(existing.questions_json);
       res.json({
         testId: existing.id,
         trackId,
@@ -354,7 +361,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     const excludedQuestions: { subject: string; topic: string; stem: string }[] = [];
     for (const row of peerPapers) {
       try {
-        const peerQs = JSON.parse(row.questions_json) as McqQuestion[];
+        const peerQs = parseJsonCol<McqQuestion[]>(row.questions_json);
         for (const pq of peerQs) {
           const stem = pq.question?.en?.trim();
           if (stem && !excludedStems.has(stem)) {
@@ -384,9 +391,9 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
       const hints: string[] = [];
       for (const r of pyqRows) {
         try {
-          const parsed = JSON.parse(r.analysis_json) as {
+          const parsed = parseJsonCol<{
             highFrequencyTopics?: { subject: string; topic: string }[];
-          };
+          }>(r.analysis_json);
           for (const t of parsed.highFrequencyTopics || []) {
             hints.push(`${t.subject}: ${t.topic}`);
           }
@@ -508,7 +515,7 @@ testsRouter.get('/tests/:testId', requireAuth, async (req: AuthenticatedRequest,
     return;
   }
 
-  const questions = JSON.parse(row.questions_json) as McqQuestion[];
+  const questions = parseJsonCol<McqQuestion[]>(row.questions_json);
   res.json({
     testId: row.id,
     trackId: row.track_id,
@@ -562,7 +569,7 @@ async function handleSubmitAttempt(
     return;
   }
 
-  const questions = JSON.parse(testRow.questions_json) as McqQuestion[];
+  const questions = parseJsonCol<McqQuestion[]>(testRow.questions_json);
   const score = evaluateAttempt(testRow.track_id, questions, answers);
 
   const submittedAt = new Date().toISOString();
@@ -699,6 +706,7 @@ testsRouter.post('/attempts', requireAuth, async (req: AuthenticatedRequest, res
 });
 
 testsRouter.get('/attempts/:attemptId', requireAuth, async (req: AuthenticatedRequest, res) => {
+  setNoStoreHeaders(res);
   const attemptId = Number(req.params.attemptId);
   const row = await dbGet<{
     id: number;
@@ -736,8 +744,8 @@ testsRouter.get('/attempts/:attemptId', requireAuth, async (req: AuthenticatedRe
     return;
   }
 
-  const questions = JSON.parse(row.questions_json) as McqQuestion[];
-  const answers = JSON.parse(row.answers_json) as Record<string, number | null>;
+  const questions = parseJsonCol<McqQuestion[]>(row.questions_json);
+  const answers = parseJsonCol<Record<string, number | null>>(row.answers_json);
   const trackMeta = EXAM_TRACKS[row.track_id];
 
   const reviewQuestions = questions.map((q) => {
@@ -763,7 +771,7 @@ testsRouter.get('/attempts/:attemptId', requireAuth, async (req: AuthenticatedRe
     testNumber: row.test_number,
     source: row.source,
     timeTakenSeconds: row.time_taken_seconds,
-    submittedAt: row.submitted_at,
+    submittedAt: toIsoString(row.submitted_at),
     unlockedNextTest: row.unlocked_next_test,
     score: {
       trackId: row.track_id,
@@ -781,13 +789,14 @@ testsRouter.get('/attempts/:attemptId', requireAuth, async (req: AuthenticatedRe
       accuracyPercentage: row.accuracy_percentage,
       passed: row.passed === 1,
       passingPercentage: trackMeta.passingPercentage,
-      subjectBreakdown: JSON.parse(row.subject_breakdown_json),
+      subjectBreakdown: parseJsonCol(row.subject_breakdown_json, []),
     },
     questions: reviewQuestions,
   });
 });
 
 testsRouter.get('/attempts', requireAuth, async (req: AuthenticatedRequest, res) => {
+  setNoStoreHeaders(res);
   const trackId = typeof req.query.trackId === 'string' ? req.query.trackId.trim() : '';
   const testNumberParam =
     typeof req.query.testNumber === 'string' && req.query.testNumber.trim()
@@ -830,9 +839,9 @@ testsRouter.get('/attempts', requireAuth, async (req: AuthenticatedRequest, res)
 
   res.json({
     attempts: rows.map((r) => {
-      let subjectBreakdown = [];
+      let subjectBreakdown: unknown[] = [];
       try {
-        subjectBreakdown = JSON.parse(r.subject_breakdown_json || '[]');
+        subjectBreakdown = parseJsonCol(r.subject_breakdown_json, []);
       } catch {
         subjectBreakdown = [];
       }
@@ -850,7 +859,7 @@ testsRouter.get('/attempts', requireAuth, async (req: AuthenticatedRequest, res)
         passed: r.passed === 1,
         subjectBreakdown,
         timeTakenSeconds: r.time_taken_seconds,
-        submittedAt: r.submitted_at,
+        submittedAt: toIsoString(r.submitted_at),
       };
     }),
   });

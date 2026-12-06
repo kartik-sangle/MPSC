@@ -293,7 +293,7 @@ export function ProgressChartsModal({
         </div>
 
         {/* Chart & Insight Content */}
-        <div className="overflow-y-auto p-4 sm:p-6">
+        <div className="overflow-y-auto p-3 sm:p-6">
           {loading ? (
             <div className="flex h-64 items-center justify-center text-sm text-[#57534E] dark:text-[#A89F91]">
               <span className={isMr ? 'font-marathi' : ''}>{t.loading}</span>
@@ -376,12 +376,12 @@ export function ProgressChartsModal({
               {/* Recharts Multi-Line Subject Comparison Chart */}
               <div
                 data-testid="subject-comparison-chart"
-                className="h-72 w-full rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/45 p-2 dark:border-[#333333] dark:bg-[#161616]/60 sm:h-80 sm:p-4"
+                className="h-64 w-full rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/45 p-1.5 dark:border-[#333333] dark:bg-[#161616]/60 sm:h-80 sm:p-4"
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart
                     data={chartData}
-                    margin={{ top: 12, right: 18, left: -6, bottom: subjects.length > 4 ? 22 : 8 }}
+                    margin={{ top: 10, right: 12, left: -12, bottom: subjects.length > 4 ? 22 : 8 }}
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
@@ -392,28 +392,18 @@ export function ProgressChartsModal({
                       interval={0}
                       angle={-25}
                       textAnchor="end"
-                      height={64}
+                      height={58}
                       tick={{
                         fill: darkMode ? '#ECDBBA' : '#002B5B',
-                        fontSize: 11,
+                        fontSize: 10,
                         fontWeight: 600,
                       }}
                     />
                     <YAxis
+                      width={36}
                       tick={{
                         fill: darkMode ? '#A89F91' : '#57534E',
-                        fontSize: 11,
-                      }}
-                      label={{
-                        value: t.yAxisLabel,
-                        angle: -90,
-                        position: 'insideLeft',
-                        offset: 14,
-                        style: {
-                          fill: darkMode ? '#A89F91' : '#57534E',
-                          fontSize: 11,
-                          fontWeight: 600,
-                        },
+                        fontSize: 10,
                       }}
                     />
                     <ReferenceLine

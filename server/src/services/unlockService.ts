@@ -1,4 +1,4 @@
-import { dbAll, dbGet, dbRun } from '../db/database.js';
+import { dbAll, dbGet, dbRun, toIsoString } from '../db/database.js';
 import {
   EXAM_TRACKS,
   MAINS_HUB_META,
@@ -289,7 +289,7 @@ export async function getMainsHubStatuses(userId: number) {
           ...meta,
           unlocked,
           unlockedByLength,
-          unlockedAt: row?.unlocked_at ?? null,
+          unlockedAt: row?.unlocked_at ? toIsoString(row.unlocked_at) : null,
         },
       ];
     })

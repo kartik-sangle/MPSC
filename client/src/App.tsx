@@ -221,6 +221,7 @@ function MainApp() {
           onViewAttempt={handleViewAttempt}
           onOpenPyqAnalyzer={() => setPyqOpen(true)}
           onOpenTricks={() => setTricksOpen(true)}
+          onOpenCharts={() => setChartsOpen(true)}
           onSyncProgress={() => {
             void refreshDashboardData();
           }}

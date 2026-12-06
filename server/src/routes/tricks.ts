@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import { dbAll, dbGet, dbRun } from '../db/database.js';
+import { dbAll, dbGet, dbRun, parseJsonCol, toIsoString } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import {
   generateTrickWithGemini,
@@ -108,11 +108,11 @@ tricksRouter.get('/', async (req: AuthenticatedRequest, res) => {
   );
 
   const customTricks: TrickCard[] = customRows.map((row) => {
-    const parsed = JSON.parse(row.trick_json) as TrickCard;
+    const parsed = parseJsonCol<TrickCard>(row.trick_json);
     return {
       ...parsed,
       source: (row.source as TrickCard['source']) || parsed.source || 'gemini',
-      createdAt: parsed.createdAt || row.created_at,
+      createdAt: parsed.createdAt || toIsoString(row.created_at),
     };
   });
 
@@ -203,7 +203,7 @@ tricksRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
     );
 
     if (cachedRow) {
-      const cachedTrick = JSON.parse(cachedRow.trick_json) as TrickCard;
+      const cachedTrick = parseJsonCol<TrickCard>(cachedRow.trick_json);
       const now = new Date().toISOString();
       await dbRun(
         `INSERT INTO user_custom_tricks
