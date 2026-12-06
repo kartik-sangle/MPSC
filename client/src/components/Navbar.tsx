@@ -1,18 +1,22 @@
-import { LogOut, Moon, Sun, Languages, TrendingUp, Zap } from 'lucide-react';
+import { LogOut, Map, Moon, Sun, Languages, TrendingUp, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { I18N } from '../i18n/translations';
 
 interface NavbarProps {
   tricksOpen?: boolean;
+  mapsOpen?: boolean;
   onOpenTricks: () => void;
+  onOpenMaps: () => void;
   onOpenCharts: () => void;
   onGoHome: () => void;
 }
 
 export function Navbar({
   tricksOpen = false,
+  mapsOpen = false,
   onOpenTricks,
+  onOpenMaps,
   onOpenCharts,
   onGoHome,
 }: NavbarProps) {
@@ -127,6 +131,29 @@ export function Navbar({
                 />
                 <span className={`whitespace-nowrap ${isMr ? 'font-marathi leading-none' : ''}`}>
                   {t.brand.tricksBtn}
+                </span>
+              </button>
+
+              {/* Interactive Maharashtra Maps Button (Desktop/Tablet) */}
+              <button
+                type="button"
+                onClick={onOpenMaps}
+                data-testid="navbar-maps-btn"
+                title={isMr ? 'महाराष्ट्र नकाशे' : 'MH Maps'}
+                aria-label={isMr ? 'महाराष्ट्र नकाशे' : 'MH Maps'}
+                className={`hidden h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold sm:inline-flex ${
+                  mapsOpen
+                    ? 'border border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                    : 'threeui-tideform-btn'
+                }`}
+              >
+                <Map
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    mapsOpen ? 'text-current' : 'text-[#EA5455] dark:text-[#C84B31]'
+                  }`}
+                />
+                <span className={`whitespace-nowrap ${isMr ? 'font-marathi leading-none' : ''}`}>
+                  {isMr ? 'नकाशे' : 'Maps'}
                 </span>
               </button>
 

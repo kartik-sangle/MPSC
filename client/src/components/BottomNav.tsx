@@ -1,13 +1,14 @@
-import { FileSearch, Home, TrendingUp, Zap } from 'lucide-react';
+import { FileSearch, Home, Map, TrendingUp, Zap } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
-export type MobileNavTab = 'home' | 'charts' | 'tricks' | 'pyq';
+export type MobileNavTab = 'home' | 'charts' | 'tricks' | 'maps' | 'pyq';
 
 interface BottomNavProps {
   activeTab: MobileNavTab;
   onSelectHome: () => void;
   onSelectCharts: () => void;
   onSelectTricks: () => void;
+  onSelectMaps: () => void;
   onSelectPyq: () => void;
 }
 
@@ -16,6 +17,7 @@ export function BottomNav({
   onSelectHome,
   onSelectCharts,
   onSelectTricks,
+  onSelectMaps,
   onSelectPyq,
 }: BottomNavProps) {
   const { language } = useTheme();
@@ -46,6 +48,12 @@ export function BottomNav({
       onClick: onSelectTricks,
     },
     {
+      id: 'maps',
+      label: isMr ? 'नकाशे' : 'Maps',
+      icon: Map,
+      onClick: onSelectMaps,
+    },
+    {
       id: 'pyq',
       label: 'PYQ',
       icon: FileSearch,
@@ -59,7 +67,7 @@ export function BottomNav({
       data-testid="mobile-bottom-nav"
       className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#E4DCCF] bg-[#F9F5EB]/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-[#333333] dark:bg-[#161616]/96 sm:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-md grid-cols-4 px-2">
+      <div className="mx-auto grid h-16 max-w-md grid-cols-5 px-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;

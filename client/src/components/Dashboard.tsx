@@ -14,6 +14,7 @@ import {
   Keyboard,
   Landmark,
   Lock,
+  Map as MapIcon,
   Play,
   Receipt,
   RefreshCw,
@@ -68,6 +69,7 @@ interface DashboardProps {
   onViewAttempt: (attemptId: number) => void;
   onOpenPyqAnalyzer: () => void;
   onOpenTricks: () => void;
+  onOpenMaps?: () => void;
   onOpenCharts?: () => void;
   onSyncProgress?: () => void;
   syncingProgress?: boolean;
@@ -212,6 +214,7 @@ export function Dashboard({
   onViewAttempt,
   onOpenPyqAnalyzer,
   onOpenTricks,
+  onOpenMaps,
   onOpenCharts,
   onSyncProgress,
   syncingProgress = false,
@@ -770,6 +773,20 @@ export function Dashboard({
                 {t.tricksBtn}
               </span>
             </button>
+
+            {onOpenMaps && (
+              <button
+                type="button"
+                onClick={onOpenMaps}
+                data-testid="open-maps-btn"
+                className="threeui-tideform-btn hidden items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:inline-flex"
+              >
+                <MapIcon className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
+                <span className={isMr ? 'font-marathi leading-none' : ''}>
+                  {isMr ? 'महाराष्ट्र नकाशे' : 'MH Maps'}
+                </span>
+              </button>
+            )}
 
             <button
               type="button"

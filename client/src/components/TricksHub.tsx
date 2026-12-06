@@ -6,6 +6,7 @@ import {
   Database,
   FileUp,
   Loader2,
+  Map as MapIcon,
   Search,
   Sparkles,
   Star,
@@ -28,6 +29,7 @@ import type {
 
 interface TricksHubProps {
   onBack: () => void;
+  onOpenMaps?: () => void;
 }
 
 const OFFLINE_SUBJECTS = tricksBankData.subjects as TrickSubjectMeta[];
@@ -58,7 +60,7 @@ function writeLocalBookmarks(userId: number | undefined, ids: string[]): void {
   }
 }
 
-export function TricksHub({ onBack }: TricksHubProps) {
+export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
   const { user } = useAuth();
   const { language } = useTheme();
   const t = I18N[language].tricks;
@@ -295,6 +297,20 @@ export function TricksHub({ onBack }: TricksHubProps) {
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
+            {onOpenMaps && (
+              <button
+                type="button"
+                onClick={onOpenMaps}
+                data-testid="tricks-open-maps-btn"
+                className={`threeui-tideform-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
+                  isMr ? 'font-marathi leading-none' : ''
+                }`}
+              >
+                <MapIcon className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
+                <span>{isMr ? 'नकाशे पहा' : 'MH Maps'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setPdfImportOpen(true)}

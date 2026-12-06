@@ -14,6 +14,7 @@ import { ResultScreen } from './components/ResultScreen';
 import { PyqAnalyzerModal } from './components/PyqAnalyzerModal';
 import { ProgressChartsModal } from './components/ProgressChartsModal';
 import { TricksHub } from './components/TricksHub';
+import { MaharashtraMapsHub } from './components/MaharashtraMapsHub';
 import type {
   ActiveTestSession,
   AttemptResult,
@@ -39,6 +40,7 @@ function MainApp() {
   const [pyqOpen, setPyqOpen] = useState(false);
   const [chartsOpen, setChartsOpen] = useState(false);
   const [tricksOpen, setTricksOpen] = useState(false);
+  const [mapsOpen, setMapsOpen] = useState(false);
 
   const [startingTestKey, setStartingTestKey] = useState<string | null>(null);
   const [syncingProgress, setSyncingProgress] = useState(false);
@@ -184,15 +186,23 @@ function MainApp() {
 
       <Navbar
         tricksOpen={tricksOpen}
+        mapsOpen={mapsOpen}
         onOpenTricks={() => {
           setActiveResult(null);
+          setMapsOpen(false);
           setTricksOpen(true);
+        }}
+        onOpenMaps={() => {
+          setActiveResult(null);
+          setTricksOpen(false);
+          setMapsOpen(true);
         }}
         onOpenCharts={() => setChartsOpen(true)}
         onGoHome={() => {
           setActiveTest(null);
           setActiveResult(null);
           setTricksOpen(false);
+          setMapsOpen(false);
         }}
       />
 
@@ -206,8 +216,16 @@ function MainApp() {
             void refreshDashboardData();
           }}
         />
+      ) : mapsOpen ? (
+        <MaharashtraMapsHub onBack={() => setMapsOpen(false)} />
       ) : tricksOpen ? (
-        <TricksHub onBack={() => setTricksOpen(false)} />
+        <TricksHub
+          onBack={() => setTricksOpen(false)}
+          onOpenMaps={() => {
+            setTricksOpen(false);
+            setMapsOpen(true);
+          }}
+        />
       ) : (
         <Dashboard
           tracks={tracks}
@@ -220,7 +238,14 @@ function MainApp() {
           onStartTest={handleStartTest}
           onViewAttempt={handleViewAttempt}
           onOpenPyqAnalyzer={() => setPyqOpen(true)}
-          onOpenTricks={() => setTricksOpen(true)}
+          onOpenTricks={() => {
+            setMapsOpen(false);
+            setTricksOpen(true);
+          }}
+          onOpenMaps={() => {
+            setTricksOpen(false);
+            setMapsOpen(true);
+          }}
           onOpenCharts={() => setChartsOpen(true)}
           onSyncProgress={() => {
             void refreshDashboardData();
@@ -238,6 +263,8 @@ function MainApp() {
               ? 'pyq'
               : chartsOpen
               ? 'charts'
+              : mapsOpen
+              ? 'maps'
               : tricksOpen
               ? 'tricks'
               : 'home') as MobileNavTab
@@ -246,6 +273,7 @@ function MainApp() {
             setPyqOpen(false);
             setChartsOpen(false);
             setTricksOpen(false);
+            setMapsOpen(false);
             setActiveResult(null);
           }}
           onSelectCharts={() => {
@@ -255,8 +283,16 @@ function MainApp() {
           onSelectTricks={() => {
             setPyqOpen(false);
             setChartsOpen(false);
+            setMapsOpen(false);
             setActiveResult(null);
             setTricksOpen(true);
+          }}
+          onSelectMaps={() => {
+            setPyqOpen(false);
+            setChartsOpen(false);
+            setTricksOpen(false);
+            setActiveResult(null);
+            setMapsOpen(true);
           }}
           onSelectPyq={() => {
             setChartsOpen(false);
