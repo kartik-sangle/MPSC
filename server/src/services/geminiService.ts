@@ -14,10 +14,12 @@ import type {
   ExamTrackId,
   MainsEvaluationResult,
   McqQuestion,
+  PdfTrickCardDraft,
   QuestionArchetype,
   TrickCard,
   TrickSubjectId,
 } from '../types.js';
+import { normalizeSubjectLabel, SUBJECT_ID_TO_LABEL } from './pdfTrickParser.js';
 
 export const GEMINI_MODEL_CHAIN = [
   'gemini-2.5-flash',
@@ -855,4 +857,122 @@ Requirements:
     source: 'gemini',
     createdAt: new Date().toISOString(),
   };
+}
+
+const PDF_TRICKS_EXTRACT_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    cards: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          subject: {
+            type: Type.STRING,
+            description:
+              'Strictly one of: Maths & Reasoning, Marathi, English, Geography, History, Polity, Economics, Science',
+          },
+          title_mr: { type: Type.STRING },
+          title_en: { type: Type.STRING },
+          trick_mr: { type: Type.STRING },
+          trick_en: { type: Type.STRING },
+          example_mr: { type: Type.STRING },
+          example_en: { type: Type.STRING },
+          mpsc_pattern_mr: { type: Type.STRING },
+          mpsc_pattern_en: { type: Type.STRING },
+          trap_alert_mr: { type: Type.STRING },
+          trap_alert_en: { type: Type.STRING },
+        },
+        required: [
+          'subject',
+          'title_mr',
+          'title_en',
+          'trick_mr',
+          'trick_en',
+          'example_mr',
+          'example_en',
+          'mpsc_pattern_mr',
+          'mpsc_pattern_en',
+          'trap_alert_mr',
+          'trap_alert_en',
+        ],
+      },
+    },
+  },
+  required: ['cards'],
+};
+
+/**
+ * Converts extracted raw PDF text (in memory, zero disk storage) into bilingual MPSC Trick Cards
+ * using the configured Gemini fallback model chain & multi-key rotation.
+ */
+export async function extractTricksFromPdfTextWithGemini(params: {
+  apiKey?: string;
+  rawText: string;
+  subjectFilter?: TrickSubjectId | 'all';
+}): Promise<PdfTrickCardDraft[]> {
+  const { apiKey, rawText, subjectFilter } = params;
+  const trimmed = rawText.trim().slice(0, 32000);
+  const forcedLabel =
+    subjectFilter && subjectFilter !== 'all' ? SUBJECT_ID_TO_LABEL[subjectFilter] : undefined;
+
+  const subjectDirective = forcedLabel
+    ? `Classify ALL extracted trick cards strictly under subject "${forcedLabel}".`
+    : 'Classify each card strictly under one of: "Maths & Reasoning", "Marathi", "English", "Geography", "History", "Polity", "Economics", "Science".';
+
+  const prompt = `You are a top Maharashtra Public Service Commission (MPSC Prelims & Mains 2026) mentor.
+Extract all useful MPSC study tricks, mnemonics, shortcuts, memory formulas, chronological sequences, and key revision facts from the following raw PDF text into 3 to 15 structured bilingual MPSC Trick Cards.
+
+Rules:
+1. ${subjectDirective}
+2. Preserve EVERY real mnemonic phrase, formula, date, amendment, river/peak order, and numerical table faithfully from the PDF text. Fix any minor PDF Devanagari/OCR glyph noise naturally.
+3. Provide complete, idiomatic Marathi (मराठी देवनागरी) AND clean English in every field:
+   - title_mr / title_en: Concise trick title
+   - trick_mr / trick_en: Exact shortcut, mnemonic verse, formula, or revision list from the PDF
+   - example_mr / example_en: Worked step-by-step example or concrete MPSC illustration
+   - mpsc_pattern_mr / mpsc_pattern_en: How MPSC frames MCQs on this topic
+   - trap_alert_mr / trap_alert_en: Common -0.25 / -0.50 negative-marking mistake students must avoid
+4. Ignore academy promotional phone numbers, ads, or page footers.
+
+RAW PDF TEXT:
+${trimmed}`;
+
+  const response = await callGeminiWithFallback(apiKey, async (ai, model) => {
+    return ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: PDF_TRICKS_EXTRACT_SCHEMA,
+        temperature: 0.25,
+      },
+    });
+  });
+
+  if (!response.text) {
+    throw new Error('Gemini returned empty PDF trick extraction output.');
+  }
+
+  const parsed = JSON.parse(response.text) as { cards?: Partial<PdfTrickCardDraft>[] };
+  const rawCards = Array.isArray(parsed.cards) ? parsed.cards : [];
+  if (rawCards.length === 0) {
+    throw new Error('Gemini extracted 0 trick cards from PDF text.');
+  }
+
+  return rawCards
+    .filter((c) => (c.title_mr || c.title_en) && (c.trick_mr || c.trick_en))
+    .slice(0, 18)
+    .map((c) => ({
+      subject: forcedLabel ?? normalizeSubjectLabel(c.subject),
+      title_mr: (c.title_mr || c.title_en || '').trim(),
+      title_en: (c.title_en || c.title_mr || '').trim(),
+      trick_mr: (c.trick_mr || c.trick_en || '').trim(),
+      trick_en: (c.trick_en || c.trick_mr || '').trim(),
+      example_mr: (c.example_mr || c.example_en || '').trim(),
+      example_en: (c.example_en || c.example_mr || '').trim(),
+      mpsc_pattern_mr: (c.mpsc_pattern_mr || c.mpsc_pattern_en || '').trim(),
+      mpsc_pattern_en: (c.mpsc_pattern_en || c.mpsc_pattern_mr || '').trim(),
+      trap_alert_mr: (c.trap_alert_mr || c.trap_alert_en || '').trim(),
+      trap_alert_en: (c.trap_alert_en || c.trap_alert_mr || '').trim(),
+    }));
 }

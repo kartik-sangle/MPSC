@@ -361,15 +361,40 @@ export interface TrickSubjectMeta {
   shortEn: string;
 }
 
+export type CustomTrickSubjectLabel =
+  | 'Maths & Reasoning'
+  | 'Marathi'
+  | 'English'
+  | 'Geography'
+  | 'History'
+  | 'Polity'
+  | 'Economics'
+  | 'Science';
+
+export interface PdfTrickCardDraft {
+  subject: CustomTrickSubjectLabel;
+  title_mr: string;
+  title_en: string;
+  trick_mr: string;
+  trick_en: string;
+  example_mr: string;
+  example_en: string;
+  mpsc_pattern_mr: string;
+  mpsc_pattern_en: string;
+  trap_alert_mr: string;
+  trap_alert_en: string;
+}
+
 export interface TrickCardItem {
   id: string;
   subjectId: TrickSubjectId;
+  subject?: CustomTrickSubjectLabel;
   title: BilingualText;
   tags: string[];
   trick: BilingualText;
   example: BilingualText;
   howMpscAsks: BilingualText;
   trapAlert: BilingualText;
-  source?: 'offline_bank' | 'gemini' | 'curated_fallback';
+  source?: 'offline_bank' | 'gemini' | 'curated_fallback' | 'pdf_import';
   createdAt?: string;
 }

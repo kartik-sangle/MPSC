@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BookOpenCheck,
   Database,
+  FileUp,
   Loader2,
   Search,
   Sparkles,
@@ -18,6 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import tricksBankData from '../data/mpscTricksBank.json';
 import { I18N, TO_DEVANAGARI_DIGITS } from '../i18n/translations';
+import { ImportTricksPdfModal } from './ImportTricksPdfModal';
 import type {
   TrickCardItem,
   TrickSubjectId,
@@ -79,6 +81,7 @@ export function TricksHub({ onBack }: TricksHubProps) {
     type: 'cached' | 'gemini' | 'fallback' | 'error';
     message: string;
   } | null>(null);
+  const [pdfImportOpen, setPdfImportOpen] = useState(false);
 
   // Sync saved AI tricks + SQLite bookmarks cleanly without blocking offline bank
   useEffect(() => {
@@ -291,7 +294,19 @@ export function TricksHub({ onBack }: TricksHubProps) {
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
+            <button
+              type="button"
+              onClick={() => setPdfImportOpen(true)}
+              data-testid="open-pdf-import-btn"
+              className={`threeui-tideform-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
+                isMr ? 'font-marathi leading-none' : ''
+              }`}
+            >
+              <FileUp className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
+              <span>{t.importPdfBtn}</span>
+            </button>
+
             <span
               data-testid="tricks-count-badge"
               className={`rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] px-3 py-1.5 text-xs font-bold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] ${
@@ -439,11 +454,67 @@ export function TricksHub({ onBack }: TricksHubProps) {
           </button>
         </div>
 
-        {/* 8 Subject Filter Tabs (+ All) — Mobile-safe flex wrap */}
+        {/* Mobile 3x3 Square Bento Subject Filter Tiles (< 640px) */}
+        <div
+          role="tablist"
+          aria-label="Trick Subjects Mobile Bento"
+          className="mt-4 grid grid-cols-3 gap-2 sm:hidden"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSubject === 'all'}
+            data-testid="mobile-tricks-tab-all"
+            onClick={() => setActiveSubject('all')}
+            className={`flex aspect-square flex-col justify-between rounded-2xl border p-2.5 text-left transition ${
+              activeSubject === 'all'
+                ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                : 'border-[#E4DCCF] bg-white text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA]'
+            }`}
+          >
+            <span className="font-mono-tabular text-base font-bold leading-none">
+              {isMr
+                ? TO_DEVANAGARI_DIGITS(subjectCounts.get('all') ?? 0)
+                : subjectCounts.get('all') ?? 0}
+            </span>
+            <span className={`text-[11px] font-bold leading-tight ${isMr ? 'font-marathi' : ''}`}>
+              {t.allSubjects}
+            </span>
+          </button>
+
+          {OFFLINE_SUBJECTS.map((subj) => {
+            const isSelected = activeSubject === subj.id;
+            const count = subjectCounts.get(subj.id) ?? 0;
+            return (
+              <button
+                key={`mob-${subj.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                data-testid={`mobile-tricks-tab-${subj.id}`}
+                onClick={() => setActiveSubject(subj.id)}
+                className={`flex aspect-square flex-col justify-between rounded-2xl border p-2.5 text-left transition ${
+                  isSelected
+                    ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                    : 'border-[#E4DCCF] bg-white text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA]'
+                }`}
+              >
+                <span className="font-mono-tabular text-base font-bold leading-none opacity-85">
+                  {isMr ? TO_DEVANAGARI_DIGITS(count) : count}
+                </span>
+                <span className={`text-[11px] font-bold leading-tight ${isMr ? 'font-marathi' : ''}`}>
+                  {isMr ? subj.shortMr : subj.shortEn}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 8 Subject Filter Tabs (+ All) — Tablet & Desktop */}
         <div
           role="tablist"
           aria-label="Trick Subjects"
-          className="mt-4 flex flex-wrap gap-1.5 sm:gap-2"
+          className="mt-4 hidden flex-wrap gap-1.5 sm:flex sm:gap-2"
         >
           <button
             type="button"
@@ -545,8 +616,16 @@ export function TricksHub({ onBack }: TricksHubProps) {
                         )}
                         {isCustom && (
                           <span className="inline-flex items-center gap-1 rounded border border-[#EA5455]/35 bg-[#EA5455]/10 px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-[#EA5455] dark:border-[#C84B31]/45 dark:bg-[#C84B31]/20 dark:text-[#FDBA74]">
-                            <Sparkles className="h-2.5 w-2.5" />
-                            {card.source === 'gemini' ? 'Gemini AI' : 'Custom Template'}
+                            {card.source === 'pdf_import' ? (
+                              <FileUp className="h-2.5 w-2.5" />
+                            ) : (
+                              <Sparkles className="h-2.5 w-2.5" />
+                            )}
+                            {card.source === 'pdf_import'
+                              ? t.pdfImportBadge
+                              : card.source === 'gemini'
+                              ? 'Gemini AI'
+                              : 'Custom Template'}
                           </span>
                         )}
                       </div>
@@ -678,6 +757,29 @@ export function TricksHub({ onBack }: TricksHubProps) {
             );
           })}
         </section>
+      )}
+
+      {pdfImportOpen && (
+        <ImportTricksPdfModal
+          subjects={OFFLINE_SUBJECTS}
+          onClose={() => setPdfImportOpen(false)}
+          onImported={(savedCards, count) => {
+            if (savedCards.length > 0) {
+              setCustomTricks((prev) => {
+                const savedIds = new Set(savedCards.map((c) => c.id));
+                return [...savedCards, ...prev.filter((item) => !savedIds.has(item.id))];
+              });
+              setActiveSubject(savedCards[0].subjectId);
+              setSearchQuery('');
+              setBookmarkedOnly(false);
+            }
+            setAiFeedback({
+              type: 'gemini',
+              message: t.importSuccess(count || savedCards.length),
+            });
+            setPdfImportOpen(false);
+          }}
+        />
       )}
     </main>
   );

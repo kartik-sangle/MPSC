@@ -14,7 +14,7 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       'users','otps','app_sessions','track_progress','mains_hub_unlocks',
       'track_length_progress','mains_hub_length_unlocks','mock_tests',
       'test_attempts','pyq_analyses','mains_evaluations','ai_trick_cache',
-      'user_custom_tricks','user_trick_bookmarks'
+      'user_custom_tricks','user_trick_bookmarks','custom_tricks'
     ])
     LOOP
       EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
@@ -585,6 +585,34 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   END;
   $$;
 
+  CREATE OR REPLACE FUNCTION public.mpsc_trick_subject_id(p_subject TEXT)
+  RETURNS TEXT
+  LANGUAGE plpgsql
+  IMMUTABLE
+  AS $$
+  BEGIN
+    RETURN CASE p_subject
+      WHEN 'Maths & Reasoning' THEN 'maths_reasoning'
+      WHEN 'maths_reasoning' THEN 'maths_reasoning'
+      WHEN 'Marathi' THEN 'marathi_grammar'
+      WHEN 'marathi_grammar' THEN 'marathi_grammar'
+      WHEN 'English' THEN 'english_grammar'
+      WHEN 'english_grammar' THEN 'english_grammar'
+      WHEN 'Geography' THEN 'geography'
+      WHEN 'geography' THEN 'geography'
+      WHEN 'History' THEN 'history'
+      WHEN 'history' THEN 'history'
+      WHEN 'Polity' THEN 'polity'
+      WHEN 'polity' THEN 'polity'
+      WHEN 'Economics' THEN 'economics'
+      WHEN 'economics' THEN 'economics'
+      WHEN 'Science' THEN 'science'
+      WHEN 'science' THEN 'science'
+      ELSE 'polity'
+    END;
+  END;
+  $$;
+
   CREATE OR REPLACE FUNCTION public.mpsc_rpc_tricks_get(p_token TEXT)
   RETURNS JSONB
   LANGUAGE plpgsql
@@ -593,6 +621,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   AS $$
   DECLARE
     v_uid INTEGER;
+    v_pdf_tricks JSONB;
+    v_ai_tricks JSONB;
     v_tricks JSONB;
     v_bookmarks JSONB;
   BEGIN
@@ -601,8 +631,33 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       RAISE EXCEPTION 'UNAUTHORIZED';
     END IF;
 
+    SELECT COALESCE(
+      jsonb_agg(
+        jsonb_build_object(
+          'id', 'ct-' || c.id::text,
+          'subjectId', public.mpsc_trick_subject_id(c.subject),
+          'subject', c.subject,
+          'title', jsonb_build_object('mr', c.title_mr, 'en', c.title_en),
+          'tags', jsonb_build_array('pdf-import', lower(c.subject)),
+          'trick', jsonb_build_object('mr', c.trick_mr, 'en', c.trick_en),
+          'example', jsonb_build_object('mr', c.example_mr, 'en', c.example_en),
+          'howMpscAsks', jsonb_build_object('mr', c.mpsc_pattern_mr, 'en', c.mpsc_pattern_en),
+          'trapAlert', jsonb_build_object('mr', c.trap_alert_mr, 'en', c.trap_alert_en),
+          'source', 'pdf_import',
+          'createdAt', to_char(c.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+        )
+        ORDER BY c.id DESC
+      ),
+      '[]'::jsonb
+    )
+    INTO v_pdf_tricks
+    FROM public.custom_tricks c
+    WHERE c.user_id = v_uid;
+
     SELECT COALESCE(jsonb_agg(trick_json ORDER BY id DESC), '[]'::jsonb)
-    INTO v_tricks FROM public.user_custom_tricks WHERE user_id = v_uid;
+    INTO v_ai_tricks FROM public.user_custom_tricks WHERE user_id = v_uid;
+
+    v_tricks := v_pdf_tricks || v_ai_tricks;
 
     SELECT COALESCE(jsonb_agg(trick_id), '[]'::jsonb)
     INTO v_bookmarks FROM public.user_trick_bookmarks WHERE user_id = v_uid;
@@ -683,6 +738,75 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   END;
   $$;
 
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_custom_tricks_bulk_save(
+    p_token TEXT,
+    p_cards JSONB
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_elem JSONB;
+    v_row RECORD;
+    v_saved JSONB := '[]'::jsonb;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN RAISE EXCEPTION 'UNAUTHORIZED'; END IF;
+
+    IF p_cards IS NULL OR jsonb_typeof(p_cards) <> 'array' THEN
+      RETURN jsonb_build_object('savedTricks', '[]'::jsonb, 'insertedCount', 0);
+    END IF;
+
+    FOR v_elem IN SELECT * FROM jsonb_array_elements(p_cards)
+    LOOP
+      INSERT INTO public.custom_tricks (
+        user_id, subject, title_mr, title_en, trick_mr, trick_en,
+        example_mr, example_en, mpsc_pattern_mr, mpsc_pattern_en,
+        trap_alert_mr, trap_alert_en, created_at
+      ) VALUES (
+        v_uid,
+        COALESCE(NULLIF(trim(v_elem->>'subject'), ''), 'Polity'),
+        COALESCE(v_elem->>'title_mr', ''),
+        COALESCE(v_elem->>'title_en', ''),
+        COALESCE(v_elem->>'trick_mr', ''),
+        COALESCE(v_elem->>'trick_en', ''),
+        COALESCE(v_elem->>'example_mr', ''),
+        COALESCE(v_elem->>'example_en', ''),
+        COALESCE(v_elem->>'mpsc_pattern_mr', ''),
+        COALESCE(v_elem->>'mpsc_pattern_en', ''),
+        COALESCE(v_elem->>'trap_alert_mr', ''),
+        COALESCE(v_elem->>'trap_alert_en', ''),
+        NOW()
+      )
+      RETURNING * INTO v_row;
+
+      v_saved := v_saved || jsonb_build_array(
+        jsonb_build_object(
+          'id', 'ct-' || v_row.id::text,
+          'subjectId', public.mpsc_trick_subject_id(v_row.subject),
+          'subject', v_row.subject,
+          'title', jsonb_build_object('mr', v_row.title_mr, 'en', v_row.title_en),
+          'tags', jsonb_build_array('pdf-import', lower(v_row.subject)),
+          'trick', jsonb_build_object('mr', v_row.trick_mr, 'en', v_row.trick_en),
+          'example', jsonb_build_object('mr', v_row.example_mr, 'en', v_row.example_en),
+          'howMpscAsks', jsonb_build_object('mr', v_row.mpsc_pattern_mr, 'en', v_row.mpsc_pattern_en),
+          'trapAlert', jsonb_build_object('mr', v_row.trap_alert_mr, 'en', v_row.trap_alert_en),
+          'source', 'pdf_import',
+          'createdAt', to_char(v_row.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+        )
+      );
+    END LOOP;
+
+    RETURN jsonb_build_object(
+      'savedTricks', v_saved,
+      'insertedCount', jsonb_array_length(v_saved)
+    );
+  END;
+  $$;
+
   CREATE OR REPLACE FUNCTION public.mpsc_rpc_tricks_delete(p_token TEXT, p_trick_id TEXT)
   RETURNS JSONB
   LANGUAGE plpgsql
@@ -693,6 +817,9 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   BEGIN
     v_uid := public.mpsc_session_user_id(p_token);
     IF v_uid IS NULL THEN RAISE EXCEPTION 'UNAUTHORIZED'; END IF;
+    DELETE FROM public.custom_tricks
+    WHERE user_id = v_uid
+      AND (('ct-' || id::text) = p_trick_id OR id::text = p_trick_id);
     DELETE FROM public.user_custom_tricks WHERE user_id = v_uid AND trick_id = p_trick_id;
     DELETE FROM public.user_trick_bookmarks WHERE user_id = v_uid AND trick_id = p_trick_id;
     RETURN jsonb_build_object('deleted', TRUE, 'trickId', p_trick_id);
@@ -721,4 +848,5 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_bookmark(TEXT, TEXT, BOOLEAN) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_save(TEXT, TEXT, TEXT, TEXT, JSONB, TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_delete(TEXT, TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_custom_tricks_bulk_save(TEXT, JSONB) TO anon, authenticated;
 `;

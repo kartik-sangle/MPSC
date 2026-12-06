@@ -9,6 +9,7 @@ import type {
   ExamTrackId,
   MainsEvaluationRecord,
   MainsHubStatusMap,
+  PdfTrickCardDraft,
   PyqAnalysisRecord,
   TrickCardItem,
   TrickSubjectId,
@@ -318,10 +319,45 @@ export const api = {
     });
   },
 
+  importTricksFromPdf(
+    file: File,
+    subjectFilter: TrickSubjectId | 'all' = 'all',
+    saveDirectly = false
+  ) {
+    if (shouldUseStaticStandalone()) {
+      return staticApi.importTricksFromPdf(file, subjectFilter, saveDirectly);
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('subjectFilter', subjectFilter);
+    formData.append('save', saveDirectly ? 'true' : 'false');
+    return request<{
+      cards: PdfTrickCardDraft[];
+      savedTricks?: TrickCardItem[];
+      insertedCount: number;
+      source: 'gemini' | 'curated_fallback';
+      previewOnly?: boolean;
+    }>('/api/tricks/import-pdf', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  saveImportedTricks(cards: PdfTrickCardDraft[]) {
+    if (shouldUseStaticStandalone()) return staticApi.saveImportedTricks(cards);
+    return request<{
+      savedTricks: TrickCardItem[];
+      insertedCount: number;
+    }>('/api/tricks/custom/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ cards }),
+    });
+  },
+
   deleteCustomTrick(trickId: string) {
     if (shouldUseStaticStandalone()) return staticApi.deleteCustomTrick(trickId);
     return request<{ deleted: boolean; trickId: string }>(
-      `/api/tricks/custom/${encodeURIComponent(trickId)}`,
+      `/api/tricks/${encodeURIComponent(trickId)}`,
       { method: 'DELETE' }
     );
   },

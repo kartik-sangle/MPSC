@@ -339,6 +339,24 @@ async function initSqliteSchema(): Promise<void> {
       PRIMARY KEY (user_id, trick_id),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS custom_tricks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      subject TEXT NOT NULL,
+      title_mr TEXT NOT NULL,
+      title_en TEXT NOT NULL,
+      trick_mr TEXT NOT NULL,
+      trick_en TEXT NOT NULL,
+      example_mr TEXT NOT NULL,
+      example_en TEXT NOT NULL,
+      mpsc_pattern_mr TEXT NOT NULL,
+      mpsc_pattern_en TEXT NOT NULL,
+      trap_alert_mr TEXT NOT NULL,
+      trap_alert_en TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
   `);
 }
 
@@ -499,6 +517,23 @@ async function initPostgresSchema(): Promise<void> {
       PRIMARY KEY (user_id, trick_id)
     );
 
+    CREATE TABLE IF NOT EXISTS custom_tricks (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      subject TEXT NOT NULL,
+      title_mr TEXT NOT NULL,
+      title_en TEXT NOT NULL,
+      trick_mr TEXT NOT NULL,
+      trick_en TEXT NOT NULL,
+      example_mr TEXT NOT NULL,
+      example_en TEXT NOT NULL,
+      mpsc_pattern_mr TEXT NOT NULL,
+      mpsc_pattern_en TEXT NOT NULL,
+      trap_alert_mr TEXT NOT NULL,
+      trap_alert_en TEXT NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
     CREATE OR REPLACE VIEW attempts AS SELECT * FROM test_attempts;
     CREATE OR REPLACE VIEW cached_tests AS SELECT * FROM mock_tests;
     CREATE OR REPLACE VIEW saved_tricks AS SELECT * FROM user_custom_tricks;
@@ -656,6 +691,8 @@ async function deduplicateUsers(): Promise<void> {
         [primary.id, b.trick_id, toIsoString(b.created_at)]
       );
     }
+
+    await dbRun('UPDATE custom_tricks SET user_id = ? WHERE user_id = ?', [primary.id, row.id]);
 
     await dbRun('DELETE FROM users WHERE id = ?', [row.id]);
   }

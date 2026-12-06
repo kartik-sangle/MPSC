@@ -11,6 +11,7 @@ import { convertPlaceholdersToPg, isPostgresUrl } from '../db/database.ts';
 import { randomizeQuestionsAndOptions } from './questionRandomizer.ts';
 import { buildFallbackQuestions } from '../data/fallbackQuestions.ts';
 import { MPSC_NOTES_SEED_BANK } from '../data/mpscNotesQuestions.ts';
+import { customTrickRowToCard, parseRawPdfTextToTrickCards } from './pdfTrickParser.ts';
 import { allocateSubjectCounts, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.ts';
 import { buildBatchedSlices, GEMINI_MODEL_CHAIN } from './geminiService.ts';
 import { expandUnlockedLengthsFromPass } from './unlockService.ts';
@@ -162,5 +163,27 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
     });
     const overlap2 = retake2.filter((q) => seen.has(q.question.en.trim()));
     assert.equal(overlap2.length, 0, `Expected 0 repeats on retake 2, found ${overlap2.length}`);
+  });
+
+  it('extracts structured bilingual trick cards from raw MPSC PDF text and maps custom_tricks rows', () => {
+    const samplePdfText = `
+१. जिल्हा निर्मिती ट्रिक (महाराष्ट्र भूगोल)
+"सि-जा-ला-ग, मु-वा-नं, हि-गो-पा"
+सिंधुदुर्ग व जालना (१९८१), लातूर व गडचिरोली (१९८२), मुंबई उपनगर (१९९०), वाशिम व नंदुरबार (१९९८), हिंगोली व गोंदिया (१९९९), पालघर (२०१४).
+
+२. राज्यशास्त्र घटनादुरुस्ती ट्रिक
+४२ वी घटनादुरुस्ती (१९७६): 4 + 2 = 6 -> मिनि राज्यघटना; समाजवाद, धर्मनिरपेक्ष, एकात्मता.
+MCQ ट्रॅप: ४४ वी घटनादुरुस्ती (१९७८) मालमत्तेचा हक्क कलम ३००A मध्ये कायदेशीर हक्क केला.
+`;
+    const drafts = parseRawPdfTextToTrickCards(samplePdfText, 'all');
+    assert.ok(drafts.length >= 2);
+    assert.equal(drafts[0].subject, 'Geography');
+    assert.ok(drafts[0].trick_mr.includes('सि-जा-ला-ग'));
+    assert.equal(drafts[1].subject, 'Polity');
+
+    const card = customTrickRowToCard({ id: 7, ...drafts[0] });
+    assert.equal(card.id, 'ct-7');
+    assert.equal(card.subjectId, 'geography');
+    assert.equal(card.source, 'pdf_import');
   });
 });

@@ -13,6 +13,7 @@ import type {
   ExamTrackId,
   MainsHubId,
   MainsHubStatusMap,
+  PdfTrickCardDraft,
   ReviewQuestion,
   SubjectBreakdownItem,
   TrickCardItem,
@@ -943,6 +944,42 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_token: token,
         p_trick_id: trickId,
       });
+    },
+
+    async importTricksFromPdf(
+      file: File,
+      subjectFilter: TrickSubjectId | 'all' = 'all',
+      saveDirectly = false
+    ) {
+      const { extractTrickCardsInBrowser } = await import('../utils/pdfTrickExtractor');
+      const cards = await extractTrickCardsInBrowser(file, subjectFilter);
+      if (!saveDirectly) {
+        return {
+          cards,
+          insertedCount: 0,
+          source: 'curated_fallback' as const,
+          previewOnly: true,
+        };
+      }
+      const saved = await this.saveImportedTricks(cards);
+      return {
+        cards,
+        savedTricks: saved.savedTricks,
+        insertedCount: saved.insertedCount,
+        source: 'curated_fallback' as const,
+        previewOnly: false,
+      };
+    },
+
+    async saveImportedTricks(cards: PdfTrickCardDraft[]) {
+      const token = getToken();
+      return callRpc<{ savedTricks: TrickCardItem[]; insertedCount: number }>(
+        'mpsc_rpc_custom_tricks_bulk_save',
+        {
+          p_token: token,
+          p_cards: cards,
+        }
+      );
     },
   };
 }

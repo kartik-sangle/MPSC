@@ -177,6 +177,19 @@ export interface I18nCopy {
     emptyDesc: string;
     backDashboard: string;
     countLabel: (n: number) => string;
+    importPdfBtn: string;
+    importModalTitle: string;
+    importModalSubtitle: string;
+    importPickFile: string;
+    importPickHint: string;
+    importSubjectFilter: string;
+    importExtracting: string;
+    importExtractBtn: string;
+    importPreviewTitle: (n: number) => string;
+    importSaveSelected: (n: number) => string;
+    importSaving: string;
+    importSuccess: (n: number) => string;
+    pdfImportBadge: string;
   };
 }
 
@@ -370,6 +383,19 @@ const MR: I18nCopy = {
     emptyDesc: 'वेगळा कीवर्ड टाकून पहा किंवा वरील AI ट्रिक बॉक्समधून या टॉपिकवर नवीन ट्रिक तयार करा.',
     backDashboard: 'डॅशबोर्डवर परत जा',
     countLabel: (n) => `${TO_DEVANAGARI_DIGITS(n)} ट्रिक्स`,
+    importPdfBtn: 'PDF मधून ट्रिक्स जोडा',
+    importModalTitle: 'PDF मधून ट्रिक्स काढा',
+    importModalSubtitle: 'PDF फाईल जतन न करता फक्त द्वैभाषिक शॉर्टकट्स, उदाहरणे व -०.२५ सापळा कार्ड्स Supabase मध्ये जतन केली जातात.',
+    importPickFile: 'ट्रिक्सची .pdf फाईल निवडा',
+    importPickHint: 'केवळ निवडक मजकूर काढला जातो — कोणताही PDF व्ह्यूअर किंवा फाईल सर्व्हरवर जतन केली जात नाही.',
+    importSubjectFilter: 'विषय फिल्टर (ऐच्छिक)',
+    importExtracting: 'ट्रिक्स काढून मराठी व इंग्रजीत रूपांतरित होत आहेत...',
+    importExtractBtn: 'ट्रिक्स काढा (Preview)',
+    importPreviewTitle: (n) => `निवडलेली कार्ड्स तपासा (${TO_DEVANAGARI_DIGITS(n)})`,
+    importSaveSelected: (n) => `निवडलेल्या ट्रिक्स जतन करा (${TO_DEVANAGARI_DIGITS(n)})`,
+    importSaving: 'Supabase मध्ये जतन होत आहे...',
+    importSuccess: (n) => `PDF मधून ${TO_DEVANAGARI_DIGITS(n)} नवीन ट्रिक्स Supabase मध्ये यशस्वीरित्या जतन केल्या!`,
+    pdfImportBadge: 'PDF मधून',
   },
 };
 
@@ -562,6 +588,19 @@ const EN: I18nCopy = {
     emptyDesc: 'Try another search keyword or generate a custom trick for this topic using the bar above.',
     backDashboard: 'Back to Dashboard',
     countLabel: (n) => `${n} Tricks`,
+    importPdfBtn: 'Import from PDF',
+    importModalTitle: 'Import Tricks from PDF',
+    importModalSubtitle: 'Extracts structured bilingual Tricks, Examples & -0.25 Trap cards directly into Supabase PostgreSQL (no PDF stored or embedded).',
+    importPickFile: 'Choose a .pdf Notes / Tricks File',
+    importPickHint: 'Text-only extraction in memory — never saves or renders a PDF viewer.',
+    importSubjectFilter: 'Subject Filter (Optional)',
+    importExtracting: 'Extracting tricks & translating to Marathi/English...',
+    importExtractBtn: 'Extract Preview',
+    importPreviewTitle: (n) => `Review Extracted Cards (${n})`,
+    importSaveSelected: (n) => `Save Selected (${n})`,
+    importSaving: 'Saving to Supabase...',
+    importSuccess: (n) => `${n} PDF trick cards saved to your Supabase library!`,
+    pdfImportBadge: 'PDF Import',
   },
 };
 

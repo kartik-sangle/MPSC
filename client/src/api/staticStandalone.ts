@@ -24,6 +24,7 @@ import type {
   MainsEvaluationResult,
   MainsHubId,
   MainsHubStatusMap,
+  PdfTrickCardDraft,
   PyqAnalysisRecord,
   ReviewQuestion,
   SubjectBreakdownItem,
@@ -1218,5 +1219,51 @@ export const staticApi = {
     );
     saveState(state);
     return { deleted: true, trickId };
+  },
+
+  async importTricksFromPdf(
+    file: File,
+    subjectFilter: TrickSubjectId | 'all' = 'all',
+    saveDirectly = false
+  ) {
+    if (supabaseCloud) return supabaseCloud.importTricksFromPdf(file, subjectFilter, saveDirectly);
+    const { extractTrickCardsInBrowser } = await import('../utils/pdfTrickExtractor');
+    const cards = await extractTrickCardsInBrowser(file, subjectFilter);
+    if (!saveDirectly) {
+      return {
+        cards,
+        insertedCount: 0,
+        source: 'curated_fallback' as const,
+        previewOnly: true,
+      };
+    }
+    const saved = await this.saveImportedTricks(cards);
+    return {
+      cards,
+      savedTricks: saved.savedTricks,
+      insertedCount: saved.insertedCount,
+      source: 'curated_fallback' as const,
+      previewOnly: false,
+    };
+  },
+
+  async saveImportedTricks(cards: PdfTrickCardDraft[]) {
+    if (supabaseCloud) return supabaseCloud.saveImportedTricks(cards);
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const { customTrickRowToCard } = await import('../utils/pdfTrickExtractor');
+    const savedTricks: TrickCardItem[] = cards.map((d, idx) =>
+      customTrickRowToCard({
+        id: `${Date.now()}${idx}`,
+        ...d,
+        created_at: new Date().toISOString(),
+      })
+    );
+    state.customTricks[user.id] = [...savedTricks, ...(state.customTricks[user.id] ?? [])];
+    saveState(state);
+    return {
+      savedTricks,
+      insertedCount: savedTricks.length,
+    };
   },
 };
