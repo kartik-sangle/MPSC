@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env } from '../config/env.js';
+import { SUPABASE_RPC_SCHEMA_SQL } from './supabaseRpcSchema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const serverRoot = path.resolve(__dirname, '../..');
@@ -502,6 +503,8 @@ async function initPostgresSchema(): Promise<void> {
     CREATE OR REPLACE VIEW cached_tests AS SELECT * FROM mock_tests;
     CREATE OR REPLACE VIEW saved_tricks AS SELECT * FROM user_custom_tricks;
   `);
+
+  await pgPool!.query(SUPABASE_RPC_SCHEMA_SQL);
 }
 
 async function deduplicateUsers(): Promise<void> {

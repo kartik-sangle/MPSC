@@ -1,0 +1,711 @@
+export const SUPABASE_RPC_SCHEMA_SQL = `
+  CREATE TABLE IF NOT EXISTS app_sessions (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+  );
+
+  -- Lock down direct PostgREST table/view access for anon & authenticated roles
+  DO $$
+  DECLARE t TEXT;
+  BEGIN
+    FOR t IN SELECT unnest(ARRAY[
+      'users','otps','app_sessions','track_progress','mains_hub_unlocks',
+      'track_length_progress','mains_hub_length_unlocks','mock_tests',
+      'test_attempts','pyq_analyses','mains_evaluations','ai_trick_cache',
+      'user_custom_tricks','user_trick_bookmarks'
+    ])
+    LOOP
+      EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+    END LOOP;
+  END $$;
+
+  REVOKE ALL ON TABLE public.attempts, public.cached_tests, public.saved_tricks FROM anon, authenticated;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_normalize_phone(p_input TEXT)
+  RETURNS TEXT
+  LANGUAGE plpgsql
+  IMMUTABLE
+  AS $$
+  DECLARE v_digits TEXT;
+  BEGIN
+    IF p_input IS NULL THEN RETURN NULL; END IF;
+    v_digits := regexp_replace(p_input, '\\D', '', 'g');
+    v_digits := regexp_replace(v_digits, '^0+', '');
+    IF length(v_digits) > 10 AND left(v_digits, 2) = '91' THEN
+      v_digits := right(v_digits, 10);
+    END IF;
+    IF length(v_digits) <> 10 OR v_digits !~ '^[6-9]\\d{9}$' THEN
+      RETURN NULL;
+    END IF;
+    RETURN '+91' || v_digits;
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_session_user_id(p_token TEXT)
+  RETURNS INTEGER
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE v_uid INTEGER;
+  BEGIN
+    IF p_token IS NULL OR length(trim(p_token)) < 16 THEN
+      RETURN NULL;
+    END IF;
+    SELECT s.user_id INTO v_uid
+    FROM public.app_sessions s
+    JOIN public.users u ON u.id = s.user_id
+    WHERE s.token = p_token AND s.expires_at > NOW() AND u.is_verified = 1;
+    RETURN v_uid;
+  END;
+  $$;
+
+  REVOKE ALL ON FUNCTION public.mpsc_session_user_id(TEXT) FROM PUBLIC, anon, authenticated;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_login(
+    p_phone TEXT,
+    p_password TEXT,
+    p_full_name TEXT DEFAULT '',
+    p_is_signup BOOLEAN DEFAULT FALSE
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_phone TEXT;
+    v_hash TEXT;
+    v_expected TEXT;
+    v_uid INTEGER;
+    v_existing_name TEXT;
+    v_clean_name TEXT;
+    v_resolved_name TEXT;
+    v_token TEXT;
+  BEGIN
+    v_phone := public.mpsc_normalize_phone(p_phone);
+    IF v_phone IS NULL THEN
+      RAISE EXCEPTION 'INVALID_PHONE';
+    END IF;
+
+    IF v_phone = '+917350170707' THEN
+      v_expected := '7fe341fc7c1fc8462552d0baf543cd7eb9725f4bbfbca58bee67f6035163e195';
+    ELSIF v_phone = '+918767839834' THEN
+      v_expected := 'c36afcdf9a2e2ed5b78a7671b8e4a0c6ee3aa6fb7976dd5a69dab2f13e78c11d';
+    ELSE
+      RAISE EXCEPTION 'ACCESS_RESTRICTED';
+    END IF;
+
+    v_hash := encode(extensions.digest('mpsc-2026-auth-v1:' || v_phone || ':' || COALESCE(p_password, ''), 'sha256'), 'hex');
+    IF v_hash <> v_expected THEN
+      RAISE EXCEPTION 'INVALID_CREDENTIALS';
+    END IF;
+
+    v_clean_name := trim(COALESCE(p_full_name, ''));
+
+    SELECT id, full_name INTO v_uid, v_existing_name
+    FROM public.users WHERE phone = v_phone;
+
+    IF v_uid IS NOT NULL THEN
+      v_resolved_name := CASE
+        WHEN p_is_signup AND v_clean_name <> '' THEN v_clean_name
+        WHEN COALESCE(trim(v_existing_name), '') <> '' THEN v_existing_name
+        ELSE CASE WHEN v_phone = '+917350170707' THEN 'Member 1' ELSE 'Member 2' END
+      END;
+      UPDATE public.users
+      SET full_name = v_resolved_name, password_hash = v_hash, is_verified = 1
+      WHERE id = v_uid;
+    ELSE
+      v_resolved_name := CASE
+        WHEN v_clean_name <> '' THEN v_clean_name
+        WHEN v_phone = '+917350170707' THEN 'Member 1'
+        ELSE 'Member 2'
+      END;
+      INSERT INTO public.users (phone, full_name, password_hash, is_verified, created_at)
+      VALUES (v_phone, v_resolved_name, v_hash, 1, NOW())
+      RETURNING id INTO v_uid;
+    END IF;
+
+    INSERT INTO public.mains_hub_unlocks (user_id, hub_id, unlocked)
+    SELECT v_uid, h, 0 FROM unnest(ARRAY['group_c_mains','group_b_mains','rajya_seva_mains']) AS h
+    ON CONFLICT (user_id, hub_id) DO NOTHING;
+
+    v_token := encode(extensions.gen_random_bytes(32), 'hex');
+    INSERT INTO public.app_sessions (token, user_id, expires_at)
+    VALUES (v_token, v_uid, NOW() + INTERVAL '30 days');
+
+    RETURN jsonb_build_object(
+      'token', v_token,
+      'user', jsonb_build_object('id', v_uid, 'phone', v_phone, 'fullName', v_resolved_name)
+    );
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_me(p_token TEXT)
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_user JSONB;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RETURN jsonb_build_object('user', NULL);
+    END IF;
+    SELECT jsonb_build_object('id', id, 'phone', phone, 'fullName', full_name)
+    INTO v_user FROM public.users WHERE id = v_uid;
+    RETURN jsonb_build_object('user', v_user);
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_logout(p_token TEXT)
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  BEGIN
+    DELETE FROM public.app_sessions WHERE token = p_token;
+    RETURN jsonb_build_object('message', 'Logged out');
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_get_progress(p_token TEXT)
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_user JSONB;
+    v_attempts JSONB;
+    v_cached JSONB;
+    v_tlp JSONB;
+    v_mhlu JSONB;
+    v_mhu JSONB;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    SELECT jsonb_build_object('id', id, 'phone', phone, 'fullName', full_name)
+    INTO v_user FROM public.users WHERE id = v_uid;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'attemptId', a.id,
+      'mockTestId', a.mock_test_id,
+      'trackId', a.track_id,
+      'testNumber', a.test_number,
+      'questionCount', a.question_count,
+      'finalScore', a.final_score,
+      'maxScore', a.max_score,
+      'scorePercentage', a.score_percentage,
+      'accuracyPercentage', a.accuracy_percentage,
+      'passed', (a.passed = 1),
+      'unlockedNextTest', a.unlocked_next_test,
+      'subjectBreakdown', a.subject_breakdown_json,
+      'timeTakenSeconds', a.time_taken_seconds,
+      'submittedAt', to_char(a.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+    ) ORDER BY a.id DESC), '[]'::jsonb)
+    INTO v_attempts FROM public.test_attempts a WHERE a.user_id = v_uid;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'testId', m.id,
+      'trackId', m.track_id,
+      'testNumber', m.test_number,
+      'questionCount', m.question_count,
+      'source', m.source
+    )), '[]'::jsonb)
+    INTO v_cached FROM public.mock_tests m WHERE m.user_id = v_uid;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'trackId', track_id,
+      'questionCount', question_count,
+      'unlockedUpTo', unlocked_up_to
+    )), '[]'::jsonb)
+    INTO v_tlp FROM public.track_length_progress WHERE user_id = v_uid;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'hubId', hub_id,
+      'questionCount', question_count,
+      'unlocked', (unlocked = 1)
+    )), '[]'::jsonb)
+    INTO v_mhlu FROM public.mains_hub_length_unlocks WHERE user_id = v_uid;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'hubId', hub_id,
+      'unlocked', (unlocked = 1),
+      'unlockedAt', CASE WHEN unlocked_at IS NULL THEN NULL ELSE to_char(unlocked_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') END
+    )), '[]'::jsonb)
+    INTO v_mhu FROM public.mains_hub_unlocks WHERE user_id = v_uid;
+
+    RETURN jsonb_build_object(
+      'user', v_user,
+      'attempts', v_attempts,
+      'cachedTests', v_cached,
+      'trackLengthProgress', v_tlp,
+      'mainsHubLengthUnlocks', v_mhlu,
+      'mainsHubUnlocks', v_mhu
+    );
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_get_peer_stems(
+    p_token TEXT,
+    p_track_id TEXT,
+    p_test_number INTEGER
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_stems JSONB;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    SELECT COALESCE(jsonb_agg(DISTINCT elem->'question'->>'en'), '[]'::jsonb)
+    INTO v_stems
+    FROM public.mock_tests m,
+         jsonb_array_elements(m.questions_json) AS elem
+    WHERE m.user_id <> v_uid AND m.track_id = p_track_id AND m.test_number = p_test_number;
+
+    RETURN v_stems;
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_start_test(
+    p_token TEXT,
+    p_test_id TEXT,
+    p_track_id TEXT,
+    p_test_number INTEGER,
+    p_question_count INTEGER,
+    p_duration_minutes INTEGER,
+    p_source TEXT,
+    p_questions_json JSONB,
+    p_force_regenerate BOOLEAN DEFAULT FALSE
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_existing RECORD;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    IF NOT COALESCE(p_force_regenerate, FALSE) THEN
+      SELECT id, duration_minutes, source, questions_json
+      INTO v_existing
+      FROM public.mock_tests
+      WHERE user_id = v_uid AND track_id = p_track_id AND test_number = p_test_number AND question_count = p_question_count
+      ORDER BY created_at DESC LIMIT 1;
+
+      IF FOUND THEN
+        RETURN jsonb_build_object(
+          'testId', v_existing.id,
+          'trackId', p_track_id,
+          'testNumber', p_test_number,
+          'questionCount', p_question_count,
+          'durationMinutes', v_existing.duration_minutes,
+          'source', v_existing.source,
+          'cached', TRUE,
+          'questions', v_existing.questions_json
+        );
+      END IF;
+    END IF;
+
+    INSERT INTO public.mock_tests (
+      id, user_id, track_id, test_number, question_count, difficulty_tier,
+      duration_minutes, source, questions_json, created_at
+    ) VALUES (
+      p_test_id, v_uid, p_track_id, p_test_number, p_question_count, p_test_number,
+      p_duration_minutes, p_source, p_questions_json, NOW()
+    )
+    ON CONFLICT (id) DO NOTHING;
+
+    RETURN jsonb_build_object(
+      'testId', p_test_id,
+      'trackId', p_track_id,
+      'testNumber', p_test_number,
+      'questionCount', p_question_count,
+      'durationMinutes', p_duration_minutes,
+      'source', p_source,
+      'cached', FALSE,
+      'questions', p_questions_json
+    );
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_get_test(
+    p_token TEXT,
+    p_test_id TEXT
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_row RECORD;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    SELECT id, track_id, test_number, question_count, duration_minutes, source, questions_json
+    INTO v_row FROM public.mock_tests WHERE id = p_test_id AND user_id = v_uid;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'NOT_FOUND';
+    END IF;
+
+    RETURN jsonb_build_object(
+      'testId', v_row.id,
+      'trackId', v_row.track_id,
+      'testNumber', v_row.test_number,
+      'questionCount', v_row.question_count,
+      'durationMinutes', v_row.duration_minutes,
+      'source', v_row.source,
+      'cached', TRUE,
+      'questions', v_row.questions_json
+    );
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_submit_attempt(
+    p_token TEXT,
+    p_mock_test_id TEXT,
+    p_track_id TEXT,
+    p_test_number INTEGER,
+    p_question_count INTEGER,
+    p_answers_json JSONB,
+    p_total_correct INTEGER,
+    p_total_incorrect INTEGER,
+    p_total_unattempted INTEGER,
+    p_positive_marks DOUBLE PRECISION,
+    p_negative_marks DOUBLE PRECISION,
+    p_final_score DOUBLE PRECISION,
+    p_max_score DOUBLE PRECISION,
+    p_score_percentage DOUBLE PRECISION,
+    p_accuracy_percentage DOUBLE PRECISION,
+    p_passed BOOLEAN,
+    p_subject_breakdown_json JSONB,
+    p_time_taken_seconds INTEGER,
+    p_submitted_at TIMESTAMPTZ DEFAULT NULL
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_ts TIMESTAMP;
+    v_attempt_id INTEGER;
+    v_prev_unlocked INTEGER;
+    v_next_target INTEGER;
+    v_unlocked_next INTEGER := NULL;
+    v_affected INTEGER[];
+    v_len INTEGER;
+    v_hub_id TEXT := NULL;
+    v_prev_hub INTEGER;
+    v_unlocked_hub TEXT := NULL;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    v_ts := COALESCE((p_submitted_at AT TIME ZONE 'UTC'), (NOW() AT TIME ZONE 'UTC'));
+
+    INSERT INTO public.test_attempts (
+      user_id, mock_test_id, track_id, test_number, question_count, answers_json,
+      total_correct, total_incorrect, total_unattempted,
+      positive_marks, negative_marks, final_score, max_score,
+      score_percentage, accuracy_percentage, passed, unlocked_next_test,
+      subject_breakdown_json, time_taken_seconds, submitted_at
+    ) VALUES (
+      v_uid, p_mock_test_id, p_track_id, p_test_number, p_question_count, p_answers_json,
+      p_total_correct, p_total_incorrect, p_total_unattempted,
+      p_positive_marks, p_negative_marks, p_final_score, p_max_score,
+      p_score_percentage, p_accuracy_percentage, CASE WHEN p_passed THEN 1 ELSE 0 END, NULL,
+      p_subject_breakdown_json, GREATEST(0, COALESCE(p_time_taken_seconds, 0)), v_ts
+    )
+    RETURNING id INTO v_attempt_id;
+
+    IF p_passed THEN
+      v_next_target := LEAST(10, p_test_number + 1);
+      SELECT COALESCE(unlocked_up_to, 1) INTO v_prev_unlocked
+      FROM public.track_length_progress
+      WHERE user_id = v_uid AND track_id = p_track_id AND question_count = p_question_count;
+
+      IF p_test_number < 10 AND v_next_target > COALESCE(v_prev_unlocked, 1) THEN
+        v_unlocked_next := v_next_target;
+        UPDATE public.test_attempts SET unlocked_next_test = v_unlocked_next WHERE id = v_attempt_id;
+      END IF;
+
+      v_affected := CASE
+        WHEN p_question_count >= 100 THEN ARRAY[25, 50, 100, 150]
+        WHEN p_question_count = 50 THEN ARRAY[50]
+        ELSE ARRAY[25]
+      END;
+
+      FOREACH v_len IN ARRAY v_affected LOOP
+        INSERT INTO public.track_length_progress (user_id, track_id, question_count, unlocked_up_to, updated_at)
+        VALUES (v_uid, p_track_id, v_len, v_next_target, NOW())
+        ON CONFLICT (user_id, track_id, question_count) DO UPDATE SET
+          unlocked_up_to = CASE WHEN excluded.unlocked_up_to > track_length_progress.unlocked_up_to THEN excluded.unlocked_up_to ELSE track_length_progress.unlocked_up_to END,
+          updated_at = NOW();
+      END LOOP;
+
+      INSERT INTO public.track_progress (user_id, track_id, unlocked_up_to, updated_at)
+      VALUES (v_uid, p_track_id, v_next_target, NOW())
+      ON CONFLICT (user_id, track_id) DO UPDATE SET
+        unlocked_up_to = CASE WHEN excluded.unlocked_up_to > track_progress.unlocked_up_to THEN excluded.unlocked_up_to ELSE track_progress.unlocked_up_to END,
+        updated_at = NOW();
+
+      IF p_track_id = 'group_c' THEN v_hub_id := 'group_c_mains';
+      ELSIF p_track_id = 'group_b' THEN v_hub_id := 'group_b_mains';
+      ELSIF p_track_id = 'rajya_seva' THEN v_hub_id := 'rajya_seva_mains';
+      END IF;
+
+      IF v_hub_id IS NOT NULL AND p_test_number >= 1 THEN
+        SELECT COALESCE(unlocked, 0) INTO v_prev_hub
+        FROM public.mains_hub_length_unlocks
+        WHERE user_id = v_uid AND hub_id = v_hub_id AND question_count = p_question_count;
+
+        IF COALESCE(v_prev_hub, 0) <> 1 THEN
+          v_unlocked_hub := v_hub_id;
+        END IF;
+
+        FOREACH v_len IN ARRAY v_affected LOOP
+          INSERT INTO public.mains_hub_length_unlocks (user_id, hub_id, question_count, unlocked, unlocked_by_attempt_id, unlocked_at)
+          VALUES (v_uid, v_hub_id, v_len, 1, v_attempt_id, NOW())
+          ON CONFLICT (user_id, hub_id, question_count) DO UPDATE SET
+            unlocked = 1,
+            unlocked_by_attempt_id = COALESCE(mains_hub_length_unlocks.unlocked_by_attempt_id, excluded.unlocked_by_attempt_id),
+            unlocked_at = COALESCE(mains_hub_length_unlocks.unlocked_at, excluded.unlocked_at);
+        END LOOP;
+
+        INSERT INTO public.mains_hub_unlocks (user_id, hub_id, unlocked, unlocked_by_attempt_id, unlocked_at)
+        VALUES (v_uid, v_hub_id, 1, v_attempt_id, NOW())
+        ON CONFLICT (user_id, hub_id) DO UPDATE SET
+          unlocked = 1,
+          unlocked_by_attempt_id = COALESCE(mains_hub_unlocks.unlocked_by_attempt_id, excluded.unlocked_by_attempt_id),
+          unlocked_at = COALESCE(mains_hub_unlocks.unlocked_at, excluded.unlocked_at);
+      END IF;
+    END IF;
+
+    RETURN jsonb_build_object(
+      'attemptId', v_attempt_id,
+      'submittedAt', to_char(v_ts AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+      'unlockedNextTest', v_unlocked_next,
+      'unlockedMainsHub', v_unlocked_hub
+    );
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_get_attempt(
+    p_token TEXT,
+    p_attempt_id INTEGER
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_row RECORD;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    SELECT a.*, m.questions_json, m.source
+    INTO v_row
+    FROM public.test_attempts a
+    JOIN public.mock_tests m ON m.id = a.mock_test_id
+    WHERE a.id = p_attempt_id AND a.user_id = v_uid;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'NOT_FOUND';
+    END IF;
+
+    RETURN jsonb_build_object(
+      'attemptId', v_row.id,
+      'testId', v_row.mock_test_id,
+      'trackId', v_row.track_id,
+      'testNumber', v_row.test_number,
+      'questionCount', v_row.question_count,
+      'source', v_row.source,
+      'answers', v_row.answers_json,
+      'questions', v_row.questions_json,
+      'totalCorrect', v_row.total_correct,
+      'totalIncorrect', v_row.total_incorrect,
+      'totalUnattempted', v_row.total_unattempted,
+      'positiveMarks', v_row.positive_marks,
+      'negativeMarks', v_row.negative_marks,
+      'finalScore', v_row.final_score,
+      'maxScore', v_row.max_score,
+      'scorePercentage', v_row.score_percentage,
+      'accuracyPercentage', v_row.accuracy_percentage,
+      'passed', (v_row.passed = 1),
+      'unlockedNextTest', v_row.unlocked_next_test,
+      'subjectBreakdown', v_row.subject_breakdown_json,
+      'timeTakenSeconds', v_row.time_taken_seconds,
+      'submittedAt', to_char(v_row.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+    );
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_tricks_get(p_token TEXT)
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_tricks JSONB;
+    v_bookmarks JSONB;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    SELECT COALESCE(jsonb_agg(trick_json ORDER BY id DESC), '[]'::jsonb)
+    INTO v_tricks FROM public.user_custom_tricks WHERE user_id = v_uid;
+
+    SELECT COALESCE(jsonb_agg(trick_id), '[]'::jsonb)
+    INTO v_bookmarks FROM public.user_trick_bookmarks WHERE user_id = v_uid;
+
+    RETURN jsonb_build_object('customTricks', v_tricks, 'bookmarkIds', v_bookmarks);
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_tricks_bookmark(
+    p_token TEXT,
+    p_trick_id TEXT,
+    p_bookmarked BOOLEAN DEFAULT NULL
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_exists BOOLEAN;
+    v_target BOOLEAN;
+    v_bookmarks JSONB;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN
+      RAISE EXCEPTION 'UNAUTHORIZED';
+    END IF;
+
+    SELECT EXISTS(
+      SELECT 1 FROM public.user_trick_bookmarks WHERE user_id = v_uid AND trick_id = p_trick_id
+    ) INTO v_exists;
+
+    v_target := COALESCE(p_bookmarked, NOT v_exists);
+
+    IF v_target AND NOT v_exists THEN
+      INSERT INTO public.user_trick_bookmarks (user_id, trick_id, created_at)
+      VALUES (v_uid, p_trick_id, NOW())
+      ON CONFLICT (user_id, trick_id) DO NOTHING;
+    ELSIF NOT v_target AND v_exists THEN
+      DELETE FROM public.user_trick_bookmarks WHERE user_id = v_uid AND trick_id = p_trick_id;
+    END IF;
+
+    SELECT COALESCE(jsonb_agg(trick_id), '[]'::jsonb)
+    INTO v_bookmarks FROM public.user_trick_bookmarks WHERE user_id = v_uid;
+
+    RETURN jsonb_build_object('trickId', p_trick_id, 'bookmarked', v_target, 'bookmarkIds', v_bookmarks);
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_tricks_save(
+    p_token TEXT,
+    p_trick_id TEXT,
+    p_subject_id TEXT,
+    p_topic TEXT,
+    p_trick_json JSONB,
+    p_source TEXT
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE v_uid INTEGER;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN RAISE EXCEPTION 'UNAUTHORIZED'; END IF;
+
+    INSERT INTO public.user_custom_tricks (user_id, trick_id, subject_id, topic, trick_json, source, created_at)
+    VALUES (v_uid, p_trick_id, p_subject_id, p_topic, p_trick_json, p_source, NOW())
+    ON CONFLICT (user_id, trick_id) DO UPDATE SET
+      subject_id = excluded.subject_id,
+      topic = excluded.topic,
+      trick_json = excluded.trick_json,
+      source = excluded.source;
+
+    RETURN jsonb_build_object('saved', TRUE);
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_tricks_delete(p_token TEXT, p_trick_id TEXT)
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE v_uid INTEGER;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN RAISE EXCEPTION 'UNAUTHORIZED'; END IF;
+    DELETE FROM public.user_custom_tricks WHERE user_id = v_uid AND trick_id = p_trick_id;
+    DELETE FROM public.user_trick_bookmarks WHERE user_id = v_uid AND trick_id = p_trick_id;
+    RETURN jsonb_build_object('deleted', TRUE, 'trickId', p_trick_id);
+  END;
+  $$;
+
+  GRANT EXECUTE ON FUNCTION public.mpsc_normalize_phone(TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_login(TEXT, TEXT, TEXT, BOOLEAN) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_me(TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_logout(TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_progress(TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_peer_stems(TEXT, TEXT, INTEGER) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_start_test(TEXT, TEXT, TEXT, INTEGER, INTEGER, INTEGER, TEXT, JSONB, BOOLEAN) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_test(TEXT, TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_submit_attempt(TEXT, TEXT, TEXT, INTEGER, INTEGER, JSONB, INTEGER, INTEGER, INTEGER, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, BOOLEAN, JSONB, INTEGER, TIMESTAMPTZ) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_attempt(TEXT, INTEGER) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_get(TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_bookmark(TEXT, TEXT, BOOLEAN) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_save(TEXT, TEXT, TEXT, TEXT, JSONB, TEXT) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_delete(TEXT, TEXT) TO anon, authenticated;
+`;

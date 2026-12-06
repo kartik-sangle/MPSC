@@ -8,6 +8,8 @@ import {
 } from '../../../server/src/config/whitelist.ts';
 import { buildFallbackQuestionsFromCounts } from '../../../server/src/data/fallbackQuestionsCore.ts';
 import type { McqQuestion } from '../../../server/src/types.ts';
+import { supabase } from '../lib/supabase';
+import { createSupabaseCloudApi } from './supabaseRpc';
 import type {
   ActiveTestSession,
   AttemptHistoryItem,
@@ -447,6 +449,23 @@ export function shouldUseStaticStandalone(): boolean {
   return host !== 'localhost' && host !== '127.0.0.1';
 }
 
+const supabaseCloud = supabase
+  ? createSupabaseCloudApi({
+      sessionTokenKey: SESSION_TOKEN_KEY,
+      legacyStateKey: STATE_KEY,
+      baseTrackMeta: BASE_TRACK_META,
+      difficultyTiers: DIFFICULTY_TIERS,
+      descriptiveTrack: DESCRIPTIVE_TRACK,
+      mainsHubMeta: MAINS_HUB_META,
+      prelimsToMainsHub: PRELIMS_TO_MAINS_HUB,
+      allocateSubjectCounts: allocateSubjectCountsClient,
+      expandUnlockedLengths: expandUnlockedLengthsClient,
+      getTrackLengthChoices: getTrackLengthChoicesClient,
+      roundToTwo,
+      sanitizeQuestions: sanitizeQuestionsForExam,
+    })
+  : null;
+
 export const staticApi = {
   async requestOtp(payload: {
     phone: string;
@@ -455,6 +474,7 @@ export const staticApi = {
     mode?: 'signup' | 'login';
     fullName?: string;
   }) {
+    if (supabaseCloud) return supabaseCloud.requestOtp(payload);
     const phone = normalizeIndianPhone(payload.phone || '');
     if (!phone) {
       throw new Error(
@@ -523,11 +543,13 @@ export const staticApi = {
   },
 
   async logout() {
+    if (supabaseCloud) return supabaseCloud.logout();
     localStorage.removeItem(SESSION_TOKEN_KEY);
     return { message: 'Logged out' };
   },
 
   async me() {
+    if (supabaseCloud) return supabaseCloud.me();
     const user = decodeStaticToken(localStorage.getItem(SESSION_TOKEN_KEY));
     if (!user || getWhitelistedMemberId(user.phone) === null) {
       return { user: null };
@@ -536,6 +558,7 @@ export const staticApi = {
   },
 
   async getTracks() {
+    if (supabaseCloud) return supabaseCloud.getTracks();
     const user = getCurrentStaticUser();
     const state = loadState();
 
@@ -639,6 +662,7 @@ export const staticApi = {
   },
 
   async getUserProgress(): Promise<UserProgressPayload> {
+    if (supabaseCloud) return supabaseCloud.getUserProgress();
     const user = getCurrentStaticUser();
     const state = loadState();
     const { tracks, descriptiveTrack, mainsHubStatus } = await this.getTracks();
@@ -688,6 +712,7 @@ export const staticApi = {
     questionCount: number;
     forceRegenerate?: boolean;
   }): Promise<ActiveTestSession> {
+    if (supabaseCloud) return supabaseCloud.startTest(payload);
     const user = getCurrentStaticUser();
     const state = loadState();
     const meta = BASE_TRACK_META[payload.trackId];
@@ -788,6 +813,7 @@ export const staticApi = {
     testId: string,
     payload: { answers: Record<string, number | null>; timeTakenSeconds: number }
   ): Promise<AttemptResult> {
+    if (supabaseCloud) return supabaseCloud.submitTest(testId, payload);
     const user = getCurrentStaticUser();
     const state = loadState();
     const mock = Object.values(state.mockTests).find(
@@ -942,6 +968,7 @@ export const staticApi = {
   },
 
   async getAttempt(attemptId: number): Promise<AttemptResult> {
+    if (supabaseCloud) return supabaseCloud.getAttempt(attemptId);
     const user = getCurrentStaticUser();
     const state = loadState();
     const found = state.attempts.find(
@@ -952,6 +979,7 @@ export const staticApi = {
   },
 
   async getAttempts(params?: { trackId?: ExamTrackId; testNumber?: number }) {
+    if (supabaseCloud) return supabaseCloud.getAttempts(params);
     const user = getCurrentStaticUser();
     const state = loadState();
     const filtered = state.attempts.filter((a) => {
@@ -1026,6 +1054,15 @@ export const staticApi = {
   },
 
   async getMainsBlueprint() {
+    if (supabaseCloud) {
+      const prog = await supabaseCloud.getUserProgress();
+      const state = loadState();
+      return {
+        unlocked: Boolean(prog.mainsHubStatus.rajya_seva_mains.unlocked),
+        descriptiveTrack: DESCRIPTIVE_TRACK,
+        evaluations: state.mainsEvaluations.filter((e) => e.userId === prog.user.id),
+      };
+    }
     const user = getCurrentStaticUser();
     const state = loadState();
     return {
@@ -1093,6 +1130,7 @@ export const staticApi = {
   },
 
   async getTricks() {
+    if (supabaseCloud) return supabaseCloud.getTricks();
     const user = getCurrentStaticUser();
     const state = loadState();
     return {
@@ -1102,6 +1140,7 @@ export const staticApi = {
   },
 
   async toggleTrickBookmark(trickId: string, bookmarked?: boolean) {
+    if (supabaseCloud) return supabaseCloud.toggleTrickBookmark(trickId, bookmarked);
     const user = getCurrentStaticUser();
     const state = loadState();
     const current = new Set(state.trickBookmarks[user.id] ?? []);
@@ -1115,6 +1154,7 @@ export const staticApi = {
   },
 
   async generateTrick(payload: { topic: string; subjectId?: TrickSubjectId }) {
+    if (supabaseCloud) return supabaseCloud.generateTrick(payload);
     const user = getCurrentStaticUser();
     const state = loadState();
     const clean = payload.topic.trim();
@@ -1157,6 +1197,7 @@ export const staticApi = {
   },
 
   async deleteCustomTrick(trickId: string) {
+    if (supabaseCloud) return supabaseCloud.deleteCustomTrick(trickId);
     const user = getCurrentStaticUser();
     const state = loadState();
     state.customTricks[user.id] = (state.customTricks[user.id] ?? []).filter(
