@@ -47,7 +47,7 @@ export function AuthPage() {
           ? await api.signup({
               phone: phoneInput,
               password,
-              fullName: fullName.trim() || 'MPSC Aspirant',
+              fullName: fullName.trim(),
             })
           : await api.login({
               phone: phoneInput,

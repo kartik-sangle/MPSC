@@ -149,7 +149,7 @@ export function Navbar({
                 </span>
               </button>
 
-              <div className="hidden items-center gap-2 border-l border-[#E4DCCF] pl-2.5 dark:border-[#333333] lg:flex">
+              <div className="hidden items-center gap-2 border-l border-[#E4DCCF] pl-2.5 dark:border-[#333333] md:flex">
                 <div className="text-right">
                   <div className="text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
                     {user.fullName}

@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ALLOWED_PHONES,
+  getDefaultDisplayName,
   isPhoneWhitelisted,
   verifyFixedCredential,
 } from '../config/whitelist.ts';
@@ -44,6 +45,9 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
     assert.equal(verifyFixedCredential('+918767839834', 'Kartik*#@1290'), false);
     assert.equal(verifyFixedCredential('+917350170707', 'wrongpass'), false);
     assert.equal(verifyFixedCredential('+919999999999', 'Kartik*#@1290'), false);
+
+    assert.equal(getDefaultDisplayName('+917350170707'), 'Kartik Sangle');
+    assert.equal(getDefaultDisplayName('+918767839834'), 'Yash Gangurde');
   });
 
   it('preserves exact correctOptionIndex semantics when shuffling questions and options', () => {

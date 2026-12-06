@@ -36,6 +36,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import {
   EXAM_TRACK_PATTERN_NOTE,
@@ -217,6 +218,7 @@ export function Dashboard({
   startingTestKey,
   error,
 }: DashboardProps) {
+  const { user } = useAuth();
   const { language, darkMode } = useTheme();
   const t = I18N[language].dashboard;
   const isMr = language === 'mr';
@@ -713,6 +715,12 @@ export function Dashboard({
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:items-end sm:gap-4">
           <div className="min-w-0">
+            {user?.fullName && (
+              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FFFDF8] px-2.5 py-0.5 text-[11px] font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA] md:hidden">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#1F6F50] dark:bg-[#52A882]" />
+                <span data-testid="mobile-user-name">{user.fullName}</span>
+              </div>
+            )}
             <h1
               data-testid="dashboard-hero-title"
               className={`text-lg font-bold tracking-tight text-[#002B5B] dark:text-[#ECDBBA] sm:text-2xl ${

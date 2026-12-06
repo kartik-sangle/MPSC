@@ -81,7 +81,7 @@ async function handleDirectPasswordAuth(
     resolvedName =
       isSignup && cleanInputName
         ? cleanInputName
-        : existing.full_name || getDefaultDisplayName(phone);
+        : getDefaultDisplayName(phone);
     await dbRun(
       `UPDATE users SET full_name = ?, password_hash = ?, is_verified = 1 WHERE id = ?`,
       [resolvedName, passwordHash, userId]

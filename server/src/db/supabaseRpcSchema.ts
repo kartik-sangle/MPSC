@@ -111,8 +111,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     IF v_uid IS NOT NULL THEN
       v_resolved_name := CASE
         WHEN p_is_signup AND v_clean_name <> '' THEN v_clean_name
-        WHEN COALESCE(trim(v_existing_name), '') <> '' THEN v_existing_name
-        ELSE CASE WHEN v_phone = '+917350170707' THEN 'Member 1' ELSE 'Member 2' END
+        WHEN v_phone = '+917350170707' THEN 'Kartik Sangle'
+        ELSE 'Yash Gangurde'
       END;
       UPDATE public.users
       SET full_name = v_resolved_name, password_hash = v_hash, is_verified = 1
@@ -120,8 +120,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     ELSE
       v_resolved_name := CASE
         WHEN v_clean_name <> '' THEN v_clean_name
-        WHEN v_phone = '+917350170707' THEN 'Member 1'
-        ELSE 'Member 2'
+        WHEN v_phone = '+917350170707' THEN 'Kartik Sangle'
+        ELSE 'Yash Gangurde'
       END;
       INSERT INTO public.users (phone, full_name, password_hash, is_verified, created_at)
       VALUES (v_phone, v_resolved_name, v_hash, 1, NOW())
@@ -698,6 +698,14 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     RETURN jsonb_build_object('deleted', TRUE, 'trickId', p_trick_id);
   END;
   $$;
+
+  UPDATE public.users
+  SET full_name = 'Kartik Sangle'
+  WHERE phone = '+917350170707';
+
+  UPDATE public.users
+  SET full_name = 'Yash Gangurde'
+  WHERE phone = '+918767839834';
 
   GRANT EXECUTE ON FUNCTION public.mpsc_normalize_phone(TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_login(TEXT, TEXT, TEXT, BOOLEAN) TO anon, authenticated;

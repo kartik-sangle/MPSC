@@ -18,8 +18,8 @@ const PHONE_HASH_TO_ID: Record<string, number> = {
 };
 
 const DEFAULT_MEMBER_NAMES: Record<number, string> = {
-  1: 'Member 1',
-  2: 'Member 2',
+  1: 'Kartik Sangle',
+  2: 'Yash Gangurde',
 };
 
 const K = [

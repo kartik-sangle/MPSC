@@ -500,7 +500,7 @@ export const staticApi = {
     const resolvedName =
       isSignup && cleanInputName
         ? cleanInputName
-        : existing?.fullName || getDefaultDisplayName(phone);
+        : getDefaultDisplayName(phone);
 
     state.users[phone] = {
       id: userId,
