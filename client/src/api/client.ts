@@ -13,6 +13,7 @@ import type {
   TrickCardItem,
   TrickSubjectId,
   User,
+  UserProgressPayload,
 } from '../types';
 
 const AUTH_TOKEN_STORAGE_KEY = 'mpsc_jwt_token';
@@ -191,6 +192,11 @@ export const api = {
   },
 
   // Tracks & Tests
+  getUserProgress() {
+    if (shouldUseStaticStandalone()) return staticApi.getUserProgress();
+    return request<UserProgressPayload>('/api/user/progress');
+  },
+
   getTracks() {
     if (shouldUseStaticStandalone()) return staticApi.getTracks();
     return request<{

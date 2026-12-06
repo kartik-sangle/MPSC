@@ -198,7 +198,7 @@ export function AuthPage() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Kartik Sangle"
+                  placeholder={isMr ? 'उदा. अमित देशमुख' : 'e.g. Amit Deshmukh'}
                   data-testid="input-fullname"
                   className="mt-1.5 w-full rounded-lg border border-[#E4DCCF] bg-[#F9F5EB]/50 px-3.5 py-2.5 text-sm text-[#002B5B] outline-none transition focus:border-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] dark:focus:border-[#C84B31]"
                 />
@@ -229,7 +229,7 @@ export function AuthPage() {
                         : digits.slice(0, 10);
                     setPhoneInput(normalized);
                   }}
-                  placeholder="7350170707"
+                  placeholder="9876543210"
                   data-testid="input-phone"
                   className="font-mono-tabular w-full bg-transparent px-3.5 py-2.5 text-sm text-[#002B5B] outline-none dark:text-[#ECDBBA]"
                 />
@@ -267,7 +267,7 @@ export function AuthPage() {
               type="submit"
               disabled={submitting}
               data-testid="auth-submit-btn"
-              className={`threeui-keycap-primary w-full rounded-lg py-2.5 text-sm font-bold disabled:opacity-60 ${
+              className={`threeui-keycap-primary min-h-[44px] w-full rounded-lg py-2.5 text-sm font-bold disabled:opacity-60 ${
                 isMr ? 'font-marathi' : ''
               }`}
             >

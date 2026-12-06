@@ -45,10 +45,10 @@ function MainApp() {
   const refreshDashboardData = useCallback(async () => {
     if (!user) return;
     try {
-      const tracksRes = await api.getTracks();
-      setTracks(tracksRes.tracks);
-      setDescriptiveTrack(tracksRes.descriptiveTrack);
-      setMainsHubStatus(tracksRes.mainsHubStatus);
+      const progress = await api.getUserProgress();
+      setTracks(progress.tracks);
+      setDescriptiveTrack(progress.descriptiveTrack);
+      setMainsHubStatus(progress.mainsHubStatus);
     } catch (err) {
       setDashboardError(err instanceof Error ? err.message : 'Failed to load dashboard.');
     }

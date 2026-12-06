@@ -46,6 +46,8 @@ export const env = {
   clientOrigins,
   geminiApiKey: geminiApiKeys[0] || '',
   geminiApiKeys,
+  sqliteDbPath: (process.env.SQLITE_DB_PATH || '').trim(),
+  databaseUrl: (process.env.DATABASE_URL || '').trim(),
   allowDevOtp: (process.env.ALLOW_DEV_OTP || '').toLowerCase() === 'true',
   isDev: (process.env.NODE_ENV || 'development') !== 'production',
 };

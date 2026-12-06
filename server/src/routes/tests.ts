@@ -14,9 +14,12 @@ import { buildFallbackQuestions } from '../data/fallbackQuestions.js';
 import { generateMockTestWithGemini, resolveGeminiApiKey } from '../services/geminiService.js';
 import { evaluateAttempt, getDurationMinutes } from '../services/scoringEngine.js';
 import {
+  getLengthsForTrack,
   getMainsHubStatuses,
-  isMainsHubUnlocked,
-  unlockMainsHubForPrelimsPass,
+  getMainsHubUnlocksByLength,
+  getUnlockedUpToByLength,
+  isMainsHubUnlockedForLength,
+  recordLengthSyncedPass,
 } from '../services/unlockService.js';
 import type { ExamTrackId, McqQuestion } from '../types.js';
 
@@ -38,28 +41,12 @@ function sanitizeQuestionsForExam(questions: McqQuestion[]) {
   }));
 }
 
-function getUnlockedUpTo(userId: number, trackId: ExamTrackId): number {
-  const row = db
-    .prepare(`SELECT unlocked_up_to FROM track_progress WHERE user_id = ? AND track_id = ?`)
-    .get(userId, trackId) as { unlocked_up_to: number } | undefined;
-
-  if (!row) {
-    const now = new Date().toISOString();
-    db.prepare(
-      `INSERT OR IGNORE INTO track_progress (user_id, track_id, unlocked_up_to, updated_at)
-       VALUES (?, ?, 1, ?)`
-    ).run(userId, trackId, now);
-    return 1;
-  }
-  return row.unlocked_up_to;
-}
-
-testsRouter.get('/tracks', requireAuth, (req: AuthenticatedRequest, res) => {
-  const userId = req.user!.id;
-
-  const tracks = VALID_TRACKS.map((trackId) => {
+function buildUserTracksPayload(userId: number) {
+  return VALID_TRACKS.map((trackId) => {
     const meta = EXAM_TRACKS[trackId];
-    const unlockedUpTo = getUnlockedUpTo(userId, trackId);
+    const lengths = getLengthsForTrack(trackId);
+    const unlockedUpToByLength = getUnlockedUpToByLength(userId, trackId);
+    const unlockedUpTo = Math.max(...Object.values(unlockedUpToByLength), 1);
 
     const attemptRows = db
       .prepare(
@@ -105,6 +92,51 @@ testsRouter.get('/tracks', requireAuth, (req: AuthenticatedRequest, res) => {
       const latestAttempt = testAttempts[0] ?? null;
       const cached = cachedRows.filter((c) => c.test_number === testNumber);
 
+      const byLength: Record<
+        number,
+        {
+          unlocked: boolean;
+          passed: boolean;
+          attemptCount: number;
+          bestScorePercentage: number | null;
+          latestAttempt: {
+            attemptId: number;
+            finalScore: number;
+            maxScore: number;
+            scorePercentage: number;
+            accuracyPercentage: number;
+            passed: boolean;
+            submittedAt: string;
+          } | null;
+        }
+      > = {};
+
+      for (const len of lengths) {
+        const lenAttempts = testAttempts.filter((a) => a.question_count === len);
+        const lenBest = lenAttempts.reduce<typeof lenAttempts[number] | null>(
+          (best, cur) => (!best || cur.score_percentage > best.score_percentage ? cur : best),
+          null
+        );
+        const lenLatest = lenAttempts[0] ?? null;
+        byLength[len] = {
+          unlocked: testNumber <= (unlockedUpToByLength[len] ?? 1),
+          passed: lenAttempts.some((a) => a.passed === 1),
+          attemptCount: lenAttempts.length,
+          bestScorePercentage: lenBest ? lenBest.score_percentage : null,
+          latestAttempt: lenLatest
+            ? {
+                attemptId: lenLatest.id,
+                finalScore: lenLatest.final_score,
+                maxScore: lenLatest.max_score,
+                scorePercentage: lenLatest.score_percentage,
+                accuracyPercentage: lenLatest.accuracy_percentage,
+                passed: lenLatest.passed === 1,
+                submittedAt: lenLatest.submitted_at,
+              }
+            : null,
+        };
+      }
+
       return {
         testNumber,
         difficultyTier: tierInfo,
@@ -123,6 +155,7 @@ testsRouter.get('/tracks', requireAuth, (req: AuthenticatedRequest, res) => {
               submittedAt: latestAttempt.submitted_at,
             }
           : null,
+        byLength,
         cachedLengths: cached.map((c) => ({
           testId: c.id,
           questionCount: c.question_count,
@@ -134,15 +167,86 @@ testsRouter.get('/tracks', requireAuth, (req: AuthenticatedRequest, res) => {
     return {
       ...meta,
       unlockedUpTo,
+      unlockedUpToByLength,
       passedCount: mockTests.filter((m) => m.passed).length,
       mockTests,
     };
   });
+}
 
+testsRouter.get('/tracks', requireAuth, (req: AuthenticatedRequest, res) => {
+  const userId = req.user!.id;
   res.json({
-    tracks,
+    tracks: buildUserTracksPayload(userId),
     descriptiveTrack: RAJYA_SEVA_MAINS_DESCRIPTIVE,
     mainsHubStatus: getMainsHubStatuses(userId),
+  });
+});
+
+testsRouter.get('/user/progress', requireAuth, (req: AuthenticatedRequest, res) => {
+  const userId = req.user!.id;
+  const tracks = buildUserTracksPayload(userId);
+  const mainsHubStatus = getMainsHubStatuses(userId);
+
+  const attemptRows = db
+    .prepare(
+      `SELECT id, track_id, test_number, question_count, final_score, max_score,
+              score_percentage, accuracy_percentage, passed, time_taken_seconds, submitted_at
+       FROM test_attempts
+       WHERE user_id = ?
+       ORDER BY id DESC`
+    )
+    .all(userId) as {
+    id: number;
+    track_id: ExamTrackId;
+    test_number: number;
+    question_count: number;
+    final_score: number;
+    max_score: number;
+    score_percentage: number;
+    accuracy_percentage: number;
+    passed: number;
+    time_taken_seconds: number;
+    submitted_at: string;
+  }[];
+
+  const highestScores: Record<string, number> = {};
+  for (const row of attemptRows) {
+    const key = `${row.track_id}:${row.test_number}:${row.question_count}`;
+    highestScores[key] = Math.max(highestScores[key] ?? -Infinity, row.score_percentage);
+  }
+
+  const unlockedByLength = Object.fromEntries(
+    tracks.map((t) => [t.id, t.unlockedUpToByLength])
+  );
+
+  const mainsHubUnlocksByLength = {
+    group_c_mains: getMainsHubUnlocksByLength(userId, 'group_c_mains'),
+    group_b_mains: getMainsHubUnlocksByLength(userId, 'group_b_mains'),
+    rajya_seva_mains: getMainsHubUnlocksByLength(userId, 'rajya_seva_mains'),
+  };
+
+  res.json({
+    user: req.user,
+    tracks,
+    descriptiveTrack: RAJYA_SEVA_MAINS_DESCRIPTIVE,
+    mainsHubStatus,
+    attempts: attemptRows.map((a) => ({
+      attemptId: a.id,
+      trackId: a.track_id,
+      testNumber: a.test_number,
+      questionCount: a.question_count,
+      finalScore: a.final_score,
+      maxScore: a.max_score,
+      scorePercentage: a.score_percentage,
+      accuracyPercentage: a.accuracy_percentage,
+      passed: a.passed === 1,
+      timeTakenSeconds: a.time_taken_seconds,
+      submittedAt: a.submitted_at,
+    })),
+    highestScores,
+    unlockedByLength,
+    mainsHubUnlocksByLength,
   });
 });
 
@@ -166,15 +270,6 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
       return;
     }
 
-    const trackMeta = EXAM_TRACKS[trackId];
-    if (trackMeta.mainsHub && !isMainsHubUnlocked(userId, trackMeta.mainsHub)) {
-      const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
-      res.status(403).json({
-        error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
-      });
-      return;
-    }
-
     const num = Number(testNumber);
     if (!Number.isInteger(num) || num < 1 || num > 10) {
       res.status(400).json({ error: 'Mock test number must be between 1 and 10.' });
@@ -187,11 +282,21 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
       return;
     }
 
-    const unlockedUpTo = getUnlockedUpTo(userId, trackId);
+    const trackMeta = EXAM_TRACKS[trackId];
+    if (trackMeta.mainsHub && !isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, qCount)) {
+      const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
+      res.status(403).json({
+        error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} (${qCount} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock ${hubMeta.title} (${qCount} Qs).`,
+      });
+      return;
+    }
+
+    const unlockedMap = getUnlockedUpToByLength(userId, trackId);
+    const unlockedUpTo = unlockedMap[qCount] ?? 1;
     if (num > unlockedUpTo) {
       const passReq = EXAM_TRACKS[trackId].passingPercentage;
       res.status(403).json({
-        error: `Mock Test ${num} is locked. Score at least ${passReq}% in Mock Test ${num - 1} to unlock it.`,
+        error: `Mock Test ${num} (${qCount} Qs) is locked. Score at least ${passReq}% in Mock Test ${num - 1} (${qCount} Qs or 100 Qs) to unlock it.`,
       });
       return;
     }
@@ -394,10 +499,13 @@ testsRouter.get('/tests/:testId', requireAuth, (req: AuthenticatedRequest, res) 
   }
 
   const trackMeta = EXAM_TRACKS[row.track_id];
-  if (trackMeta?.mainsHub && !isMainsHubUnlocked(req.user!.id, trackMeta.mainsHub)) {
+  if (
+    trackMeta?.mainsHub &&
+    !isMainsHubUnlockedForLength(req.user!.id, trackMeta.mainsHub, row.question_count)
+  ) {
     const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
     res.status(403).json({
-      error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
+      error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} (${row.question_count} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
     });
     return;
   }
@@ -450,26 +558,19 @@ testsRouter.post('/tests/:testId/submit', requireAuth, (req: AuthenticatedReques
     }
 
     const trackMeta = EXAM_TRACKS[testRow.track_id];
-    if (trackMeta?.mainsHub && !isMainsHubUnlocked(userId, trackMeta.mainsHub)) {
+    if (
+      trackMeta?.mainsHub &&
+      !isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, testRow.question_count)
+    ) {
       const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
       res.status(403).json({
-        error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
+        error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} (${testRow.question_count} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
       });
       return;
     }
 
     const questions = JSON.parse(testRow.questions_json) as McqQuestion[];
     const score = evaluateAttempt(testRow.track_id, questions, answers);
-
-    const currentUnlocked = getUnlockedUpTo(userId, testRow.track_id);
-    let unlockedNextTest: number | null = null;
-
-    if (score.passed && testRow.test_number === currentUnlocked && testRow.test_number < 10) {
-      unlockedNextTest = testRow.test_number + 1;
-      db.prepare(
-        `UPDATE track_progress SET unlocked_up_to = ?, updated_at = ? WHERE user_id = ? AND track_id = ?`
-      ).run(unlockedNextTest, new Date().toISOString(), userId, testRow.track_id);
-    }
 
     const submittedAt = new Date().toISOString();
     const insertResult = db
@@ -499,13 +600,14 @@ testsRouter.post('/tests/:testId/submit', requireAuth, (req: AuthenticatedReques
         score.scorePercentage,
         score.accuracyPercentage,
         score.passed ? 1 : 0,
-        unlockedNextTest,
+        null,
         JSON.stringify(score.subjectBreakdown),
         Math.max(0, Math.round(timeTakenSeconds)),
         submittedAt
       );
 
     const attemptId = Number(insertResult.lastInsertRowid);
+    let unlockedNextTest: number | null = null;
     let unlockedMainsHub: {
       id: string;
       title: string;
@@ -513,14 +615,22 @@ testsRouter.post('/tests/:testId/submit', requireAuth, (req: AuthenticatedReques
     } | null = null;
 
     if (score.passed) {
-      const newlyUnlockedHubId = unlockMainsHubForPrelimsPass(
+      const passRes = recordLengthSyncedPass(
         userId,
         testRow.track_id,
         testRow.test_number,
+        testRow.question_count,
         attemptId
       );
-      if (newlyUnlockedHubId) {
-        const hubMeta = MAINS_HUB_META[newlyUnlockedHubId];
+      unlockedNextTest = passRes.unlockedNextTest;
+      if (unlockedNextTest !== null) {
+        db.prepare(`UPDATE test_attempts SET unlocked_next_test = ? WHERE id = ?`).run(
+          unlockedNextTest,
+          attemptId
+        );
+      }
+      if (passRes.unlockedMainsHub) {
+        const hubMeta = MAINS_HUB_META[passRes.unlockedMainsHub];
         unlockedMainsHub = {
           id: hubMeta.id,
           title: hubMeta.title,

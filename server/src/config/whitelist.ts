@@ -10,9 +10,16 @@ const FIXED_CREDENTIAL_HASHES: Record<string, string> = {
   '+918767839834': 'c36afcdf9a2e2ed5b78a7671b8e4a0c6ee3aa6fb7976dd5a69dab2f13e78c11d',
 };
 
-const DEFAULT_MEMBER_NAMES: Record<string, string> = {
-  '+917350170707': 'Kartik',
-  '+918767839834': 'Yash',
+const PHONE_HASH_PREFIX = 'mpsc-phone-v1';
+
+const PHONE_HASH_TO_ID: Record<string, number> = {
+  ad1826b6551468d0fa7c1122bca45c32c60877c230cfb00a2602b62926033727: 1,
+  '2bbadaf89b58c899a614161570444b230c5217aca13f4919e67977155a9b8f77': 2,
+};
+
+const DEFAULT_MEMBER_NAMES: Record<number, string> = {
+  1: 'Member 1',
+  2: 'Member 2',
 };
 
 const K = [
@@ -108,6 +115,13 @@ export function verifyFixedCredential(normalizedPhone: string, password: string)
   return diff === 0;
 }
 
+export function getWhitelistedMemberId(normalizedPhone: string): number | null {
+  if (!normalizedPhone) return null;
+  const h = sha256Hex(`${PHONE_HASH_PREFIX}:${normalizedPhone}`);
+  return PHONE_HASH_TO_ID[h] ?? null;
+}
+
 export function getDefaultDisplayName(normalizedPhone: string): string {
-  return DEFAULT_MEMBER_NAMES[normalizedPhone] ?? 'MPSC Aspirant';
+  const id = getWhitelistedMemberId(normalizedPhone);
+  return id ? DEFAULT_MEMBER_NAMES[id] ?? 'MPSC Aspirant' : 'MPSC Aspirant';
 }

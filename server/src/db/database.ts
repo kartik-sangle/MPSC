@@ -2,14 +2,35 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { env } from '../config/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.resolve(__dirname, '../../data');
+const serverRoot = path.resolve(__dirname, '../..');
+
+function resolveSqlitePath(): string {
+  if (env.databaseUrl.startsWith('file:')) {
+    const rawFile = env.databaseUrl.slice(5);
+    return path.isAbsolute(rawFile) ? rawFile : path.resolve(serverRoot, rawFile);
+  }
+  if (env.databaseUrl && !env.databaseUrl.startsWith('file:')) {
+    console.warn(
+      '[DB] Non-file DATABASE_URL configured; falling back to persistent SQLite storage until external driver is attached.'
+    );
+  }
+  if (env.sqliteDbPath) {
+    return path.isAbsolute(env.sqliteDbPath)
+      ? env.sqliteDbPath
+      : path.resolve(serverRoot, env.sqliteDbPath);
+  }
+  return path.resolve(serverRoot, './data/mpsc.db');
+}
+
+const dbPath = resolveSqlitePath();
+const dataDir = path.dirname(dbPath);
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-const dbPath = path.join(dataDir, 'mpsc.db');
 export const db = new DatabaseSync(dbPath);
 
 export function initDatabase(): void {
@@ -55,6 +76,27 @@ export function initDatabase(): void {
       unlocked_by_attempt_id INTEGER,
       unlocked_at TEXT,
       PRIMARY KEY (user_id, hub_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS track_length_progress (
+      user_id INTEGER NOT NULL,
+      track_id TEXT NOT NULL,
+      question_count INTEGER NOT NULL,
+      unlocked_up_to INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, track_id, question_count),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS mains_hub_length_unlocks (
+      user_id INTEGER NOT NULL,
+      hub_id TEXT NOT NULL,
+      question_count INTEGER NOT NULL,
+      unlocked INTEGER NOT NULL DEFAULT 0,
+      unlocked_by_attempt_id INTEGER,
+      unlocked_at TEXT,
+      PRIMARY KEY (user_id, hub_id, question_count),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 

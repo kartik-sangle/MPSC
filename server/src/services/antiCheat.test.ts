@@ -10,6 +10,7 @@ import { randomizeQuestionsAndOptions } from './questionRandomizer.ts';
 import { buildFallbackQuestions } from '../data/fallbackQuestions.ts';
 import { allocateSubjectCounts, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.ts';
 import { buildBatchedSlices, GEMINI_MODEL_CHAIN } from './geminiService.ts';
+import { expandUnlockedLengthsFromPass } from './unlockService.ts';
 
 describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
   it('normalizes and enforces the strict 2-user mobile whitelist', () => {
@@ -95,5 +96,12 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
     assert.equal(batches100.length, 2);
     assert.equal(batches100[0].reduce((s, i) => s + i.count, 0), 50);
     assert.equal(batches100[1].reduce((s, i) => s + i.count, 0), 50);
+  });
+
+  it('unlocks length-synced progression (25 -> 25, 50 -> 50, 100 -> all)', () => {
+    assert.deepEqual(expandUnlockedLengthsFromPass(25), [25]);
+    assert.deepEqual(expandUnlockedLengthsFromPass(50), [50]);
+    assert.deepEqual(expandUnlockedLengthsFromPass(100), [25, 50, 100, 150]);
+    assert.deepEqual(expandUnlockedLengthsFromPass(150), [25, 50, 100, 150]);
   });
 });

@@ -3,6 +3,7 @@ import mainsBlueprint from '../../../backend/data/mpsc_mains_talathi_technical_b
 import {
   ACCESS_RESTRICTED_MESSAGE,
   getDefaultDisplayName,
+  getWhitelistedMemberId,
   verifyFixedCredential,
 } from '../../../server/src/config/whitelist.ts';
 import { buildFallbackQuestionsFromCounts } from '../../../server/src/data/fallbackQuestionsCore.ts';
@@ -27,12 +28,8 @@ import type {
   TrickCardItem,
   TrickSubjectId,
   User,
+  UserProgressPayload,
 } from '../types';
-
-const ALLOWED_PHONES = new Map<string, number>([
-  ['+917350170707', 1],
-  ['+918767839834', 2],
-]);
 
 const STATE_KEY = 'minus025_standalone_state_v1';
 const SESSION_TOKEN_KEY = 'mpsc_jwt_token';
@@ -183,7 +180,7 @@ function decodeStaticToken(token: string | null): User | null {
 function getCurrentStaticUser(): User {
   const token = localStorage.getItem(SESSION_TOKEN_KEY);
   const user = decodeStaticToken(token);
-  if (!user || !ALLOWED_PHONES.has(user.phone)) {
+  if (!user || getWhitelistedMemberId(user.phone) === null) {
     throw new Error('Authentication required');
   }
   return user;
@@ -350,23 +347,71 @@ function allocateSubjectCountsClient(
   return result;
 }
 
+function expandUnlockedLengthsClient(qCount: number): number[] {
+  if (qCount >= 100) return [25, 50, 100, 150];
+  if (qCount === 50) return [50];
+  return [25];
+}
+
+function getTrackLengthChoicesClient(trackId: ExamTrackId): number[] {
+  return BASE_TRACK_META[trackId]?.defaultQuestionCount === 150
+    ? [25, 50, 100, 150]
+    : [25, 50, 100];
+}
+
+function getUnlockedByLengthClient(
+  state: StandaloneState,
+  userId: number,
+  trackId: ExamTrackId
+): Record<number, number> {
+  const lengths = getTrackLengthChoicesClient(trackId);
+  const map: Record<number, number> = {};
+  for (const len of lengths) map[len] = 1;
+
+  for (const a of state.attempts) {
+    if (a.userId !== userId || a.trackId !== trackId || !a.score.passed) continue;
+    const nextTest = Math.min(10, a.testNumber + 1);
+    for (const len of expandUnlockedLengthsClient(a.questionCount)) {
+      if (lengths.includes(len)) {
+        map[len] = Math.max(map[len] ?? 1, nextTest);
+      }
+    }
+  }
+  return map;
+}
+
+function getMainsHubUnlocksByLengthClient(
+  state: StandaloneState,
+  userId: number,
+  hubId: MainsHubId
+): Record<number, boolean> {
+  const map: Record<number, boolean> = { 25: false, 50: false, 100: false, 150: false };
+  const reqPrelims = MAINS_HUB_META[hubId].requiredPrelimsTrackId;
+  for (const a of state.attempts) {
+    if (a.userId === userId && a.trackId === reqPrelims && a.testNumber >= 1 && a.score.passed) {
+      for (const len of expandUnlockedLengthsClient(a.questionCount)) {
+        map[len] = true;
+      }
+    }
+  }
+  return map;
+}
+
 function getMainsHubStatusesClient(state: StandaloneState, userId: number): MainsHubStatusMap {
+  const buildEntry = (hubId: MainsHubId) => {
+    const unlockedByLength = getMainsHubUnlocksByLengthClient(state, userId, hubId);
+    const unlocked = Object.values(unlockedByLength).some(Boolean);
+    return {
+      ...MAINS_HUB_META[hubId],
+      unlocked,
+      unlockedByLength,
+      unlockedAt: state.mainsHubUnlockedAt[`${userId}:${hubId}`] ?? null,
+    };
+  };
   return {
-    group_c_mains: {
-      ...MAINS_HUB_META.group_c_mains,
-      unlocked: Boolean(state.mainsHubUnlockedAt[`${userId}:group_c_mains`]),
-      unlockedAt: state.mainsHubUnlockedAt[`${userId}:group_c_mains`] ?? null,
-    },
-    group_b_mains: {
-      ...MAINS_HUB_META.group_b_mains,
-      unlocked: Boolean(state.mainsHubUnlockedAt[`${userId}:group_b_mains`]),
-      unlockedAt: state.mainsHubUnlockedAt[`${userId}:group_b_mains`] ?? null,
-    },
-    rajya_seva_mains: {
-      ...MAINS_HUB_META.rajya_seva_mains,
-      unlocked: Boolean(state.mainsHubUnlockedAt[`${userId}:rajya_seva_mains`]),
-      unlockedAt: state.mainsHubUnlockedAt[`${userId}:rajya_seva_mains`] ?? null,
-    },
+    group_c_mains: buildEntry('group_c_mains'),
+    group_b_mains: buildEntry('group_b_mains'),
+    rajya_seva_mains: buildEntry('rajya_seva_mains'),
   };
 }
 
@@ -416,7 +461,8 @@ export const staticApi = {
         'कृपया वैध १०-अंकी भारतीय मोबाईल क्रमांक (+91) प्रविष्ट करा. (Enter a valid 10-digit Indian mobile number.)'
       );
     }
-    if (!ALLOWED_PHONES.has(phone)) {
+    const userId = getWhitelistedMemberId(phone);
+    if (userId === null) {
       throw new Error(ACCESS_RESTRICTED_MESSAGE);
     }
 
@@ -429,7 +475,6 @@ export const staticApi = {
 
     const state = loadState();
     const existing = state.users[phone];
-    const userId = ALLOWED_PHONES.get(phone)!;
     const isSignup = (payload.mode ?? payload.purpose) === 'signup';
     const cleanInputName = (payload.fullName || '').trim();
     const resolvedName =
@@ -484,7 +529,7 @@ export const staticApi = {
 
   async me() {
     const user = decodeStaticToken(localStorage.getItem(SESSION_TOKEN_KEY));
-    if (!user || !ALLOWED_PHONES.has(user.phone)) {
+    if (!user || getWhitelistedMemberId(user.phone) === null) {
       return { user: null };
     }
     return { user };
@@ -497,7 +542,9 @@ export const staticApi = {
     const tracks: ExamTrack[] = (Object.keys(BASE_TRACK_META) as ExamTrackId[]).map(
       (trackId) => {
         const meta = BASE_TRACK_META[trackId];
-        const unlockedUpTo = state.unlockedUpTo[`${user.id}:${trackId}`] ?? 1;
+        const lengths = getTrackLengthChoicesClient(trackId);
+        const unlockedUpToByLength = getUnlockedByLengthClient(state, user.id, trackId);
+        const unlockedUpTo = Math.max(...Object.values(unlockedUpToByLength), 1);
         const trackAttempts = state.attempts.filter(
           (a) => a.userId === user.id && a.trackId === trackId
         );
@@ -517,6 +564,34 @@ export const staticApi = {
           );
           const latest = matchingAttempts[0] ?? null;
 
+          const byLength: ExamTrack['mockTests'][number]['byLength'] = {};
+          for (const len of lengths) {
+            const lenAttempts = matchingAttempts.filter((a) => a.questionCount === len);
+            const lenBest = lenAttempts.reduce<StoredAttemptRecord | null>(
+              (best, cur) =>
+                !best || cur.score.scorePercentage > best.score.scorePercentage ? cur : best,
+              null
+            );
+            const lenLatest = lenAttempts[0] ?? null;
+            byLength[len] = {
+              unlocked: testNumber <= (unlockedUpToByLength[len] ?? 1),
+              passed: lenAttempts.some((a) => a.score.passed),
+              attemptCount: lenAttempts.length,
+              bestScorePercentage: lenBest ? lenBest.score.scorePercentage : null,
+              latestAttempt: lenLatest
+                ? {
+                    attemptId: lenLatest.attemptId,
+                    finalScore: lenLatest.score.finalScore,
+                    maxScore: lenLatest.score.maxScore,
+                    scorePercentage: lenLatest.score.scorePercentage,
+                    accuracyPercentage: lenLatest.score.accuracyPercentage,
+                    passed: lenLatest.score.passed,
+                    submittedAt: lenLatest.submittedAt,
+                  }
+                : null,
+            };
+          }
+
           return {
             testNumber,
             difficultyTier: tierInfo,
@@ -535,6 +610,7 @@ export const staticApi = {
                   submittedAt: latest.submittedAt,
                 }
               : null,
+            byLength,
             cachedLengths: cachedTests
               .filter((c) => c.testNumber === testNumber)
               .map((c) => ({
@@ -548,6 +624,7 @@ export const staticApi = {
         return {
           ...meta,
           unlockedUpTo,
+          unlockedUpToByLength,
           passedCount: mockTests.filter((m) => m.passed).length,
           mockTests,
         };
@@ -558,6 +635,50 @@ export const staticApi = {
       tracks,
       descriptiveTrack: DESCRIPTIVE_TRACK,
       mainsHubStatus: getMainsHubStatusesClient(state, user.id),
+    };
+  },
+
+  async getUserProgress(): Promise<UserProgressPayload> {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const { tracks, descriptiveTrack, mainsHubStatus } = await this.getTracks();
+    const userAttempts = state.attempts
+      .filter((a) => a.userId === user.id)
+      .sort((a, b) => b.attemptId - a.attemptId);
+
+    const highestScores: Record<string, number> = {};
+    for (const a of userAttempts) {
+      const key = `${a.trackId}:${a.testNumber}:${a.questionCount}`;
+      highestScores[key] = Math.max(highestScores[key] ?? -Infinity, a.score.scorePercentage);
+    }
+
+    return {
+      user,
+      tracks,
+      descriptiveTrack,
+      mainsHubStatus,
+      attempts: userAttempts.map((a) => ({
+        attemptId: a.attemptId,
+        trackId: a.trackId,
+        testNumber: a.testNumber,
+        questionCount: a.questionCount,
+        finalScore: a.score.finalScore,
+        maxScore: a.score.maxScore,
+        scorePercentage: a.score.scorePercentage,
+        accuracyPercentage: a.score.accuracyPercentage,
+        passed: a.score.passed,
+        timeTakenSeconds: a.timeTakenSeconds,
+        submittedAt: a.submittedAt,
+      })),
+      highestScores,
+      unlockedByLength: Object.fromEntries(
+        tracks.map((t) => [t.id, t.unlockedUpToByLength ?? { 25: 1, 50: 1, 100: 1 }])
+      ),
+      mainsHubUnlocksByLength: {
+        group_c_mains: mainsHubStatus.group_c_mains.unlockedByLength ?? {},
+        group_b_mains: mainsHubStatus.group_b_mains.unlockedByLength ?? {},
+        rajya_seva_mains: mainsHubStatus.rajya_seva_mains.unlockedByLength ?? {},
+      },
     };
   },
 
@@ -572,15 +693,21 @@ export const staticApi = {
     const meta = BASE_TRACK_META[payload.trackId];
     if (!meta) throw new Error('Invalid exam track.');
 
-    if (meta.mainsHub && !state.mainsHubUnlockedAt[`${user.id}:${meta.mainsHub}`]) {
-      throw new Error(
-        `Complete ${MAINS_HUB_META[meta.mainsHub].requiredPrelimsLabel} Mock Test 1 (≥40%) to unlock Start Test.`
-      );
+    if (meta.mainsHub) {
+      const hubByLen = getMainsHubUnlocksByLengthClient(state, user.id, meta.mainsHub);
+      if (!hubByLen[payload.questionCount]) {
+        throw new Error(
+          `Complete ${MAINS_HUB_META[meta.mainsHub].requiredPrelimsLabel} (${payload.questionCount} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock Start Test.`
+        );
+      }
     }
 
-    const unlockedUpTo = state.unlockedUpTo[`${user.id}:${payload.trackId}`] ?? 1;
+    const unlockedMap = getUnlockedByLengthClient(state, user.id, payload.trackId);
+    const unlockedUpTo = unlockedMap[payload.questionCount] ?? 1;
     if (payload.testNumber > unlockedUpTo) {
-      throw new Error(`Pass Mock Test ${payload.testNumber - 1} (≥40%) first to unlock.`);
+      throw new Error(
+        `Pass Mock Test ${payload.testNumber - 1} (${payload.questionCount} Qs or 100 Qs, ≥40%) first to unlock.`
+      );
     }
 
     const cacheKey = `${user.id}:${payload.trackId}:${payload.testNumber}:${payload.questionCount}`;
@@ -750,19 +877,27 @@ export const staticApi = {
     let unlockedMainsHub: AttemptResult['unlockedMainsHub'] = null;
 
     if (passed) {
-      const prevUnlocked = state.unlockedUpTo[`${user.id}:${mock.trackId}`] ?? 1;
-      if (mock.testNumber >= prevUnlocked && mock.testNumber < 10) {
+      const prevByLen = getUnlockedByLengthClient(state, user.id, mock.trackId);
+      const prevForLen = prevByLen[mock.questionCount] ?? 1;
+      if (mock.testNumber >= prevForLen && mock.testNumber < 10) {
         unlockedNextTest = mock.testNumber + 1;
-        state.unlockedUpTo[`${user.id}:${mock.trackId}`] = unlockedNextTest;
       }
+      state.unlockedUpTo[`${user.id}:${mock.trackId}`] = Math.max(
+        state.unlockedUpTo[`${user.id}:${mock.trackId}`] ?? 1,
+        Math.min(10, mock.testNumber + 1)
+      );
       const targetHub = PRELIMS_TO_MAINS_HUB[mock.trackId];
-      if (targetHub && mock.testNumber === 1 && !state.mainsHubUnlockedAt[`${user.id}:${targetHub}`]) {
-        state.mainsHubUnlockedAt[`${user.id}:${targetHub}`] = now;
-        unlockedMainsHub = {
-          id: targetHub,
-          title: MAINS_HUB_META[targetHub].title,
-          marathiTitle: MAINS_HUB_META[targetHub].marathiTitle,
-        };
+      if (targetHub && mock.testNumber >= 1) {
+        const hubByLen = getMainsHubUnlocksByLengthClient(state, user.id, targetHub);
+        if (!hubByLen[mock.questionCount]) {
+          state.mainsHubUnlockedAt[`${user.id}:${targetHub}`] =
+            state.mainsHubUnlockedAt[`${user.id}:${targetHub}`] ?? now;
+          unlockedMainsHub = {
+            id: targetHub,
+            title: MAINS_HUB_META[targetHub].title,
+            marathiTitle: MAINS_HUB_META[targetHub].marathiTitle,
+          };
+        }
       }
     }
 

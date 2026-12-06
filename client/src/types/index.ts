@@ -74,6 +74,22 @@ export interface SubjectWeightage {
   pyqTrendNote: string;
 }
 
+export interface MockTestLengthProgress {
+  unlocked: boolean;
+  passed: boolean;
+  attemptCount: number;
+  bestScorePercentage: number | null;
+  latestAttempt: {
+    attemptId: number;
+    finalScore: number;
+    maxScore: number;
+    scorePercentage: number;
+    accuracyPercentage: number;
+    passed: boolean;
+    submittedAt: string;
+  } | null;
+}
+
 export interface MockTestSummary {
   testNumber: number;
   difficultyTier: DifficultyTierInfo;
@@ -90,6 +106,7 @@ export interface MockTestSummary {
     passed: boolean;
     submittedAt: string;
   } | null;
+  byLength?: Record<number, MockTestLengthProgress>;
   cachedLengths: {
     testId: string;
     questionCount: number;
@@ -116,6 +133,7 @@ export interface ExamTrack {
   examPatternNote: string;
   subjects: SubjectWeightage[];
   unlockedUpTo: number;
+  unlockedUpToByLength?: Record<number, number>;
   passedCount: number;
   mockTests: MockTestSummary[];
 }
@@ -128,10 +146,34 @@ export interface MainsHubStatusItem {
   requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva';
   requiredPrelimsLabel: string;
   unlocked: boolean;
+  unlockedByLength?: Record<number, boolean>;
   unlockedAt: string | null;
 }
 
 export type MainsHubStatusMap = Record<MainsHubId, MainsHubStatusItem>;
+
+export interface UserProgressPayload {
+  user: User;
+  tracks: ExamTrack[];
+  descriptiveTrack: DescriptiveTrackMeta;
+  mainsHubStatus: MainsHubStatusMap;
+  attempts: {
+    attemptId: number;
+    trackId: ExamTrackId;
+    testNumber: number;
+    questionCount: number;
+    finalScore: number;
+    maxScore: number;
+    scorePercentage: number;
+    accuracyPercentage: number;
+    passed: boolean;
+    timeTakenSeconds: number;
+    submittedAt: string;
+  }[];
+  highestScores: Record<string, number>;
+  unlockedByLength: Record<string, Record<number, number>>;
+  mainsHubUnlocksByLength: Record<MainsHubId, Record<number, boolean>>;
+}
 
 export interface DescriptivePaperInfo {
   id: DescriptivePaperId;

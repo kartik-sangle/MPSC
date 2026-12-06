@@ -370,9 +370,9 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
       )}
 
       {/* Main CBT Workspace */}
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-5 lg:grid-cols-12">
         {/* Question Card */}
-        <section className="flex flex-col justify-between rounded-xl border border-[#E4DCCF] bg-[#FFFFFF] p-5 dark:border-[#333333] dark:bg-[#222222] sm:p-7 lg:col-span-8">
+        <section className="flex flex-col justify-between rounded-xl border border-[#E4DCCF] bg-[#FFFFFF] p-4 pb-0 dark:border-[#333333] dark:bg-[#222222] sm:p-6 sm:pb-0 lg:col-span-8 lg:p-7">
           <div>
             {/* Question Metadata */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DCCF] pb-4 dark:border-[#333333]">
@@ -403,7 +403,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             {/* Question Stem */}
             <div
               data-testid="cbt-question-text"
-              className={`mt-5 whitespace-pre-line text-base font-medium leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] sm:text-[17px] ${
+              className={`mt-5 whitespace-pre-line text-[15px] font-medium leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] sm:text-[17px] ${
                 isMr ? 'font-marathi' : ''
               }`}
             >
@@ -411,7 +411,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             </div>
 
             {/* 4 Options */}
-            <div className="mt-6 space-y-3">
+            <div className="mt-5 space-y-3 sm:mt-6">
               {currentQuestion.options[language].map((optText, idx) => {
                 const isSelected = selectedOption === idx;
                 return (
@@ -420,7 +420,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                     type="button"
                     data-testid={`cbt-option-${idx}`}
                     onClick={() => selectOption(idx)}
-                    className={`flex w-full items-start gap-3.5 rounded-lg border p-4 text-left transition ${
+                    className={`flex min-h-[44px] w-full items-start gap-3 rounded-lg border p-3.5 text-left transition sm:gap-3.5 sm:p-4 ${
                       isSelected
                         ? 'border-[#002B5B] bg-[#002B5B]/6 ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#C84B31]/15 dark:ring-[#C84B31]'
                         : 'border-[#E4DCCF] bg-[#F9F5EB]/45 hover:border-[#002B5B]/60 hover:bg-[#F9F5EB] dark:border-[#333333] dark:bg-[#161616]/50 dark:hover:border-[#C84B31]/60'
@@ -448,14 +448,14 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             </div>
           </div>
 
-          {/* CBT Action Footer */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DCCF] pt-5 dark:border-[#333333]">
-            <div className="flex flex-wrap items-center gap-2">
+          {/* CBT Action Footer — Sticky Bottom Bar on Mobile (<1024px) */}
+          <div className="safe-bottom sticky bottom-0 z-30 -mx-4 mt-6 flex flex-col gap-2.5 rounded-b-xl border-t border-[#E4DCCF] bg-[#FFFFFF]/95 px-4 py-3 backdrop-blur-md dark:border-[#333333] dark:bg-[#222222]/95 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:mt-8 lg:flex-row lg:items-center lg:justify-between lg:bg-transparent lg:px-0 lg:py-0 lg:pt-5 lg:backdrop-blur-none">
+            <div className="flex items-center justify-between gap-2 lg:justify-start">
               <button
                 type="button"
                 onClick={handleMarkForReviewAndNext}
                 data-testid="cbt-mark-review-btn"
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition lg:min-h-0 lg:px-3.5 lg:py-2 ${
                   isMr ? 'font-marathi leading-none' : ''
                 } ${
                   isCurrentMarked
@@ -472,7 +472,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 onClick={handleClearResponse}
                 data-testid="cbt-clear-btn"
                 disabled={selectedOption === null}
-                className={`threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-40 ${
+                className={`threeui-tideform-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-40 lg:min-h-0 lg:px-3.5 lg:py-2 ${
                   isMr ? 'font-marathi leading-none' : ''
                 }`}
               >
@@ -481,13 +481,13 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-3 items-center gap-2 lg:flex">
               <button
                 type="button"
                 onClick={handlePrevious}
                 data-testid="cbt-prev-btn"
                 disabled={currentIndex === 0}
-                className={`threeui-tideform-btn inline-flex items-center gap-1 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-40 ${
+                className={`threeui-tideform-btn inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-40 lg:min-h-0 lg:px-3.5 ${
                   isMr ? 'font-marathi leading-none' : ''
                 }`}
               >
@@ -497,10 +497,22 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
 
               <button
                 type="button"
+                onClick={() => setMobilePaletteOpen(true)}
+                data-testid="cbt-sticky-palette-btn"
+                className={`threeui-tideform-btn inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold lg:hidden ${
+                  isMr ? 'font-marathi leading-none' : ''
+                }`}
+              >
+                <Grid className="h-4 w-4" />
+                <span>{t.palette}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleSaveAndNext}
                 data-testid="cbt-next-btn"
                 disabled={currentIndex === session.questions.length - 1}
-                className={`threeui-keycap-primary inline-flex items-center gap-1 rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-40 ${
+                className={`threeui-keycap-primary inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg px-3.5 py-2 text-xs font-bold disabled:opacity-40 lg:min-h-0 lg:px-4 ${
                   isMr ? 'font-marathi leading-none' : ''
                 }`}
               >

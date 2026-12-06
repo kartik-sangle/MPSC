@@ -229,7 +229,9 @@ export function Dashboard({
   if (!activeTrack) return null;
 
   const activeHubInfo = mainsHubStatus?.[activeMainsHub];
-  const isActiveHubUnlocked = Boolean(activeHubInfo?.unlocked);
+  const isActiveHubUnlocked = Boolean(
+    activeHubInfo?.unlockedByLength?.[questionCount] ?? activeHubInfo?.unlocked
+  );
 
   const handleJumpToPrelims = (prelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva') => {
     setStageTab('prelims');
@@ -270,13 +272,13 @@ export function Dashboard({
     return (
       <section
         data-testid="mock-series-panel"
-        className="paper-card rounded-xl p-5 sm:p-6"
+        className="paper-card rounded-xl p-4 sm:p-6"
       >
-        <div className="flex flex-col justify-between gap-4 border-b border-[#E4DCCF] pb-5 dark:border-[#333333] lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#E4DCCF] pb-4 dark:border-[#333333] sm:pb-5 lg:flex-row lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2
-                className={`text-xl font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
+                className={`text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA] sm:text-xl ${
                   isMr ? 'font-marathi' : 'font-display'
                 }`}
               >
@@ -291,7 +293,7 @@ export function Dashboard({
               </span>
             </div>
             <p
-              className={`mt-1 text-xs text-[#57534E] dark:text-[#A89F91] ${
+              className={`mt-1 hidden text-xs text-[#57534E] dark:text-[#A89F91] sm:block ${
                 isMr ? 'font-marathi' : 'font-mono-tabular'
               }`}
             >
@@ -300,7 +302,7 @@ export function Dashboard({
             {track.postBadge && (
               <div
                 data-testid="post-exam-info-badge"
-                className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]"
+                className="mt-2 hidden items-center gap-1.5 rounded-md border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] sm:inline-flex"
               >
                 <Award className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
                 <span>{track.postBadge}</span>
@@ -320,7 +322,7 @@ export function Dashboard({
                   type="button"
                   data-testid={`qcount-${len}`}
                   onClick={() => onChangeQuestionCount(len)}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                  className={`min-h-[44px] rounded-md px-3 py-1 text-xs font-semibold transition sm:min-h-0 ${
                     isMr ? 'font-marathi' : 'font-mono-tabular'
                   } ${
                     questionCount === len
@@ -328,12 +330,16 @@ export function Dashboard({
                       : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
                   }`}
                 >
-                  {t.questionsShort(len)} {len === track.defaultQuestionCount ? t.officialTag : ''}
+                  {t.questionsShort(len)}
+                  <span className="hidden sm:inline">
+                    {' '}
+                    {len === track.defaultQuestionCount ? t.officialTag : ''}
+                  </span>
                 </button>
               ))}
             </div>
             <span
-              className={`inline-flex items-center gap-1 rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1.5 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] ${
+              className={`hidden items-center gap-1 rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1.5 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] sm:inline-flex ${
                 isMr ? 'font-marathi' : 'font-mono-tabular'
               }`}
             >
@@ -343,8 +349,8 @@ export function Dashboard({
           </div>
         </div>
 
-        {/* 10 Progressive Mock Tests Grid */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {/* 10 Progressive Mock Tests Grid (1 col mobile, 2 cols desktop) */}
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-6 sm:grid-cols-2">
           {track.mockTests.map((mt) => {
             const isStarting = startingTestKey === `${track.id}-${mt.testNumber}`;
             const cachedForLen = mt.cachedLengths.find(
@@ -352,10 +358,17 @@ export function Dashboard({
             );
             const bandColor = getTierBadgeColor(mt.testNumber);
 
-            const canStart = (!isMainsStage || hubUnlocked) && mt.unlocked;
+            const lenProg = mt.byLength?.[questionCount];
+            const testUnlocked = lenProg ? lenProg.unlocked : mt.unlocked;
+            const testPassed = lenProg ? lenProg.passed : mt.passed;
+            const testBestPct = lenProg ? lenProg.bestScorePercentage : mt.bestScorePercentage;
+            const testLatest = lenProg ? lenProg.latestAttempt : mt.latestAttempt;
+            const testAttemptsCount = lenProg ? lenProg.attemptCount : mt.attemptCount;
+
+            const canStart = (!isMainsStage || hubUnlocked) && testUnlocked;
             const lockTooltip = requiresPrelimsClear
               ? t.lockTooltipPrelims(hubCopy.requiredPrelimsLabel)
-              : !mt.unlocked
+              : !testUnlocked
               ? t.lockTooltipPrev(mt.testNumber - 1, track.passingPercentage)
               : undefined;
 
@@ -367,12 +380,12 @@ export function Dashboard({
               <div
                 key={mt.testNumber}
                 data-testid={`mock-test-card-${mt.testNumber}`}
-                className="flex flex-col justify-between rounded-xl border border-[#E4DCCF] bg-[#FFFFFF]/90 p-5 transition hover:border-[#002B5B]/50 dark:border-[#333333] dark:bg-[#222222]/90 dark:hover:border-[#C84B31]/60"
+                className="flex flex-col justify-between rounded-xl border border-[#E4DCCF] bg-[#FFFFFF]/90 p-4 transition hover:border-[#002B5B]/50 dark:border-[#333333] dark:bg-[#222222]/90 dark:hover:border-[#C84B31]/60 sm:p-5"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono-tabular flex h-8 w-8 items-center justify-center rounded-md border border-[#001A38] bg-[#002B5B] text-sm font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA]">
+                      <span className="font-mono-tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#001A38] bg-[#002B5B] text-sm font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA]">
                         {mt.testNumber}
                       </span>
                       <div>
@@ -388,14 +401,15 @@ export function Dashboard({
                             isMr ? 'font-marathi' : 'font-mono-tabular'
                           }`}
                         >
-                          {t.tierLabel(mt.testNumber)} • +{track.marksPerCorrect.toFixed(2)} / -
+                          +{track.marksPerCorrect.toFixed(2)} / -
                           {track.negativeMarksPerIncorrect.toFixed(2)}
+                          <span className="hidden sm:inline"> • {t.tierLabel(mt.testNumber)}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      {mt.passed ? (
+                      {testPassed ? (
                         <span
                           data-testid={`mock-test-passed-${mt.testNumber}`}
                           className={`inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] ${
@@ -403,9 +417,9 @@ export function Dashboard({
                           }`}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          {t.passedLabel(mt.bestScorePercentage)}
+                          {t.passedLabel(testBestPct)}
                         </span>
-                      ) : mt.unlocked && !requiresPrelimsClear ? (
+                      ) : testUnlocked && !requiresPrelimsClear ? (
                         <span
                           data-testid={`mock-test-unlocked-${mt.testNumber}`}
                           className={`inline-flex items-center gap-1 rounded border border-[#002B5B]/25 bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-bold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] ${
@@ -429,7 +443,7 @@ export function Dashboard({
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="mt-3 hidden flex-wrap items-center gap-2 sm:flex">
                     <span
                       className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${bandColor} ${
                         isMr ? 'font-marathi' : ''
@@ -446,7 +460,7 @@ export function Dashboard({
                   </div>
 
                   <p
-                    className={`mt-2 text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] ${
+                    className={`mt-2 hidden text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] sm:block ${
                       isMr ? 'font-marathi' : ''
                     }`}
                   >
@@ -454,39 +468,39 @@ export function Dashboard({
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4DCCF] pt-3.5 dark:border-[#333333]">
-                  {mt.latestAttempt ? (
+                <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E4DCCF] pt-3.5 dark:border-[#333333] sm:flex-row sm:items-center sm:justify-between">
+                  {testLatest ? (
                     <button
                       type="button"
-                      onClick={() => onViewAttempt(mt.latestAttempt!.attemptId)}
+                      onClick={() => onViewAttempt(testLatest.attemptId)}
                       className="font-mono-tabular inline-flex items-center gap-1 text-xs font-semibold text-[#002B5B] underline-offset-2 hover:underline dark:text-[#ECDBBA]"
                     >
                       <History className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
-                      {mt.latestAttempt.finalScore.toFixed(2)}/{mt.latestAttempt.maxScore} (
-                      {mt.latestAttempt.scorePercentage}%)
+                      {testLatest.finalScore.toFixed(2)}/{testLatest.maxScore} (
+                      {testLatest.scorePercentage}%)
                     </button>
                   ) : (
                     <span
-                      className={`text-xs text-[#57534E] dark:text-[#A89F91] ${
+                      className={`hidden text-xs text-[#57534E] dark:text-[#A89F91] sm:inline ${
                         isMr ? 'font-marathi' : ''
                       }`}
                     >
                       {requiresPrelimsClear
                         ? t.clearPrelimsMock1First
-                        : mt.unlocked
+                        : testUnlocked
                         ? t.readyToAttempt
                         : t.passPrevMock(mt.testNumber - 1, track.passingPercentage)}
                     </span>
                   )}
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
                     {canStart && cachedForLen && (
                       <button
                         type="button"
                         disabled={Boolean(startingTestKey)}
                         onClick={() => onStartTest(track.id, mt.testNumber, true)}
                         title="Regenerate fresh AI questions"
-                        className="threeui-tideform-btn inline-flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-50"
+                        className="threeui-tideform-btn inline-flex min-h-[44px] w-11 shrink-0 items-center justify-center rounded-lg disabled:opacity-50 sm:min-h-0 sm:h-8 sm:w-8"
                       >
                         <RefreshCw className={`h-3.5 w-3.5 ${isStarting ? 'animate-spin' : ''}`} />
                       </button>
@@ -499,7 +513,7 @@ export function Dashboard({
                       data-testid={`start-test-${mt.testNumber}`}
                       title={lockTooltip}
                       onClick={() => onStartTest(track.id, mt.testNumber, false)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold ${
+                      className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold sm:min-h-0 sm:flex-initial ${
                         canStart
                           ? 'threeui-keycap-primary disabled:opacity-60'
                           : 'threeui-keycap-locked'
@@ -515,7 +529,7 @@ export function Dashboard({
                           <span className={isMr ? 'font-marathi leading-none' : ''}>
                             {isStarting
                               ? t.preparing
-                              : mt.attemptCount > 0
+                              : testAttemptsCount > 0
                               ? t.retakeTest
                               : t.startTest}
                           </span>
@@ -542,7 +556,7 @@ export function Dashboard({
   const activeHubCopy = MAINS_HUB_COPY[activeMainsHub][language];
 
   return (
-    <main className="safe-bottom mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <main className="safe-bottom mx-auto max-w-7xl space-y-4 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
       {error && (
         <div className="rounded-xl border border-[#EA5455]/50 bg-[#EA5455]/10 px-4 py-3 text-sm font-medium text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/15 dark:text-[#ECDBBA]">
           {error}
@@ -555,14 +569,14 @@ export function Dashboard({
           <div>
             <h1
               data-testid="dashboard-hero-title"
-              className={`text-2xl font-bold tracking-tight text-[#002B5B] dark:text-[#ECDBBA] ${
+              className={`text-xl font-bold tracking-tight text-[#002B5B] dark:text-[#ECDBBA] sm:text-2xl ${
                 isMr ? 'font-marathi' : 'font-display'
               }`}
             >
               {t.heroTitle}
             </h1>
             <p
-              className={`mt-1 text-sm text-[#57534E] dark:text-[#A89F91] ${
+              className={`mt-1 hidden text-sm text-[#57534E] dark:text-[#A89F91] sm:block ${
                 isMr ? 'font-marathi' : ''
               }`}
             >
@@ -575,7 +589,7 @@ export function Dashboard({
               type="button"
               onClick={onOpenTricks}
               data-testid="open-tricks-btn"
-              className="threeui-tideform-btn inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold"
+              className="threeui-tideform-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:min-h-0"
             >
               <Zap className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
               <span className={isMr ? 'font-marathi leading-none' : ''}>
@@ -587,7 +601,7 @@ export function Dashboard({
               type="button"
               onClick={onOpenPyqAnalyzer}
               data-testid="open-pyq-btn"
-              className="threeui-tideform-btn inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold"
+              className="threeui-tideform-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold sm:min-h-0"
             >
               <FileSearch className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
               <span className={isMr ? 'font-marathi leading-none' : ''}>
@@ -609,7 +623,7 @@ export function Dashboard({
             aria-selected={stageTab === 'prelims'}
             data-testid="stage-tab-prelims"
             onClick={() => setStageTab('prelims')}
-            className={`font-marathi rounded-lg px-4 py-2 text-sm font-bold transition ${
+            className={`font-marathi min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold transition sm:min-h-0 ${
               stageTab === 'prelims'
                 ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
                 : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
@@ -623,7 +637,7 @@ export function Dashboard({
             aria-selected={stageTab === 'mains'}
             data-testid="stage-tab-mains"
             onClick={() => setStageTab('mains')}
-            className={`font-marathi rounded-lg px-4 py-2 text-sm font-bold transition ${
+            className={`font-marathi min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold transition sm:min-h-0 ${
               stageTab === 'mains'
                 ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
                 : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
@@ -633,9 +647,12 @@ export function Dashboard({
           </button>
         </div>
 
-        {/* STAGE 1: PRELIMS ONLY (3 Cards) */}
+        {/* STAGE 1: PRELIMS ONLY (3 Cards: 1-col mobile, 2-col tablet, 3-col desktop) */}
         {stageTab === 'prelims' && (
-          <div data-testid="prelims-stage-container" className="grid gap-4 md:grid-cols-3">
+          <div
+            data-testid="prelims-stage-container"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {PRELIMS_IDS.map((id) => {
               const track = trackById(id);
               if (!track) return null;
@@ -647,6 +664,13 @@ export function Dashboard({
                   ? mainsHubStatus?.group_b_mains
                   : mainsHubStatus?.rajya_seva_mains;
 
+              const unlockedForLen =
+                track.unlockedUpToByLength?.[questionCount] ?? track.unlockedUpTo;
+              const hubUnlockedForLen = Boolean(
+                correspondingHub?.unlockedByLength?.[questionCount] ??
+                  correspondingHub?.unlocked
+              );
+
               const pCopy =
                 PRELIMS_TRACK_COPY[id as 'group_c' | 'group_b' | 'rajya_seva'][language];
 
@@ -656,7 +680,7 @@ export function Dashboard({
                   type="button"
                   data-testid={`track-card-${track.id}`}
                   onClick={() => onSelectTrack(track.id)}
-                  className={`flex flex-col justify-between rounded-xl border p-5 text-left transition ${
+                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition sm:p-5 ${
                     selected
                       ? 'border-[#002B5B] bg-white ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#222222] dark:ring-[#C84B31]'
                       : 'border-[#E4DCCF] bg-white/80 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/80 dark:hover:border-[#C84B31]/60'
@@ -679,7 +703,7 @@ export function Dashboard({
                           isMr ? 'font-marathi' : 'font-mono-tabular'
                         }`}
                       >
-                        {t.unlockedCount(track.unlockedUpTo)}
+                        {t.unlockedCount(unlockedForLen)}
                       </span>
                     </div>
 
@@ -691,7 +715,7 @@ export function Dashboard({
                       {pCopy.title}
                     </h2>
                     <p
-                      className={`mt-1.5 text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] ${
+                      className={`mt-1.5 hidden text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] sm:block ${
                         isMr ? 'font-marathi' : ''
                       }`}
                     >
@@ -701,13 +725,13 @@ export function Dashboard({
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4DCCF] pt-3 text-[11px] dark:border-[#333333]">
                     <span
-                      className={`text-[#57534E] dark:text-[#A89F91] ${
+                      className={`hidden text-[#57534E] dark:text-[#A89F91] sm:inline ${
                         isMr ? 'font-marathi' : 'font-mono-tabular'
                       }`}
                     >
                       {t.questionsMins(track.defaultQuestionCount, track.defaultDurationMinutes)}
                     </span>
-                    {correspondingHub?.unlocked ? (
+                    {hubUnlockedForLen ? (
                       <span
                         className={`inline-flex items-center gap-1 font-bold text-[#1F6F50] dark:text-[#52A882] ${
                           isMr ? 'font-marathi' : ''
@@ -733,95 +757,135 @@ export function Dashboard({
           </div>
         )}
 
-        {/* STAGE 2: MAINS ONLY — 3 Hubs (Always Browsable, Only Start Test Button Locked Until Prelims Cleared) */}
+        {/* STAGE 2: MAINS ONLY — Length-Synced 25 | 50 | 100 Selector + 3 Hubs */}
         {stageTab === 'mains' && (
-          <div data-testid="mains-stage-container" className="grid gap-4 md:grid-cols-3">
-            {MAINS_HUB_ORDER.map((hubId) => {
-              const hub = mainsHubStatus?.[hubId];
-              if (!hub) return null;
-              const isSelected = activeMainsHub === hubId;
-              const hCopy = MAINS_HUB_COPY[hubId][language];
+          <div className="space-y-4">
+            <div
+              data-testid="mains-length-bar"
+              className="paper-card flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3"
+            >
+              <span
+                className={`text-xs font-semibold text-[#57534E] dark:text-[#A89F91] ${
+                  isMr ? 'font-marathi' : ''
+                }`}
+              >
+                {t.lengthLabel}
+              </span>
+              <div className="threeui-rocker inline-flex rounded-lg p-1">
+                {([25, 50, 100] as const).map((len) => (
+                  <button
+                    key={len}
+                    type="button"
+                    data-testid={`mains-qcount-${len}`}
+                    onClick={() => onChangeQuestionCount(len)}
+                    className={`min-h-[40px] rounded-md px-3 py-1 text-xs font-semibold transition sm:min-h-0 ${
+                      isMr ? 'font-marathi' : 'font-mono-tabular'
+                    } ${
+                      questionCount === len
+                        ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                        : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
+                    }`}
+                  >
+                    {t.questionsShort(len)}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              return (
-                <div
-                  key={hub.id}
-                  data-testid={`mains-hub-card-${hub.id}`}
-                  onClick={() => setActiveMainsHub(hub.id)}
-                  className={`flex cursor-pointer flex-col justify-between rounded-xl border p-5 transition ${
-                    isSelected
-                      ? 'border-[#002B5B] bg-white ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#222222] dark:ring-[#C84B31]'
-                      : 'border-[#E4DCCF] bg-white/80 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/80 dark:hover:border-[#C84B31]/60'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      {hub.unlocked ? (
-                        <span
-                          data-testid={`mains-hub-unlocked-${hub.id}`}
-                          className={`inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] ${
-                            isMr ? 'font-marathi' : ''
-                          }`}
-                        >
-                          <Unlock className="h-3 w-3" />
-                          {t.unlockedBadge}
-                        </span>
-                      ) : (
-                        <span
-                          data-testid={`mains-hub-locked-${hub.id}`}
-                          className={`inline-flex items-center gap-1 rounded border border-[#EA5455]/35 bg-[#EA5455]/10 px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#C84B31]/45 dark:bg-[#C84B31]/20 dark:text-[#C84B31] ${
-                            isMr ? 'font-marathi' : ''
-                          }`}
-                        >
-                          <Lock className="h-3 w-3" />
-                          {t.clearReqBadge(hCopy.requiredPrelimsLabel)}
-                        </span>
-                      )}
-                    </div>
+            <div
+              data-testid="mains-stage-container"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {MAINS_HUB_ORDER.map((hubId) => {
+                const hub = mainsHubStatus?.[hubId];
+                if (!hub) return null;
+                const isSelected = activeMainsHub === hubId;
+                const hCopy = MAINS_HUB_COPY[hubId][language];
+                const hubUnlockedForLen = Boolean(
+                  hub.unlockedByLength?.[questionCount] ?? hub.unlocked
+                );
 
-                    <h2
-                      className={`mt-3 text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
-                        isMr ? 'font-marathi' : 'font-display'
-                      }`}
-                    >
-                      {hCopy.title}
-                    </h2>
-                    <p
-                      className={`mt-1 text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] ${
-                        isMr ? 'font-marathi' : ''
-                      }`}
-                    >
-                      {hCopy.subtitle}
-                    </p>
-                  </div>
+                return (
+                  <div
+                    key={hub.id}
+                    data-testid={`mains-hub-card-${hub.id}`}
+                    onClick={() => setActiveMainsHub(hub.id)}
+                    className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition sm:p-5 ${
+                      isSelected
+                        ? 'border-[#002B5B] bg-white ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#222222] dark:ring-[#C84B31]'
+                        : 'border-[#E4DCCF] bg-white/80 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/80 dark:hover:border-[#C84B31]/60'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        {hubUnlockedForLen ? (
+                          <span
+                            data-testid={`mains-hub-unlocked-${hub.id}`}
+                            className={`inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] ${
+                              isMr ? 'font-marathi' : ''
+                            }`}
+                          >
+                            <Unlock className="h-3 w-3" />
+                            {t.unlockedBadge}
+                          </span>
+                        ) : (
+                          <span
+                            data-testid={`mains-hub-locked-${hub.id}`}
+                            className={`inline-flex items-center gap-1 rounded border border-[#EA5455]/35 bg-[#EA5455]/10 px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#C84B31]/45 dark:bg-[#C84B31]/20 dark:text-[#C84B31] ${
+                              isMr ? 'font-marathi' : ''
+                            }`}
+                          >
+                            <Lock className="h-3 w-3" />
+                            {t.clearReqBadge(hCopy.requiredPrelimsLabel)}
+                          </span>
+                        )}
+                      </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#E4DCCF] pt-3 dark:border-[#333333]">
-                    <span
-                      className={`text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${
-                        isMr ? 'font-marathi' : ''
-                      }`}
-                    >
-                      {isSelected ? t.viewingPapers : t.browsePapers}
-                    </span>
-                    {!hub.unlocked && (
-                      <button
-                        type="button"
-                        data-testid={`go-to-prelims-${hub.requiredPrelimsTrackId}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleJumpToPrelims(hub.requiredPrelimsTrackId);
-                        }}
-                        className={`threeui-tideform-btn inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                      <h2
+                        className={`mt-3 text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
+                          isMr ? 'font-marathi' : 'font-display'
+                        }`}
+                      >
+                        {hCopy.title}
+                      </h2>
+                      <p
+                        className={`mt-1 hidden text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] sm:block ${
                           isMr ? 'font-marathi' : ''
                         }`}
                       >
-                        <span>{t.goToPrelims}</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
-                    )}
+                        {hCopy.subtitle}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[#E4DCCF] pt-3 dark:border-[#333333]">
+                      <span
+                        className={`text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${
+                          isMr ? 'font-marathi' : ''
+                        }`}
+                      >
+                        {isSelected ? t.viewingPapers : t.browsePapers}
+                      </span>
+                      {!hubUnlockedForLen && (
+                        <button
+                          type="button"
+                          data-testid={`go-to-prelims-${hub.requiredPrelimsTrackId}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleJumpToPrelims(hub.requiredPrelimsTrackId);
+                          }}
+                          className={`threeui-tideform-btn inline-flex min-h-[38px] items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                            isMr ? 'font-marathi' : ''
+                          }`}
+                        >
+                          <span>{t.goToPrelims}</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
@@ -918,13 +982,13 @@ export function Dashboard({
               const activePost = posts.find((p) => p.postId === chosenPostId) ?? posts[0];
               const gridColsClass =
                 hubKey === 'group_c_mains'
-                  ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+                  ? 'grid-cols-2 sm:grid-cols-3'
+                  : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
 
               return (
                 <div className="mt-4 space-y-4">
-                  {/* Compact Multi-Column Post Sub-Columns */}
-                  <div className={`grid gap-2.5 ${gridColsClass}`}>
+                  {/* Compact Multi-Column Post Sub-Columns (2 cols mobile, 3-4 cols desktop) */}
+                  <div className={`grid gap-2.5 sm:gap-3 ${gridColsClass}`}>
                     {posts.map((post) => {
                       const isPostActive = post.postId === activePost?.postId;
                       const copy = COMPACT_POST_COPY[post.postId];
@@ -942,21 +1006,21 @@ export function Dashboard({
                               onSelectTrack(post.tracks[0].id);
                             }
                           }}
-                          className={`flex flex-col justify-between rounded-lg border p-3 text-left transition ${
+                          className={`flex min-h-[44px] flex-col justify-between rounded-lg border p-3 text-left transition ${
                             isPostActive
                               ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
                               : 'border-[#E4DCCF] bg-[#F9F5EB]/70 text-[#002B5B] hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#161616]/70 dark:text-[#ECDBBA] dark:hover:border-[#C84B31]/60'
                           }`}
                         >
                           <div
-                            className={`text-xs font-bold leading-snug ${
+                            className={`line-clamp-2 text-xs font-bold leading-snug ${
                               isMr ? 'font-marathi' : ''
                             }`}
                           >
                             {copy ? (isMr ? copy.mr : copy.en) : post.postLabel}
                           </div>
                           <div
-                            className={`font-mono-tabular mt-1.5 text-[11px] ${
+                            className={`font-mono-tabular mt-1.5 hidden text-[11px] sm:block ${
                               isPostActive
                                 ? 'text-[#F9F5EB]/85 dark:text-[#ECDBBA]/90'
                                 : 'text-[#57534E] dark:text-[#A89F91]'
