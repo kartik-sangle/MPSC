@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { db } from '../db/database.js';
+import { dbAll, dbInsertReturningId } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { DIFFICULTY_TIERS, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.js';
 import { analyzePyqWithGemini, resolveGeminiApiKey } from '../services/geminiService.js';
@@ -20,23 +20,22 @@ pyqRouter.get('/syllabus', (_req, res) => {
   });
 });
 
-pyqRouter.get('/analyses', requireAuth, (req: AuthenticatedRequest, res) => {
-  const rows = db
-    .prepare(
-      `SELECT id, track_id, title, source_type, analysis_json, created_at
-       FROM pyq_analyses
-       WHERE user_id = ?
-       ORDER BY id DESC
-       LIMIT 10`
-    )
-    .all(req.user!.id) as {
+pyqRouter.get('/analyses', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const rows = await dbAll<{
     id: number;
     track_id: string;
     title: string;
     source_type: string;
     analysis_json: string;
     created_at: string;
-  }[];
+  }>(
+    `SELECT id, track_id, title, source_type, analysis_json, created_at
+     FROM pyq_analyses
+     WHERE user_id = ?
+     ORDER BY id DESC
+     LIMIT 10`,
+    [req.user!.id]
+  );
 
   res.json({
     analyses: rows.map((r) => ({
@@ -106,15 +105,15 @@ pyqRouter.post('/analyze', requireAuth, upload.single('file'), async (req: Authe
     });
 
     const now = new Date().toISOString();
-    const result = db
-      .prepare(
-        `INSERT INTO pyq_analyses (user_id, track_id, title, source_type, analysis_json, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
-      )
-      .run(req.user!.id, trackId, title, sourceType, JSON.stringify(analysis), now);
+    const id = await dbInsertReturningId(
+      `INSERT INTO pyq_analyses (user_id, track_id, title, source_type, analysis_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       RETURNING id`,
+      [req.user!.id, trackId, title, sourceType, JSON.stringify(analysis), now]
+    );
 
     res.json({
-      id: Number(result.lastInsertRowid),
+      id,
       trackId,
       title,
       sourceType,

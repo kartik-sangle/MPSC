@@ -188,9 +188,9 @@ export function ProgressChartsModal({
   return (
     <div
       data-testid="progress-charts-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#002B5B]/45 p-2.5 backdrop-blur-sm dark:bg-black/75 sm:p-4"
+      className="fixed inset-x-0 top-0 bottom-16 z-50 flex items-center justify-center bg-[#002B5B]/45 p-2.5 backdrop-blur-sm dark:bg-black/75 sm:inset-0 sm:p-4"
     >
-      <div className="safe-bottom flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#E4DCCF] bg-[#FFFFFF] dark:border-[#333333] dark:bg-[#222222]">
+      <div className="safe-bottom flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#E4DCCF] bg-[#FFFFFF] dark:border-[#333333] dark:bg-[#222222] sm:max-h-[92vh]">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[#E4DCCF] px-4 py-3.5 dark:border-[#333333] sm:px-6 sm:py-4">
           <div className="flex items-center gap-3">

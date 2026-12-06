@@ -1,6 +1,6 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import crypto from 'node:crypto';
-import { db } from '../db/database.js';
+import { dbAll, dbGet, dbInsertReturningId, dbRun } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import {
   ALL_OBJECTIVE_TRACK_IDS,
@@ -41,46 +41,45 @@ function sanitizeQuestionsForExam(questions: McqQuestion[]) {
   }));
 }
 
-function buildUserTracksPayload(userId: number) {
-  return VALID_TRACKS.map((trackId) => {
-    const meta = EXAM_TRACKS[trackId];
-    const lengths = getLengthsForTrack(trackId);
-    const unlockedUpToByLength = getUnlockedUpToByLength(userId, trackId);
-    const unlockedUpTo = Math.max(...Object.values(unlockedUpToByLength), 1);
+async function buildUserTracksPayload(userId: number) {
+  return Promise.all(
+    VALID_TRACKS.map(async (trackId) => {
+      const meta = EXAM_TRACKS[trackId];
+      const lengths = getLengthsForTrack(trackId);
+      const unlockedUpToByLength = await getUnlockedUpToByLength(userId, trackId);
+      const unlockedUpTo = Math.max(...Object.values(unlockedUpToByLength), 1);
 
-    const attemptRows = db
-      .prepare(
+      const attemptRows = await dbAll<{
+        id: number;
+        test_number: number;
+        question_count: number;
+        final_score: number;
+        max_score: number;
+        score_percentage: number;
+        accuracy_percentage: number;
+        passed: number;
+        submitted_at: string;
+      }>(
         `SELECT id, test_number, question_count, final_score, max_score, score_percentage,
                 accuracy_percentage, passed, submitted_at
          FROM test_attempts
          WHERE user_id = ? AND track_id = ?
-         ORDER BY id DESC`
-      )
-      .all(userId, trackId) as {
-      id: number;
-      test_number: number;
-      question_count: number;
-      final_score: number;
-      max_score: number;
-      score_percentage: number;
-      accuracy_percentage: number;
-      passed: number;
-      submitted_at: string;
-    }[];
+         ORDER BY id DESC`,
+        [userId, trackId]
+      );
 
-    const cachedRows = db
-      .prepare(
+      const cachedRows = await dbAll<{
+        id: string;
+        test_number: number;
+        question_count: number;
+        source: string;
+        created_at: string;
+      }>(
         `SELECT id, test_number, question_count, source, created_at
          FROM mock_tests
-         WHERE user_id = ? AND track_id = ?`
-      )
-      .all(userId, trackId) as {
-      id: string;
-      test_number: number;
-      question_count: number;
-      source: string;
-      created_at: string;
-    }[];
+         WHERE user_id = ? AND track_id = ?`,
+        [userId, trackId]
+      );
 
     const mockTests = DIFFICULTY_TIERS.map((tierInfo) => {
       const testNumber = tierInfo.tier;
@@ -171,44 +170,49 @@ function buildUserTracksPayload(userId: number) {
       passedCount: mockTests.filter((m) => m.passed).length,
       mockTests,
     };
-  });
+  })
+  );
 }
 
-testsRouter.get('/tracks', requireAuth, (req: AuthenticatedRequest, res) => {
+testsRouter.get('/tracks', requireAuth, async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.id;
+  const [tracks, mainsHubStatus] = await Promise.all([
+    buildUserTracksPayload(userId),
+    getMainsHubStatuses(userId),
+  ]);
   res.json({
-    tracks: buildUserTracksPayload(userId),
+    tracks,
     descriptiveTrack: RAJYA_SEVA_MAINS_DESCRIPTIVE,
-    mainsHubStatus: getMainsHubStatuses(userId),
+    mainsHubStatus,
   });
 });
 
-testsRouter.get('/user/progress', requireAuth, (req: AuthenticatedRequest, res) => {
+testsRouter.get('/user/progress', requireAuth, async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.id;
-  const tracks = buildUserTracksPayload(userId);
-  const mainsHubStatus = getMainsHubStatuses(userId);
-
-  const attemptRows = db
-    .prepare(
+  const [tracks, mainsHubStatus, attemptRows] = await Promise.all([
+    buildUserTracksPayload(userId),
+    getMainsHubStatuses(userId),
+    dbAll<{
+      id: number;
+      track_id: ExamTrackId;
+      test_number: number;
+      question_count: number;
+      final_score: number;
+      max_score: number;
+      score_percentage: number;
+      accuracy_percentage: number;
+      passed: number;
+      time_taken_seconds: number;
+      submitted_at: string;
+    }>(
       `SELECT id, track_id, test_number, question_count, final_score, max_score,
               score_percentage, accuracy_percentage, passed, time_taken_seconds, submitted_at
        FROM test_attempts
        WHERE user_id = ?
-       ORDER BY id DESC`
-    )
-    .all(userId) as {
-    id: number;
-    track_id: ExamTrackId;
-    test_number: number;
-    question_count: number;
-    final_score: number;
-    max_score: number;
-    score_percentage: number;
-    accuracy_percentage: number;
-    passed: number;
-    time_taken_seconds: number;
-    submitted_at: string;
-  }[];
+       ORDER BY id DESC`,
+      [userId]
+    ),
+  ]);
 
   const highestScores: Record<string, number> = {};
   for (const row of attemptRows) {
@@ -221,9 +225,9 @@ testsRouter.get('/user/progress', requireAuth, (req: AuthenticatedRequest, res) 
   );
 
   const mainsHubUnlocksByLength = {
-    group_c_mains: getMainsHubUnlocksByLength(userId, 'group_c_mains'),
-    group_b_mains: getMainsHubUnlocksByLength(userId, 'group_b_mains'),
-    rajya_seva_mains: getMainsHubUnlocksByLength(userId, 'rajya_seva_mains'),
+    group_c_mains: await getMainsHubUnlocksByLength(userId, 'group_c_mains'),
+    group_b_mains: await getMainsHubUnlocksByLength(userId, 'group_b_mains'),
+    rajya_seva_mains: await getMainsHubUnlocksByLength(userId, 'rajya_seva_mains'),
   };
 
   res.json({
@@ -283,7 +287,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     }
 
     const trackMeta = EXAM_TRACKS[trackId];
-    if (trackMeta.mainsHub && !isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, qCount)) {
+    if (trackMeta.mainsHub && !(await isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, qCount))) {
       const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
       res.status(403).json({
         error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} (${qCount} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock ${hubMeta.title} (${qCount} Qs).`,
@@ -291,7 +295,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
       return;
     }
 
-    const unlockedMap = getUnlockedUpToByLength(userId, trackId);
+    const unlockedMap = await getUnlockedUpToByLength(userId, trackId);
     const unlockedUpTo = unlockedMap[qCount] ?? 1;
     if (num > unlockedUpTo) {
       const passReq = EXAM_TRACKS[trackId].passingPercentage;
@@ -303,23 +307,20 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
 
     const { apiKey } = resolveGeminiApiKey();
 
-    const existing = db
-      .prepare(
-        `SELECT id, duration_minutes, source, questions_json, created_at
-         FROM mock_tests
-         WHERE user_id = ? AND track_id = ? AND test_number = ? AND question_count = ?
-         ORDER BY created_at DESC
-         LIMIT 1`
-      )
-      .get(userId, trackId, num, qCount) as
-      | {
-          id: string;
-          duration_minutes: number;
-          source: string;
-          questions_json: string;
-          created_at: string;
-        }
-      | undefined;
+    const existing = await dbGet<{
+      id: string;
+      duration_minutes: number;
+      source: string;
+      questions_json: string;
+      created_at: string;
+    }>(
+      `SELECT id, duration_minutes, source, questions_json, created_at
+       FROM mock_tests
+       WHERE user_id = ? AND track_id = ? AND test_number = ? AND question_count = ?
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [userId, trackId, num, qCount]
+    );
 
     if (existing && !forceRegenerate) {
       const questions = JSON.parse(existing.questions_json) as McqQuestion[];
@@ -342,13 +343,12 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     let source: 'gemini_ai' | 'curated_fallback';
 
     // Cross-user anti-cheat exclusion: fetch any existing papers for this (track_id, test_number) generated for other users
-    const peerPapers = db
-      .prepare(
-        `SELECT questions_json FROM mock_tests
-         WHERE user_id != ? AND track_id = ? AND test_number = ?
-         ORDER BY created_at DESC`
-      )
-      .all(userId, trackId, num) as { questions_json: string }[];
+    const peerPapers = await dbAll<{ questions_json: string }>(
+      `SELECT questions_json FROM mock_tests
+       WHERE user_id != ? AND track_id = ? AND test_number = ?
+       ORDER BY created_at DESC`,
+      [userId, trackId, num]
+    );
 
     const excludedStems = new Set<string>();
     const excludedQuestions: { subject: string; topic: string; stem: string }[] = [];
@@ -376,11 +376,10 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
 
     if (apiKey) {
       // Pull recent PYQ focus hints if user analyzed any PYQs for this track
-      const pyqRows = db
-        .prepare(
-          `SELECT analysis_json FROM pyq_analyses WHERE user_id = ? AND track_id = ? ORDER BY id DESC LIMIT 2`
-        )
-        .all(userId, trackId) as { analysis_json: string }[];
+      const pyqRows = await dbAll<{ analysis_json: string }>(
+        `SELECT analysis_json FROM pyq_analyses WHERE user_id = ? AND track_id = ? ORDER BY id DESC LIMIT 2`,
+        [userId, trackId]
+      );
 
       const hints: string[] = [];
       for (const r of pyqRows) {
@@ -430,29 +429,31 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
 
     if (existing) {
       // Keep older attempts linked to previous testId; simply insert fresh testId or reuse if unattempted
-      const attemptExists = db
-        .prepare(`SELECT 1 FROM test_attempts WHERE mock_test_id = ? LIMIT 1`)
-        .get(existing.id);
+      const attemptExists = await dbGet<{ id: number }>(
+        `SELECT id FROM test_attempts WHERE mock_test_id = ? LIMIT 1`,
+        [existing.id]
+      );
 
       if (!attemptExists) {
-        db.prepare(`DELETE FROM mock_tests WHERE id = ?`).run(existing.id);
+        await dbRun(`DELETE FROM mock_tests WHERE id = ?`, [existing.id]);
       }
     }
 
-    db.prepare(
+    await dbRun(
       `INSERT INTO mock_tests (id, user_id, track_id, test_number, question_count, difficulty_tier, duration_minutes, source, questions_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      testId,
-      userId,
-      trackId,
-      num,
-      qCount,
-      num,
-      durationMinutes,
-      source,
-      JSON.stringify(questions),
-      now
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        testId,
+        userId,
+        trackId,
+        num,
+        qCount,
+        num,
+        durationMinutes,
+        source,
+        JSON.stringify(questions),
+        now,
+      ]
     );
 
     res.json({
@@ -473,25 +474,22 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
   }
 });
 
-testsRouter.get('/tests/:testId', requireAuth, (req: AuthenticatedRequest, res) => {
+testsRouter.get('/tests/:testId', requireAuth, async (req: AuthenticatedRequest, res) => {
   const testId = String(req.params.testId);
-  const row = db
-    .prepare(
-      `SELECT id, track_id, test_number, question_count, duration_minutes, source, questions_json
-       FROM mock_tests
-       WHERE id = ? AND user_id = ?`
-    )
-    .get(testId, req.user!.id) as
-    | {
-        id: string;
-        track_id: ExamTrackId;
-        test_number: number;
-        question_count: number;
-        duration_minutes: number;
-        source: string;
-        questions_json: string;
-      }
-    | undefined;
+  const row = await dbGet<{
+    id: string;
+    track_id: ExamTrackId;
+    test_number: number;
+    question_count: number;
+    duration_minutes: number;
+    source: string;
+    questions_json: string;
+  }>(
+    `SELECT id, track_id, test_number, question_count, duration_minutes, source, questions_json
+     FROM mock_tests
+     WHERE id = ? AND user_id = ?`,
+    [testId, req.user!.id]
+  );
 
   if (!row) {
     res.status(404).json({ error: 'Mock test not found.' });
@@ -501,7 +499,7 @@ testsRouter.get('/tests/:testId', requireAuth, (req: AuthenticatedRequest, res) 
   const trackMeta = EXAM_TRACKS[row.track_id];
   if (
     trackMeta?.mainsHub &&
-    !isMainsHubUnlockedForLength(req.user!.id, trackMeta.mainsHub, row.question_count)
+    !(await isMainsHubUnlockedForLength(req.user!.id, trackMeta.mainsHub, row.question_count))
   ) {
     const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
     res.status(403).json({
@@ -525,7 +523,146 @@ testsRouter.get('/tests/:testId', requireAuth, (req: AuthenticatedRequest, res) 
   });
 });
 
-testsRouter.post('/tests/:testId/submit', requireAuth, (req: AuthenticatedRequest, res) => {
+async function handleSubmitAttempt(
+  userId: number,
+  testId: string,
+  answers: Record<string, number | null>,
+  timeTakenSeconds: number,
+  res: Response
+): Promise<void> {
+  const testRow = await dbGet<{
+    id: string;
+    track_id: ExamTrackId;
+    test_number: number;
+    question_count: number;
+    duration_minutes: number;
+    source: string;
+    questions_json: string;
+  }>(
+    `SELECT id, track_id, test_number, question_count, duration_minutes, source, questions_json
+     FROM mock_tests
+     WHERE id = ? AND user_id = ?`,
+    [testId, userId]
+  );
+
+  if (!testRow) {
+    res.status(404).json({ error: 'Mock test not found.' });
+    return;
+  }
+
+  const trackMeta = EXAM_TRACKS[testRow.track_id];
+  if (
+    trackMeta?.mainsHub &&
+    !(await isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, testRow.question_count))
+  ) {
+    const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
+    res.status(403).json({
+      error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} (${testRow.question_count} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
+    });
+    return;
+  }
+
+  const questions = JSON.parse(testRow.questions_json) as McqQuestion[];
+  const score = evaluateAttempt(testRow.track_id, questions, answers);
+
+  const submittedAt = new Date().toISOString();
+  const attemptId = await dbInsertReturningId(
+    `INSERT INTO test_attempts (
+      user_id, mock_test_id, track_id, test_number, question_count, answers_json,
+      total_correct, total_incorrect, total_unattempted,
+      positive_marks, negative_marks, final_score, max_score,
+      score_percentage, accuracy_percentage, passed, unlocked_next_test,
+      subject_breakdown_json, time_taken_seconds, submitted_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    RETURNING id`,
+    [
+      userId,
+      testRow.id,
+      testRow.track_id,
+      testRow.test_number,
+      testRow.question_count,
+      JSON.stringify(answers),
+      score.totalCorrect,
+      score.totalIncorrect,
+      score.totalUnattempted,
+      score.positiveMarks,
+      score.negativeMarks,
+      score.finalScore,
+      score.maxScore,
+      score.scorePercentage,
+      score.accuracyPercentage,
+      score.passed ? 1 : 0,
+      null,
+      JSON.stringify(score.subjectBreakdown),
+      Math.max(0, Math.round(timeTakenSeconds)),
+      submittedAt,
+    ]
+  );
+
+  let unlockedNextTest: number | null = null;
+  let unlockedMainsHub: {
+    id: string;
+    title: string;
+    marathiTitle: string;
+  } | null = null;
+
+  if (score.passed) {
+    const passRes = await recordLengthSyncedPass(
+      userId,
+      testRow.track_id,
+      testRow.test_number,
+      testRow.question_count,
+      attemptId
+    );
+    unlockedNextTest = passRes.unlockedNextTest;
+    if (unlockedNextTest !== null) {
+      await dbRun(`UPDATE test_attempts SET unlocked_next_test = ? WHERE id = ?`, [
+        unlockedNextTest,
+        attemptId,
+      ]);
+    }
+    if (passRes.unlockedMainsHub) {
+      const hubMeta = MAINS_HUB_META[passRes.unlockedMainsHub];
+      unlockedMainsHub = {
+        id: hubMeta.id,
+        title: hubMeta.title,
+        marathiTitle: hubMeta.marathiTitle,
+      };
+    }
+  }
+
+  const reviewQuestions = questions.map((q) => {
+    const selected = answers[q.id] ?? null;
+    const status =
+      selected === null || selected === undefined
+        ? 'unattempted'
+        : selected === q.correctOptionIndex
+        ? 'correct'
+        : 'incorrect';
+    return {
+      ...q,
+      selectedOptionIndex: selected,
+      status,
+    };
+  });
+
+  res.json({
+    attemptId,
+    testId: testRow.id,
+    trackId: testRow.track_id,
+    trackTitle: EXAM_TRACKS[testRow.track_id].title,
+    testNumber: testRow.test_number,
+    source: testRow.source,
+    timeTakenSeconds: Math.max(0, Math.round(timeTakenSeconds)),
+    submittedAt,
+    unlockedNextTest,
+    unlockedMainsHub,
+    score,
+    questions: reviewQuestions,
+  });
+}
+
+testsRouter.post('/tests/:testId/submit', requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const userId = req.user!.id;
     const testId = String(req.params.testId);
@@ -533,182 +670,66 @@ testsRouter.post('/tests/:testId/submit', requireAuth, (req: AuthenticatedReques
       answers?: Record<string, number | null>;
       timeTakenSeconds?: number;
     };
-
-    const testRow = db
-      .prepare(
-        `SELECT id, track_id, test_number, question_count, duration_minutes, source, questions_json
-         FROM mock_tests
-         WHERE id = ? AND user_id = ?`
-      )
-      .get(testId, userId) as
-      | {
-          id: string;
-          track_id: ExamTrackId;
-          test_number: number;
-          question_count: number;
-          duration_minutes: number;
-          source: string;
-          questions_json: string;
-        }
-      | undefined;
-
-    if (!testRow) {
-      res.status(404).json({ error: 'Mock test not found.' });
-      return;
-    }
-
-    const trackMeta = EXAM_TRACKS[testRow.track_id];
-    if (
-      trackMeta?.mainsHub &&
-      !isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, testRow.question_count)
-    ) {
-      const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
-      res.status(403).json({
-        error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} (${testRow.question_count} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock ${hubMeta.title}.`,
-      });
-      return;
-    }
-
-    const questions = JSON.parse(testRow.questions_json) as McqQuestion[];
-    const score = evaluateAttempt(testRow.track_id, questions, answers);
-
-    const submittedAt = new Date().toISOString();
-    const insertResult = db
-      .prepare(
-        `INSERT INTO test_attempts (
-          user_id, mock_test_id, track_id, test_number, question_count, answers_json,
-          total_correct, total_incorrect, total_unattempted,
-          positive_marks, negative_marks, final_score, max_score,
-          score_percentage, accuracy_percentage, passed, unlocked_next_test,
-          subject_breakdown_json, time_taken_seconds, submitted_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        userId,
-        testRow.id,
-        testRow.track_id,
-        testRow.test_number,
-        testRow.question_count,
-        JSON.stringify(answers),
-        score.totalCorrect,
-        score.totalIncorrect,
-        score.totalUnattempted,
-        score.positiveMarks,
-        score.negativeMarks,
-        score.finalScore,
-        score.maxScore,
-        score.scorePercentage,
-        score.accuracyPercentage,
-        score.passed ? 1 : 0,
-        null,
-        JSON.stringify(score.subjectBreakdown),
-        Math.max(0, Math.round(timeTakenSeconds)),
-        submittedAt
-      );
-
-    const attemptId = Number(insertResult.lastInsertRowid);
-    let unlockedNextTest: number | null = null;
-    let unlockedMainsHub: {
-      id: string;
-      title: string;
-      marathiTitle: string;
-    } | null = null;
-
-    if (score.passed) {
-      const passRes = recordLengthSyncedPass(
-        userId,
-        testRow.track_id,
-        testRow.test_number,
-        testRow.question_count,
-        attemptId
-      );
-      unlockedNextTest = passRes.unlockedNextTest;
-      if (unlockedNextTest !== null) {
-        db.prepare(`UPDATE test_attempts SET unlocked_next_test = ? WHERE id = ?`).run(
-          unlockedNextTest,
-          attemptId
-        );
-      }
-      if (passRes.unlockedMainsHub) {
-        const hubMeta = MAINS_HUB_META[passRes.unlockedMainsHub];
-        unlockedMainsHub = {
-          id: hubMeta.id,
-          title: hubMeta.title,
-          marathiTitle: hubMeta.marathiTitle,
-        };
-      }
-    }
-
-    const reviewQuestions = questions.map((q) => {
-      const selected = answers[q.id] ?? null;
-      const status =
-        selected === null || selected === undefined
-          ? 'unattempted'
-          : selected === q.correctOptionIndex
-          ? 'correct'
-          : 'incorrect';
-      return {
-        ...q,
-        selectedOptionIndex: selected,
-        status,
-      };
-    });
-
-    res.json({
-      attemptId,
-      testId: testRow.id,
-      trackId: testRow.track_id,
-      trackTitle: EXAM_TRACKS[testRow.track_id].title,
-      testNumber: testRow.test_number,
-      source: testRow.source,
-      timeTakenSeconds: Math.max(0, Math.round(timeTakenSeconds)),
-      submittedAt,
-      unlockedNextTest,
-      unlockedMainsHub,
-      score,
-      questions: reviewQuestions,
-    });
+    await handleSubmitAttempt(userId, testId, answers, timeTakenSeconds, res);
   } catch (err) {
     console.error('Submit attempt error:', err);
     res.status(500).json({ error: 'Failed to submit test attempt.' });
   }
 });
 
-testsRouter.get('/attempts/:attemptId', requireAuth, (req: AuthenticatedRequest, res) => {
+testsRouter.post('/attempts', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    const { testId, mockTestId, answers = {}, timeTakenSeconds = 0 } = req.body as {
+      testId?: string;
+      mockTestId?: string;
+      answers?: Record<string, number | null>;
+      timeTakenSeconds?: number;
+    };
+    const resolvedTestId = String(testId || mockTestId || '').trim();
+    if (!resolvedTestId) {
+      res.status(400).json({ error: 'testId is required.' });
+      return;
+    }
+    await handleSubmitAttempt(userId, resolvedTestId, answers, timeTakenSeconds, res);
+  } catch (err) {
+    console.error('POST /attempts error:', err);
+    res.status(500).json({ error: 'Failed to save test attempt.' });
+  }
+});
+
+testsRouter.get('/attempts/:attemptId', requireAuth, async (req: AuthenticatedRequest, res) => {
   const attemptId = Number(req.params.attemptId);
-  const row = db
-    .prepare(
-      `SELECT a.*, m.questions_json, m.source
-       FROM test_attempts a
-       JOIN mock_tests m ON m.id = a.mock_test_id
-       WHERE a.id = ? AND a.user_id = ?`
-    )
-    .get(attemptId, req.user!.id) as
-    | {
-        id: number;
-        mock_test_id: string;
-        track_id: ExamTrackId;
-        test_number: number;
-        question_count: number;
-        answers_json: string;
-        total_correct: number;
-        total_incorrect: number;
-        total_unattempted: number;
-        positive_marks: number;
-        negative_marks: number;
-        final_score: number;
-        max_score: number;
-        score_percentage: number;
-        accuracy_percentage: number;
-        passed: number;
-        unlocked_next_test: number | null;
-        subject_breakdown_json: string;
-        time_taken_seconds: number;
-        submitted_at: string;
-        questions_json: string;
-        source: string;
-      }
-    | undefined;
+  const row = await dbGet<{
+    id: number;
+    mock_test_id: string;
+    track_id: ExamTrackId;
+    test_number: number;
+    question_count: number;
+    answers_json: string;
+    total_correct: number;
+    total_incorrect: number;
+    total_unattempted: number;
+    positive_marks: number;
+    negative_marks: number;
+    final_score: number;
+    max_score: number;
+    score_percentage: number;
+    accuracy_percentage: number;
+    passed: number;
+    unlocked_next_test: number | null;
+    subject_breakdown_json: string;
+    time_taken_seconds: number;
+    submitted_at: string;
+    questions_json: string;
+    source: string;
+  }>(
+    `SELECT a.*, m.questions_json, m.source
+     FROM test_attempts a
+     JOIN mock_tests m ON m.id = a.mock_test_id
+     WHERE a.id = ? AND a.user_id = ?`,
+    [attemptId, req.user!.id]
+  );
 
   if (!row) {
     res.status(404).json({ error: 'Attempt not found.' });
@@ -766,7 +787,7 @@ testsRouter.get('/attempts/:attemptId', requireAuth, (req: AuthenticatedRequest,
   });
 });
 
-testsRouter.get('/attempts', requireAuth, (req: AuthenticatedRequest, res) => {
+testsRouter.get('/attempts', requireAuth, async (req: AuthenticatedRequest, res) => {
   const trackId = typeof req.query.trackId === 'string' ? req.query.trackId.trim() : '';
   const testNumberParam =
     typeof req.query.testNumber === 'string' && req.query.testNumber.trim()
@@ -792,7 +813,7 @@ testsRouter.get('/attempts', requireAuth, (req: AuthenticatedRequest, res) => {
 
   sql += ` ORDER BY id ASC LIMIT 200`;
 
-  const rows = db.prepare(sql).all(...params) as {
+  const rows = await dbAll<{
     id: number;
     track_id: ExamTrackId;
     test_number: number;
@@ -805,7 +826,7 @@ testsRouter.get('/attempts', requireAuth, (req: AuthenticatedRequest, res) => {
     subject_breakdown_json: string;
     time_taken_seconds: number;
     submitted_at: string;
-  }[];
+  }>(sql, params);
 
   res.json({
     attempts: rows.map((r) => {

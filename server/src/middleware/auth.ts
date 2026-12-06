@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { ACCESS_RESTRICTED_MESSAGE, isPhoneWhitelisted } from '../config/whitelist.js';
-import { db } from '../db/database.js';
+import { dbGet } from '../db/database.js';
 
 export interface AuthPayload {
   userId: number;
@@ -42,7 +42,11 @@ export function clearAuthCookie(res: Response): void {
   });
 }
 
-export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+export async function requireAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     const cookieToken = req.cookies?.[AUTH_COOKIE_NAME] as string | undefined;
     const authHeader = req.headers.authorization;
@@ -56,11 +60,10 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
     }
 
     const decoded = jwt.verify(token, env.jwtSecret) as AuthPayload;
-    const userRow = db
-      .prepare(`SELECT id, phone, full_name, is_verified FROM users WHERE id = ?`)
-      .get(decoded.userId) as
-      | { id: number; phone: string; full_name: string; is_verified: number }
-      | undefined;
+    const userRow = await dbGet<{ id: number; phone: string; full_name: string; is_verified: number }>(
+      `SELECT id, phone, full_name, is_verified FROM users WHERE id = ?`,
+      [decoded.userId]
+    );
 
     if (!userRow || userRow.is_verified !== 1) {
       res.status(401).json({ error: 'Invalid or unverified session' });

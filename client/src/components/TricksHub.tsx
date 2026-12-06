@@ -245,7 +245,7 @@ export function TricksHub({ onBack }: TricksHubProps) {
   return (
     <main
       data-testid="tricks-hub-view"
-      className="safe-bottom mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6"
+      className="safe-bottom mx-auto max-w-7xl space-y-5 px-4 py-6 pb-24 sm:px-6 sm:pb-8"
     >
       {/* Top Bar & Title */}
       <section className="paper-card rounded-xl p-4 sm:p-6">

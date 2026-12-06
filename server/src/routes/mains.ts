@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { db } from '../db/database.js';
+import { dbAll, dbInsertReturningId } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { RAJYA_SEVA_MAINS_DESCRIPTIVE } from '../data/syllabusKnowledgeBase.js';
 import {
@@ -87,16 +87,8 @@ function buildFallbackRubricEvaluation(
   };
 }
 
-mainsRouter.get('/blueprint', requireAuth, (req: AuthenticatedRequest, res) => {
-  const rows = db
-    .prepare(
-      `SELECT id, paper, question_text, answer_text, max_marks, language, evaluation_json, source, created_at
-       FROM mains_evaluations
-       WHERE user_id = ?
-       ORDER BY id DESC
-       LIMIT 15`
-    )
-    .all(req.user!.id) as {
+mainsRouter.get('/blueprint', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const rows = await dbAll<{
     id: number;
     paper: DescriptivePaperId;
     question_text: string;
@@ -106,10 +98,17 @@ mainsRouter.get('/blueprint', requireAuth, (req: AuthenticatedRequest, res) => {
     evaluation_json: string;
     source: string;
     created_at: string;
-  }[];
+  }>(
+    `SELECT id, paper, question_text, answer_text, max_marks, language, evaluation_json, source, created_at
+     FROM mains_evaluations
+     WHERE user_id = ?
+     ORDER BY id DESC
+     LIMIT 15`,
+    [req.user!.id]
+  );
 
   res.json({
-    unlocked: isMainsHubUnlocked(req.user!.id, 'rajya_seva_mains'),
+    unlocked: await isMainsHubUnlocked(req.user!.id, 'rajya_seva_mains'),
     descriptiveTrack: RAJYA_SEVA_MAINS_DESCRIPTIVE,
     evaluations: rows.map((r) => ({
       id: r.id,
@@ -128,7 +127,7 @@ mainsRouter.get('/blueprint', requireAuth, (req: AuthenticatedRequest, res) => {
 mainsRouter.post('/evaluate', requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const userId = req.user!.id;
-    if (!isMainsHubUnlocked(userId, 'rajya_seva_mains')) {
+    if (!(await isMainsHubUnlocked(userId, 'rajya_seva_mains'))) {
       res.status(403).json({
         error:
           'Rajya Seva Mains Hub is locked. Clear MPSC Rajya Seva Prelims Mock Test 1 (≥40%) to unlock.',
@@ -195,13 +194,12 @@ mainsRouter.post('/evaluate', requireAuth, async (req: AuthenticatedRequest, res
     }
 
     const createdAt = new Date().toISOString();
-    const insertRes = db
-      .prepare(
-        `INSERT INTO mains_evaluations (
-          user_id, paper, question_text, answer_text, max_marks, language, evaluation_json, source, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
+    const id = await dbInsertReturningId(
+      `INSERT INTO mains_evaluations (
+        user_id, paper, question_text, answer_text, max_marks, language, evaluation_json, source, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      RETURNING id`,
+      [
         userId,
         paper,
         qText,
@@ -210,11 +208,12 @@ mainsRouter.post('/evaluate', requireAuth, async (req: AuthenticatedRequest, res
         language,
         JSON.stringify(evaluation),
         source,
-        createdAt
-      );
+        createdAt,
+      ]
+    );
 
     res.json({
-      id: Number(insertRes.lastInsertRowid),
+      id,
       paper,
       questionText: qText,
       answerText: aText,

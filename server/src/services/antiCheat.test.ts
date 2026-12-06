@@ -5,7 +5,8 @@ import {
   isPhoneWhitelisted,
   verifyFixedCredential,
 } from '../config/whitelist.ts';
-import { normalizeIndianPhone } from './otpService.ts';
+import { normalizeIndianPhone, normalizePhone } from './otpService.ts';
+import { convertPlaceholdersToPg, isPostgresUrl } from '../db/database.ts';
 import { randomizeQuestionsAndOptions } from './questionRandomizer.ts';
 import { buildFallbackQuestions } from '../data/fallbackQuestions.ts';
 import { allocateSubjectCounts, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.ts';
@@ -103,5 +104,22 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
     assert.deepEqual(expandUnlockedLengthsFromPass(50), [50]);
     assert.deepEqual(expandUnlockedLengthsFromPass(100), [25, 50, 100, 150]);
     assert.deepEqual(expandUnlockedLengthsFromPass(150), [25, 50, 100, 150]);
+  });
+
+  it('strictly normalizes dashed/spaced/0-prefixed/+91 phone formats and converts PG placeholders', () => {
+    for (const raw of ['73501-70707', ' 073501 70707 ', '+91 73501-70707', '00917350170707']) {
+      assert.equal(normalizePhone(raw), '+917350170707');
+    }
+    assert.equal(normalizePhone('1234567890'), null);
+    assert.equal(normalizePhone('73501707'), null);
+
+    assert.equal(isPostgresUrl('postgresql://user:pass@host/db'), true);
+    assert.equal(isPostgresUrl('postgres://user:pass@host/db'), true);
+    assert.equal(isPostgresUrl('file:./data/mpsc.db'), false);
+
+    assert.equal(
+      convertPlaceholdersToPg("SELECT * FROM users WHERE phone = ? AND note != '?' AND id = ?"),
+      "SELECT * FROM users WHERE phone = $1 AND note != '?' AND id = $2"
+    );
   });
 });

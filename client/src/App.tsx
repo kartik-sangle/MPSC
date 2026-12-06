@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PortalFieldCollection } from '@designcodeio/threeui';
 import '@designcodeio/threeui/style.css';
 import { api } from './api/client';
@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { I18N } from './i18n/translations';
 import { Navbar } from './components/Navbar';
+import { BottomNav, type MobileNavTab } from './components/BottomNav';
 import { AuthPage } from './components/AuthPage';
 import { Dashboard } from './components/Dashboard';
 import { ExamCBT } from './components/ExamCBT';
@@ -40,17 +41,23 @@ function MainApp() {
   const [tricksOpen, setTricksOpen] = useState(false);
 
   const [startingTestKey, setStartingTestKey] = useState<string | null>(null);
+  const [syncingProgress, setSyncingProgress] = useState(false);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
+  const lastAutoSyncRef = useRef<number>(0);
 
   const refreshDashboardData = useCallback(async () => {
     if (!user) return;
+    setSyncingProgress(true);
     try {
       const progress = await api.getUserProgress();
       setTracks(progress.tracks);
       setDescriptiveTrack(progress.descriptiveTrack);
       setMainsHubStatus(progress.mainsHubStatus);
+      lastAutoSyncRef.current = Date.now();
     } catch (err) {
       setDashboardError(err instanceof Error ? err.message : 'Failed to load dashboard.');
+    } finally {
+      setSyncingProgress(false);
     }
   }, [user]);
 
@@ -65,6 +72,22 @@ function MainApp() {
       setActiveResult(null);
     }
   }, [user, refreshDashboardData]);
+
+  // Auto-sync when window regains focus or tab becomes visible so PC <-> Phone stay synced
+  useEffect(() => {
+    if (!user || activeTest) return;
+    const maybeSync = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastAutoSyncRef.current < 4000) return;
+      void refreshDashboardData();
+    };
+    window.addEventListener('focus', maybeSync);
+    document.addEventListener('visibilitychange', maybeSync);
+    return () => {
+      window.removeEventListener('focus', maybeSync);
+      document.removeEventListener('visibilitychange', maybeSync);
+    };
+  }, [user, activeTest, refreshDashboardData]);
 
   const handleStartTest = async (
     trackId: ExamTrackId,
@@ -198,8 +221,46 @@ function MainApp() {
           onViewAttempt={handleViewAttempt}
           onOpenPyqAnalyzer={() => setPyqOpen(true)}
           onOpenTricks={() => setTricksOpen(true)}
+          onSyncProgress={() => {
+            void refreshDashboardData();
+          }}
+          syncingProgress={syncingProgress}
           startingTestKey={startingTestKey}
           error={dashboardError}
+        />
+      )}
+
+      {user && (
+        <BottomNav
+          activeTab={
+            (pyqOpen
+              ? 'pyq'
+              : chartsOpen
+              ? 'charts'
+              : tricksOpen
+              ? 'tricks'
+              : 'home') as MobileNavTab
+          }
+          onSelectHome={() => {
+            setPyqOpen(false);
+            setChartsOpen(false);
+            setTricksOpen(false);
+            setActiveResult(null);
+          }}
+          onSelectCharts={() => {
+            setPyqOpen(false);
+            setChartsOpen(true);
+          }}
+          onSelectTricks={() => {
+            setPyqOpen(false);
+            setChartsOpen(false);
+            setActiveResult(null);
+            setTricksOpen(true);
+          }}
+          onSelectPyq={() => {
+            setChartsOpen(false);
+            setPyqOpen(true);
+          }}
         />
       )}
 

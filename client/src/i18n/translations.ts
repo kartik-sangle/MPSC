@@ -82,6 +82,11 @@ export interface I18nCopy {
     hubUnlockedBadge: string;
     startBtnLockedBadge: string;
     paperLabel: string;
+    syncBtn: string;
+    syncingBtn: string;
+    bentoTricksTitle: string;
+    bentoTricksAction: string;
+    bentoProgressLabel: (shortTitle: string) => string;
   };
   cbt: {
     curatedPyq: string;
@@ -270,6 +275,11 @@ const MR: I18nCopy = {
     hubUnlockedBadge: 'मुख्य परीक्षा सक्रिय',
     startBtnLockedBadge: 'सुरू करा बटण लॉक',
     paperLabel: 'पेपर:',
+    syncBtn: 'सिंक करा',
+    syncingBtn: 'सिंक होत आहे...',
+    bentoTricksTitle: 'ट्रिक्स व शॉर्टकट्स',
+    bentoTricksAction: 'PYQ सूत्रे पहा →',
+    bentoProgressLabel: (shortTitle) => `${shortTitle} प्रगती`,
   },
   cbt: {
     curatedPyq: 'संकलित PYQ',
@@ -457,6 +467,11 @@ const EN: I18nCopy = {
     hubUnlockedBadge: 'Hub Unlocked',
     startBtnLockedBadge: 'Start Button Locked',
     paperLabel: 'Paper:',
+    syncBtn: 'Sync Progress',
+    syncingBtn: 'Syncing...',
+    bentoTricksTitle: 'Exam Tricks & Shortcuts',
+    bentoTricksAction: 'Open Formulas →',
+    bentoProgressLabel: (shortTitle) => `${shortTitle} Progress`,
   },
   cbt: {
     curatedPyq: 'Curated PYQ',
@@ -555,37 +570,43 @@ export const I18N: Record<Language, I18nCopy> = { mr: MR, en: EN };
 export const PRELIMS_TRACK_COPY: Record<
   'group_c' | 'group_b' | 'rajya_seva',
   {
-    mr: { title: string; subtitle: string };
-    en: { title: string; subtitle: string };
+    mr: { title: string; mobileTitle: string; subtitle: string };
+    en: { title: string; mobileTitle: string; subtitle: string };
   }
 > = {
   group_c: {
     mr: {
       title: 'MPSC गट-क संयुक्त पूर्व परीक्षा',
+      mobileTitle: 'MPSC गट-क',
       subtitle: 'लिपिक-टंकलेखक, कर सहाय्यक, दुय्यम निरीक्षक (राज्य उत्पादन शुल्क), तांत्रिक सहाय्यक, तलाठी (ग्राम महसूल अधिकारी)',
     },
     en: {
       title: 'MPSC Group C Combined Prelims',
+      mobileTitle: 'MPSC Group C',
       subtitle: 'Clerk-Typist, Tax Assistant, Excise SI, Technical Asst., Talathi (ग्राम महसूल अधिकारी)',
     },
   },
   group_b: {
     mr: {
       title: 'MPSC गट-ब (अराजपत्रित) संयुक्त पूर्व परीक्षा',
+      mobileTitle: 'MPSC गट-ब',
       subtitle: 'PSI (पोलीस उपनिरीक्षक), STI (राज्य कर निरीक्षक), ASO (सहायक कक्ष अधिकारी)',
     },
     en: {
       title: 'MPSC Group B (Non-Gazetted) Combined Prelims',
+      mobileTitle: 'MPSC Group B',
       subtitle: 'PSI (Police Sub-Inspector), STI (State Tax Inspector), ASO (Asst. Section Officer)',
     },
   },
   rajya_seva: {
     mr: {
       title: 'MPSC राज्यसेवा पूर्व परीक्षा (सामान्य अध्ययन पेपर-१)',
+      mobileTitle: 'MPSC राज्यसेवा पूर्व (GS-1)',
       subtitle: 'उपजिल्हाधिकारी, पोलीस उपअधीक्षक (DySP), तहसीलदार, गट-अ आणि गट-ब राजपत्रित पदे',
     },
     en: {
       title: 'MPSC Rajya Seva Prelims (General Studies Paper-1)',
+      mobileTitle: 'MPSC Rajya Seva Prelims',
       subtitle: 'Deputy Collector, DySP, Tahsildar, Class-I & Class-II Gazetted Posts',
     },
   },
@@ -594,18 +615,20 @@ export const PRELIMS_TRACK_COPY: Record<
 export const MAINS_HUB_COPY: Record<
   MainsHubId,
   {
-    mr: { title: string; subtitle: string; requiredPrelimsLabel: string };
-    en: { title: string; subtitle: string; requiredPrelimsLabel: string };
+    mr: { title: string; mobileTitle: string; subtitle: string; requiredPrelimsLabel: string };
+    en: { title: string; mobileTitle: string; subtitle: string; requiredPrelimsLabel: string };
   }
 > = {
   group_c_mains: {
     mr: {
       title: 'MPSC गट-क मुख्य परीक्षा हब',
+      mobileTitle: 'गट-क मुख्य',
       subtitle: '२० मे २०२६ योजना (४०० गुण, +२.०० / -०.५०): तलाठी, लिपिक-टंकलेखक, कर सहाय्यक, दुय्यम निरीक्षक, तांत्रिक सहाय्यक व AMVI',
       requiredPrelimsLabel: 'गट-क पूर्व परीक्षा',
     },
     en: {
       title: 'MPSC Group C Mains Hub',
+      mobileTitle: 'Group C Mains',
       subtitle: '20 May 2026 Scheme (400 Marks, +2.00 / -0.50): Talathi, Clerk-Typist, Tax Asst., Excise SI, Tech Asst. & AMVI',
       requiredPrelimsLabel: 'Group C Prelims',
     },
@@ -613,11 +636,13 @@ export const MAINS_HUB_COPY: Record<
   group_b_mains: {
     mr: {
       title: 'MPSC गट-ब मुख्य परीक्षा हब',
+      mobileTitle: 'गट-ब मुख्य',
       subtitle: 'अधिकृत ४००-गुण पदनिहाय मालिका: PSI, STI, ASO आणि दुय्यम निबंधक / मुद्रांक निरीक्षक',
       requiredPrelimsLabel: 'गट-ब पूर्व परीक्षा',
     },
     en: {
       title: 'MPSC Group B Mains Hub',
+      mobileTitle: 'Group B Mains',
       subtitle: 'Official 400-Mark Post-Wise Series: PSI, STI, ASO & Sub-Registrar / Stamp Inspector',
       requiredPrelimsLabel: 'Group B Prelims',
     },
@@ -625,11 +650,13 @@ export const MAINS_HUB_COPY: Record<
   rajya_seva_mains: {
     mr: {
       title: 'MPSC राज्यसेवा मुख्य परीक्षा हब (वर्णनात्मक)',
+      mobileTitle: 'राज्यसेवा मुख्य (वर्णनात्मक)',
       subtitle: '९ पेपर्स (२०२६ पॅटर्न): अनिवार्य मराठी व इंग्रजी (३०० गुण, २५% पात्रता) + निबंध (२५०) + GS I–IV (१०००) + वैकल्पिक (५००)',
       requiredPrelimsLabel: 'राज्यसेवा पूर्व परीक्षा',
     },
     en: {
       title: 'MPSC Rajya Seva Mains Hub (Descriptive)',
+      mobileTitle: 'Rajya Seva Mains (Descriptive)',
       subtitle: '9 Papers (2026 Scheme): Qualifying Marathi & English (300 each, 25%) + Merit (1,750 + 275 Interview = 2,025 Total)',
       requiredPrelimsLabel: 'Rajya Seva Prelims',
     },

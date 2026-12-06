@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { db } from '../db/database.js';
+import { dbGet, dbRun } from '../db/database.js';
 import { env } from '../config/env.js';
 
 export type OtpPurpose = 'signup' | 'login';
@@ -128,25 +128,26 @@ function createDefaultOtpProvider(): IOtpProvider {
 const OTP_EXPIRY_MS = 5 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 3;
 
-export function normalizeIndianPhone(input: string): string | null {
-  const digits = input.replace(/\D/g, '');
-  let tenDigits = '';
-
-  if (digits.length === 10) {
-    tenDigits = digits;
-  } else if (digits.length === 12 && digits.startsWith('91')) {
-    tenDigits = digits.slice(2);
-  } else if (digits.length === 11 && digits.startsWith('0')) {
-    tenDigits = digits.slice(1);
-  } else {
+/**
+ * Strictly normalizes any Indian phone input:
+ * strips spaces, hyphens, parentheses, leading 0 / +91,
+ * validates [6-9]\d{9} on the 10-digit subscriber number,
+ * and returns canonical '+91XXXXXXXXXX' (or null when invalid).
+ */
+export function normalizePhone(input: string): string | null {
+  if (typeof input !== 'string') return null;
+  let digits = input.replace(/\D/g, '');
+  digits = digits.replace(/^0+/, '');
+  if (digits.length > 10 && digits.startsWith('91')) {
+    digits = digits.slice(digits.length - 10);
+  }
+  if (digits.length !== 10 || !/^[6-9]\d{9}$/.test(digits)) {
     return null;
   }
-
-  if (!/^[6-9]\d{9}$/.test(tenDigits)) {
-    return null;
-  }
-  return `+91${tenDigits}`;
+  return `+91${digits}`;
 }
+
+export const normalizeIndianPhone = normalizePhone;
 
 function hashOtp(phone: string, code: string): string {
   return crypto
@@ -174,12 +175,13 @@ export class OtpService {
     const codeHash = hashOtp(phone, code);
 
     // Invalidate any previous unused OTPs for this phone number
-    db.prepare(`UPDATE otps SET used = 1 WHERE phone = ? AND used = 0`).run(phone);
+    await dbRun(`UPDATE otps SET used = 1 WHERE phone = ? AND used = 0`, [phone]);
 
-    db.prepare(
+    await dbRun(
       `INSERT INTO otps (phone, purpose, code_hash, expires_at, used, attempts, created_at)
-       VALUES (?, ?, ?, ?, 0, 0, ?)`
-    ).run(phone, purpose, codeHash, expiresAt, now);
+       VALUES (?, ?, ?, ?, 0, 0, ?)`,
+      [phone, purpose, codeHash, expiresAt, now]
+    );
 
     const dispatch = await this.provider.sendOtp(phone, code, purpose);
     return {
@@ -190,7 +192,7 @@ export class OtpService {
     };
   }
 
-  verifyOtp(phone: string, purpose: OtpPurpose, code: string): { valid: boolean; error?: string } {
+  async verifyOtp(phone: string, purpose: OtpPurpose, code: string): Promise<{ valid: boolean; error?: string }> {
     const trimmed = code.trim();
     if (!/^\d{6}$/.test(trimmed)) {
       return {
@@ -199,17 +201,14 @@ export class OtpService {
       };
     }
 
-    const row = db
-      .prepare(
-        `SELECT id, code_hash, expires_at, attempts
-         FROM otps
-         WHERE phone = ? AND purpose = ? AND used = 0
-         ORDER BY id DESC
-         LIMIT 1`
-      )
-      .get(phone, purpose) as
-      | { id: number; code_hash: string; expires_at: number; attempts: number }
-      | undefined;
+    const row = await dbGet<{ id: number; code_hash: string; expires_at: number | string; attempts: number }>(
+      `SELECT id, code_hash, expires_at, attempts
+       FROM otps
+       WHERE phone = ? AND purpose = ? AND used = 0
+       ORDER BY id DESC
+       LIMIT 1`,
+      [phone, purpose]
+    );
 
     if (!row) {
       return {
@@ -218,8 +217,8 @@ export class OtpService {
       };
     }
 
-    if (Date.now() > row.expires_at) {
-      db.prepare(`UPDATE otps SET used = 1 WHERE id = ?`).run(row.id);
+    if (Date.now() > Number(row.expires_at)) {
+      await dbRun(`UPDATE otps SET used = 1 WHERE id = ?`, [row.id]);
       return {
         valid: false,
         error: 'OTP कालबाह्य झाला आहे. कृपया नवीन OTP मागवा. (OTP has expired. Please request a new OTP.)',
@@ -227,7 +226,7 @@ export class OtpService {
     }
 
     if (row.attempts >= MAX_OTP_ATTEMPTS) {
-      db.prepare(`UPDATE otps SET used = 1 WHERE id = ?`).run(row.id);
+      await dbRun(`UPDATE otps SET used = 1 WHERE id = ?`, [row.id]);
       return {
         valid: false,
         error: 'चुकीच्या प्रयत्नांची मर्यादा (३) संपली. कृपया नवीन OTP मागवा. (Max 3 OTP attempts exceeded. Request a new OTP.)',
@@ -243,16 +242,13 @@ export class OtpService {
     if (!match) {
       const nextAttempts = row.attempts + 1;
       if (nextAttempts >= MAX_OTP_ATTEMPTS) {
-        db.prepare(`UPDATE otps SET attempts = ?, used = 1 WHERE id = ?`).run(
-          nextAttempts,
-          row.id
-        );
+        await dbRun(`UPDATE otps SET attempts = ?, used = 1 WHERE id = ?`, [nextAttempts, row.id]);
         return {
           valid: false,
           error: 'चुकीच्या प्रयत्नांची मर्यादा (३) संपली. कृपया नवीन OTP मागवा. (Max 3 OTP attempts exceeded. Request a new OTP.)',
         };
       }
-      db.prepare(`UPDATE otps SET attempts = ? WHERE id = ?`).run(nextAttempts, row.id);
+      await dbRun(`UPDATE otps SET attempts = ? WHERE id = ?`, [nextAttempts, row.id]);
       const remaining = MAX_OTP_ATTEMPTS - nextAttempts;
       return {
         valid: false,
@@ -260,7 +256,7 @@ export class OtpService {
       };
     }
 
-    db.prepare(`UPDATE otps SET used = 1 WHERE id = ?`).run(row.id);
+    await dbRun(`UPDATE otps SET used = 1 WHERE id = ?`, [row.id]);
     return { valid: true };
   }
 }

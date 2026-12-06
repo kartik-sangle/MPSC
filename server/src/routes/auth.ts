@@ -8,8 +8,8 @@ import {
   isPhoneWhitelisted,
   verifyFixedCredential,
 } from '../config/whitelist.js';
-import { db } from '../db/database.js';
-import { normalizeIndianPhone } from '../services/otpService.js';
+import { dbGet, dbInsertReturningId, dbRun } from '../db/database.js';
+import { normalizePhone } from '../services/otpService.js';
 import {
   AUTH_COOKIE_NAME,
   clearAuthCookie,
@@ -22,15 +22,17 @@ import { ensureUserMainsHubRows } from '../services/unlockService.js';
 
 export const authRouter = Router();
 
-function ensureUserTrackProgress(userId: number): void {
+async function ensureUserTrackProgress(userId: number): Promise<void> {
   const now = new Date().toISOString();
-  const stmt = db.prepare(
-    `INSERT OR IGNORE INTO track_progress (user_id, track_id, unlocked_up_to, updated_at) VALUES (?, ?, 1, ?)`
-  );
   for (const trackId of ALL_OBJECTIVE_TRACK_IDS) {
-    stmt.run(userId, trackId, now);
+    await dbRun(
+      `INSERT INTO track_progress (user_id, track_id, unlocked_up_to, updated_at)
+       VALUES (?, ?, 1, ?)
+       ON CONFLICT(user_id, track_id) DO NOTHING`,
+      [userId, trackId, now]
+    );
   }
-  ensureUserMainsHubRows(userId);
+  await ensureUserMainsHubRows(userId);
 }
 
 async function handleDirectPasswordAuth(
@@ -44,7 +46,7 @@ async function handleDirectPasswordAuth(
     fullName?: string;
   };
 
-  const phone = normalizeIndianPhone(rawPhone || '');
+  const phone = normalizePhone(rawPhone || '');
   if (!phone) {
     res.status(400).json({
       error: 'कृपया वैध १०-अंकी भारतीय मोबाईल क्रमांक (+91) प्रविष्ट करा. (Enter a valid 10-digit Indian mobile number.)',
@@ -65,9 +67,10 @@ async function handleDirectPasswordAuth(
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const existing = db
-    .prepare(`SELECT id, phone, full_name FROM users WHERE phone = ?`)
-    .get(phone) as { id: number; phone: string; full_name: string } | undefined;
+  const existing = await dbGet<{ id: number; phone: string; full_name: string }>(
+    `SELECT id, phone, full_name FROM users WHERE phone = ?`,
+    [phone]
+  );
 
   const cleanInputName = (fullName || '').trim();
   let userId: number;
@@ -79,21 +82,21 @@ async function handleDirectPasswordAuth(
       isSignup && cleanInputName
         ? cleanInputName
         : existing.full_name || getDefaultDisplayName(phone);
-    db.prepare(
-      `UPDATE users SET full_name = ?, password_hash = ?, is_verified = 1 WHERE id = ?`
-    ).run(resolvedName, passwordHash, userId);
+    await dbRun(
+      `UPDATE users SET full_name = ?, password_hash = ?, is_verified = 1 WHERE id = ?`,
+      [resolvedName, passwordHash, userId]
+    );
   } else {
     resolvedName = cleanInputName || getDefaultDisplayName(phone);
-    const info = db
-      .prepare(
-        `INSERT INTO users (phone, full_name, password_hash, is_verified, created_at)
-         VALUES (?, ?, ?, 1, ?)`
-      )
-      .run(phone, resolvedName, passwordHash, new Date().toISOString());
-    userId = Number(info.lastInsertRowid);
+    userId = await dbInsertReturningId(
+      `INSERT INTO users (phone, full_name, password_hash, is_verified, created_at)
+       VALUES (?, ?, ?, 1, ?)
+       RETURNING id`,
+      [phone, resolvedName, passwordHash, new Date().toISOString()]
+    );
   }
 
-  ensureUserTrackProgress(userId);
+  await ensureUserTrackProgress(userId);
   const token = signSessionToken({ userId, phone });
   setAuthCookie(res, token);
 
@@ -150,7 +153,7 @@ authRouter.post('/logout', (_req, res) => {
   res.json({ message: 'Logged out successfully.' });
 });
 
-authRouter.get('/me', (req, res) => {
+authRouter.get('/me', async (req, res) => {
   try {
     const cookieToken = req.cookies?.[AUTH_COOKIE_NAME] as string | undefined;
     const authHeader = req.headers.authorization;
@@ -164,11 +167,10 @@ authRouter.get('/me', (req, res) => {
     }
 
     const decoded = jwt.verify(token, env.jwtSecret) as { userId: number };
-    const userRow = db
-      .prepare(`SELECT id, phone, full_name, is_verified FROM users WHERE id = ?`)
-      .get(decoded.userId) as
-      | { id: number; phone: string; full_name: string; is_verified: number }
-      | undefined;
+    const userRow = await dbGet<{ id: number; phone: string; full_name: string; is_verified: number }>(
+      `SELECT id, phone, full_name, is_verified FROM users WHERE id = ?`,
+      [decoded.userId]
+    );
 
     if (!userRow || userRow.is_verified !== 1 || !isPhoneWhitelisted(userRow.phone)) {
       res.json({ user: null });

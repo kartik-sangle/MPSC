@@ -43,7 +43,7 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
   };
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <main className="safe-bottom mx-auto max-w-7xl space-y-6 px-4 py-6 pb-24 sm:px-6 sm:pb-8">
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button

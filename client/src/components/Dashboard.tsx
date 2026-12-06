@@ -2,16 +2,27 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  BookOpenCheck,
+  Building2,
+  Calculator,
+  Car,
   CheckCircle2,
   Clock,
   FileEdit,
   FileSearch,
   History,
+  Keyboard,
+  Landmark,
   Lock,
   Play,
+  Receipt,
   RefreshCw,
+  Scale,
+  Shield,
+  ShieldCheck,
   Sparkles,
   Unlock,
+  Wrench,
   Zap,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -22,6 +33,7 @@ import {
   MAINS_HUB_COPY,
   PRELIMS_TRACK_COPY,
   TIER_DESCRIPTIONS_MR,
+  TO_DEVANAGARI_DIGITS,
 } from '../i18n/translations';
 import { MainsDescriptivePractice } from './MainsDescriptivePractice';
 import type {
@@ -44,6 +56,8 @@ interface DashboardProps {
   onViewAttempt: (attemptId: number) => void;
   onOpenPyqAnalyzer: () => void;
   onOpenTricks: () => void;
+  onSyncProgress?: () => void;
+  syncingProgress?: boolean;
   startingTestKey: string | null;
   error: string | null;
 }
@@ -64,59 +78,94 @@ const GROUP_B_POST_ORDER = ['psi', 'sti', 'aso', 'sub_registrar'];
 
 const COMPACT_POST_COPY: Record<
   string,
-  { mr: string; en: string; meta: string }
+  { mr: string; en: string; meta: string; shortMeta: string }
 > = {
   talathi_mpsc: {
-    mr: 'ग्राम महसूल अधिकारी / तलाठी (MPSC २०२६)',
-    en: 'Gram Mahasul Adhikari / Talathi (MPSC 2026)',
+    mr: 'ग्राम महसूल अधिकारी / तलाठी',
+    en: 'Talathi (Gram Mahasul)',
     meta: 'Paper 1 & 2 | +2.00 / -0.50',
+    shortMeta: '+2 / -0.50',
   },
   clerk_bailiff: {
     mr: 'लिपिक-टंकलेखक व बेलिफ',
     en: 'Clerk-Typist & Bailiff',
     meta: 'Paper 1 & 2 | +2.00 / -0.50 | Typing',
+    shortMeta: '+2 / -0.50',
   },
   tax_assistant: {
     mr: 'कर सहाय्यक',
     en: 'Tax Assistant',
     meta: 'Paper 1 & 2 | +2.00 / -0.50 | Typing',
+    shortMeta: '+2 / -0.50',
   },
   excise_industry: {
-    mr: 'दुय्यम निरीक्षक (उत्पादन शुल्क / उद्योग)',
-    en: 'Excise SI & Industry Inspector',
+    mr: 'दुय्यम निरीक्षक (उत्पादन/उद्योग)',
+    en: 'Excise SI & Industry',
     meta: 'Paper 1 & 2 | +2.00 / -0.50',
+    shortMeta: '+2 / -0.50',
   },
   technical_assistant: {
     mr: 'तांत्रिक सहाय्यक',
     en: 'Technical Assistant',
     meta: 'Paper 1 & 2 | +2.00 / -0.50',
+    shortMeta: '+2 / -0.50',
   },
   technical_services: {
     mr: 'AMVI व तांत्रिक सेवा',
     en: 'AMVI & Technical Services',
     meta: 'AMVI: 150 Qs, 300M, 90m | +2.00 / -0.50',
+    shortMeta: '+2 / -0.50',
   },
   psi: {
     mr: 'PSI (पोलीस उपनिरीक्षक)',
     en: 'PSI (Police Sub-Inspector)',
     meta: '400M + 100 Physical & 40 Interview',
+    shortMeta: '+2 / -0.50',
   },
   sti: {
     mr: 'STI (राज्य कर निरीक्षक)',
     en: 'STI (State Tax Inspector)',
     meta: 'Economy & GST Focus | 400 Marks',
+    shortMeta: '+2 / -0.50',
   },
   aso: {
     mr: 'ASO (सहायक कक्ष अधिकारी)',
     en: 'ASO (Assistant Section Officer)',
     meta: 'Polity & Admin Focus | 400 Marks',
+    shortMeta: '+2 / -0.50',
   },
   sub_registrar: {
-    mr: 'दुय्यम निबंधक / मुद्रांक निरीक्षक',
-    en: 'Sub-Registrar / Stamp Inspector',
+    mr: 'दुय्यम निबंधक / मुद्रांक',
+    en: 'Sub-Registrar / Stamp Insp.',
     meta: 'Acts & Governance | 400 Marks',
+    shortMeta: '+2 / -0.50',
   },
 };
+
+function getPostIcon(postId: string) {
+  switch (postId) {
+    case 'talathi_mpsc':
+      return Landmark;
+    case 'clerk_bailiff':
+      return Keyboard;
+    case 'tax_assistant':
+      return Calculator;
+    case 'excise_industry':
+      return Shield;
+    case 'technical_assistant':
+      return Wrench;
+    case 'technical_services':
+      return Car;
+    case 'psi':
+      return ShieldCheck;
+    case 'sti':
+      return Receipt;
+    case 'aso':
+      return Building2;
+    default:
+      return Scale;
+  }
+}
 
 interface PostGroup {
   postId: string;
@@ -150,6 +199,8 @@ export function Dashboard({
   onViewAttempt,
   onOpenPyqAnalyzer,
   onOpenTricks,
+  onSyncProgress,
+  syncingProgress = false,
   startingTestKey,
   error,
 }: DashboardProps) {
@@ -310,19 +361,23 @@ export function Dashboard({
             )}
           </div>
 
-          {/* Configurable Test Length (ThreeUI Molded Rocker) */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`text-xs font-semibold text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+          {/* Configurable Test Length (Sleek Full-Width Pill Bar on Mobile, ThreeUI Rocker on Desktop) */}
+          <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
+            <span className={`hidden text-xs font-semibold text-[#57534E] dark:text-[#A89F91] sm:inline ${isMr ? 'font-marathi' : ''}`}>
               {t.lengthLabel}
             </span>
-            <div className="threeui-rocker inline-flex rounded-lg p-1">
+            <div
+              className={`threeui-rocker grid w-full rounded-xl p-1 sm:inline-flex sm:w-auto sm:rounded-lg ${
+                lengthChoices.length === 4 ? 'grid-cols-4' : 'grid-cols-3'
+              }`}
+            >
               {lengthChoices.map((len) => (
                 <button
                   key={len}
                   type="button"
                   data-testid={`qcount-${len}`}
                   onClick={() => onChangeQuestionCount(len)}
-                  className={`min-h-[44px] rounded-md px-3 py-1 text-xs font-semibold transition sm:min-h-0 ${
+                  className={`min-h-[40px] rounded-lg px-2 py-1 text-xs font-semibold transition sm:min-h-0 sm:rounded-md sm:px-3 ${
                     isMr ? 'font-marathi' : 'font-mono-tabular'
                   } ${
                     questionCount === len
@@ -349,8 +404,8 @@ export function Dashboard({
           </div>
         </div>
 
-        {/* 10 Progressive Mock Tests Grid (1 col mobile, 2 cols desktop) */}
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-6 sm:grid-cols-2">
+        {/* 10 Progressive Mock Tests Bento Grid (2-col Square Tiles on Mobile, 2-col Cards on Desktop) */}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4">
           {track.mockTests.map((mt) => {
             const isStarting = startingTestKey === `${track.id}-${mt.testNumber}`;
             const cachedForLen = mt.cachedLengths.find(
@@ -376,19 +431,21 @@ export function Dashboard({
               ? TIER_DESCRIPTIONS_MR[mt.testNumber] ?? mt.difficultyTier.description
               : mt.difficultyTier.description;
 
+            const paddedMockNum = String(mt.testNumber).padStart(2, '0');
+
             return (
               <div
                 key={mt.testNumber}
                 data-testid={`mock-test-card-${mt.testNumber}`}
-                className="flex flex-col justify-between rounded-xl border border-[#E4DCCF] bg-[#FFFFFF]/90 p-4 transition hover:border-[#002B5B]/50 dark:border-[#333333] dark:bg-[#222222]/90 dark:hover:border-[#C84B31]/60 sm:p-5"
+                className="flex aspect-square flex-col justify-between rounded-2xl border border-[#E4DCCF] bg-[#FFFFFF]/95 p-3 transition active:scale-[0.97] hover:border-[#002B5B]/50 dark:border-[#333333] dark:bg-[#222222]/95 dark:hover:border-[#C84B31]/60 sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100"
               >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono-tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#001A38] bg-[#002B5B] text-sm font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA]">
-                        {mt.testNumber}
+                <div className="flex flex-col gap-1.5 sm:gap-0">
+                  <div className="flex items-center justify-between gap-1.5 sm:flex-wrap sm:gap-2">
+                    <div className="flex items-center gap-2 sm:gap-2.5">
+                      <span className="font-mono-tabular flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#001A38] bg-[#002B5B] text-xs font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA] sm:h-8 sm:w-8 sm:rounded-md sm:text-sm">
+                        {paddedMockNum}
                       </span>
-                      <div>
+                      <div className="hidden sm:block">
                         <div
                           className={`text-sm font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
                             isMr ? 'font-marathi' : ''
@@ -402,43 +459,78 @@ export function Dashboard({
                           }`}
                         >
                           +{track.marksPerCorrect.toFixed(2)} / -
-                          {track.negativeMarksPerIncorrect.toFixed(2)}
-                          <span className="hidden sm:inline"> • {t.tierLabel(mt.testNumber)}</span>
+                          {track.negativeMarksPerIncorrect.toFixed(2)} • {t.tierLabel(mt.testNumber)}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       {testPassed ? (
                         <span
                           data-testid={`mock-test-passed-${mt.testNumber}`}
-                          className={`inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] ${
-                            isMr ? 'font-marathi' : ''
+                          onClick={() => {
+                            if (testLatest) onViewAttempt(testLatest.attemptId);
+                          }}
+                          className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] sm:rounded sm:px-2 sm:text-[11px] ${
+                            isMr ? 'font-marathi' : 'font-mono-tabular'
                           }`}
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          {t.passedLabel(testBestPct)}
+                          <CheckCircle2 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                          <span className="sm:hidden">{Math.round(testBestPct ?? 0)}%</span>
+                          <span className="hidden sm:inline">{t.passedLabel(testBestPct)}</span>
                         </span>
                       ) : testUnlocked && !requiresPrelimsClear ? (
                         <span
                           data-testid={`mock-test-unlocked-${mt.testNumber}`}
-                          className={`inline-flex items-center gap-1 rounded border border-[#002B5B]/25 bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-bold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] ${
+                          className={`inline-flex items-center gap-1 rounded-md border border-[#002B5B]/25 bg-[#F9F5EB] px-1.5 py-0.5 text-[10px] font-bold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] sm:rounded sm:px-2 sm:text-[11px] ${
                             isMr ? 'font-marathi' : ''
                           }`}
                         >
-                          <Unlock className="h-3 w-3 text-[#1F6F50] dark:text-[#52A882]" />
-                          {t.readyLabel}
+                          <Unlock className="h-2.5 w-2.5 shrink-0 text-[#1F6F50] dark:text-[#52A882] sm:h-3 sm:w-3" />
+                          <span>{t.readyLabel}</span>
                         </span>
                       ) : (
                         <span
                           data-testid={`mock-test-locked-${mt.testNumber}`}
-                          className={`inline-flex items-center gap-1 rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-semibold text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91] ${
+                          className={`inline-flex items-center gap-1 rounded-md border border-[#E4DCCF] bg-[#F9F5EB] px-1.5 py-0.5 text-[10px] font-semibold text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91] sm:rounded sm:px-2 sm:text-[11px] ${
                             isMr ? 'font-marathi' : ''
                           }`}
                         >
-                          <Lock className="h-3 w-3 text-[#EA5455] dark:text-[#C84B31]" />
-                          {requiresPrelimsClear ? t.prelimsReqLabel : t.lockedLabel}
+                          <Lock className="h-2.5 w-2.5 shrink-0 text-[#EA5455] dark:text-[#C84B31] sm:h-3 sm:w-3" />
+                          <span className="sm:hidden">{t.lockedLabel}</span>
+                          <span className="hidden sm:inline">
+                            {requiresPrelimsClear ? t.prelimsReqLabel : t.lockedLabel}
+                          </span>
                         </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Mobile Square Middle Content */}
+                  <div className="mt-1 sm:hidden">
+                    <div
+                      className={`line-clamp-2 text-sm font-bold leading-snug text-[#002B5B] dark:text-[#ECDBBA] ${
+                        isMr ? 'font-marathi' : ''
+                      }`}
+                    >
+                      {t.mockTestTitle(mt.testNumber)}
+                    </div>
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <span
+                        className={`inline-flex rounded border border-[#E4DCCF] bg-[#F9F5EB] px-1.5 py-0.5 text-[10px] font-semibold text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91] ${
+                          isMr ? 'font-marathi' : 'font-mono-tabular'
+                        }`}
+                      >
+                        {t.questionsShort(questionCount)}
+                      </span>
+                      {testLatest && !testPassed && (
+                        <button
+                          type="button"
+                          onClick={() => onViewAttempt(testLatest.attemptId)}
+                          className="font-mono-tabular text-[10px] font-bold text-[#EA5455] underline dark:text-[#C84B31]"
+                        >
+                          {testLatest.scorePercentage}%
+                        </button>
                       )}
                     </div>
                   </div>
@@ -468,12 +560,12 @@ export function Dashboard({
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E4DCCF] pt-3.5 dark:border-[#333333] sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-2 flex items-center justify-between gap-2 sm:mt-4 sm:border-t sm:border-[#E4DCCF] sm:pt-3.5 dark:sm:border-[#333333]">
                   {testLatest ? (
                     <button
                       type="button"
                       onClick={() => onViewAttempt(testLatest.attemptId)}
-                      className="font-mono-tabular inline-flex items-center gap-1 text-xs font-semibold text-[#002B5B] underline-offset-2 hover:underline dark:text-[#ECDBBA]"
+                      className="font-mono-tabular hidden items-center gap-1 text-xs font-semibold text-[#002B5B] underline-offset-2 hover:underline dark:text-[#ECDBBA] sm:inline-flex"
                     >
                       <History className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
                       {testLatest.finalScore.toFixed(2)}/{testLatest.maxScore} (
@@ -493,14 +585,14 @@ export function Dashboard({
                     </span>
                   )}
 
-                  <div className="flex w-full items-center gap-2 sm:w-auto">
+                  <div className="flex w-full items-center gap-1.5 sm:w-auto sm:gap-2">
                     {canStart && cachedForLen && (
                       <button
                         type="button"
                         disabled={Boolean(startingTestKey)}
                         onClick={() => onStartTest(track.id, mt.testNumber, true)}
                         title="Regenerate fresh AI questions"
-                        className="threeui-tideform-btn inline-flex min-h-[44px] w-11 shrink-0 items-center justify-center rounded-lg disabled:opacity-50 sm:min-h-0 sm:h-8 sm:w-8"
+                        className="threeui-tideform-btn hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg disabled:opacity-50 sm:inline-flex"
                       >
                         <RefreshCw className={`h-3.5 w-3.5 ${isStarting ? 'animate-spin' : ''}`} />
                       </button>
@@ -513,7 +605,7 @@ export function Dashboard({
                       data-testid={`start-test-${mt.testNumber}`}
                       title={lockTooltip}
                       onClick={() => onStartTest(track.id, mt.testNumber, false)}
-                      className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold sm:min-h-0 sm:flex-initial ${
+                      className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold sm:min-h-0 sm:flex-initial sm:gap-1.5 sm:rounded-lg sm:px-4 sm:py-2 ${
                         canStart
                           ? 'threeui-keycap-primary disabled:opacity-60'
                           : 'threeui-keycap-locked'
@@ -522,9 +614,9 @@ export function Dashboard({
                       {canStart ? (
                         <>
                           {isStarting ? (
-                            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                            <RefreshCw className="h-3 w-3 animate-spin sm:h-3.5 sm:w-3.5" />
                           ) : (
-                            <Play className="h-3.5 w-3.5" />
+                            <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           )}
                           <span className={isMr ? 'font-marathi leading-none' : ''}>
                             {isStarting
@@ -536,7 +628,7 @@ export function Dashboard({
                         </>
                       ) : (
                         <>
-                          <Lock className="h-3.5 w-3.5" />
+                          <Lock className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           <span className={isMr ? 'font-marathi leading-none' : ''}>
                             {t.startTest}
                           </span>
@@ -555,21 +647,42 @@ export function Dashboard({
 
   const activeHubCopy = MAINS_HUB_COPY[activeMainsHub][language];
 
+  // Compute Active Track stats for Mobile Bento Progress Square (Row 1)
+  const activeUnlockedCount =
+    activeTrack.unlockedUpToByLength?.[questionCount] ?? activeTrack.unlockedUpTo;
+  const activeAttemptedScores = activeTrack.mockTests
+    .map((m) => m.byLength?.[questionCount]?.bestScorePercentage ?? m.bestScorePercentage)
+    .filter((v): v is number => typeof v === 'number');
+  const activeBestOrAvgPct =
+    activeAttemptedScores.length > 0
+      ? Math.round(Math.max(...activeAttemptedScores))
+      : Math.round((activeUnlockedCount / 10) * 100);
+  const ringPct = Math.max(0, Math.min(100, activeBestOrAvgPct));
+  const ringCircumference = 2 * Math.PI * 22;
+  const ringOffset = ringCircumference * (1 - ringPct / 100);
+
+  const activeShortTitle = (() => {
+    if (activeTrack.id === 'group_c') return isMr ? 'गट-क' : 'Group C';
+    if (activeTrack.id === 'group_b') return isMr ? 'गट-ब' : 'Group B';
+    if (activeTrack.id === 'rajya_seva') return isMr ? 'राज्यसेवा' : 'Rajya Seva';
+    return isMr ? activeTrack.postLabel || 'मुख्य परीक्षा' : activeTrack.postLabel || 'Mains';
+  })();
+
   return (
-    <main className="safe-bottom mx-auto max-w-7xl space-y-4 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
+    <main className="safe-bottom mx-auto max-w-7xl space-y-4 px-4 py-4 pb-24 sm:space-y-6 sm:px-6 sm:py-6 sm:pb-8">
       {error && (
         <div className="rounded-xl border border-[#EA5455]/50 bg-[#EA5455]/10 px-4 py-3 text-sm font-medium text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/15 dark:text-[#ECDBBA]">
           {error}
         </div>
       )}
 
-      {/* Top Header + ThreeUI Molded Rocker Stage Switcher (Prelims | Mains) */}
+      {/* Top Header + Mobile Row 1 Bento Squares + Stage Switcher */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:items-end sm:gap-4">
+          <div className="min-w-0">
             <h1
               data-testid="dashboard-hero-title"
-              className={`text-xl font-bold tracking-tight text-[#002B5B] dark:text-[#ECDBBA] sm:text-2xl ${
+              className={`text-lg font-bold tracking-tight text-[#002B5B] dark:text-[#ECDBBA] sm:text-2xl ${
                 isMr ? 'font-marathi' : 'font-display'
               }`}
             >
@@ -584,12 +697,32 @@ export function Dashboard({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {onSyncProgress && (
+              <button
+                type="button"
+                onClick={onSyncProgress}
+                disabled={syncingProgress}
+                data-testid="sync-progress-btn"
+                title={t.syncBtn}
+                className="threeui-tideform-btn inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60 sm:px-3"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 text-[#1F6F50] dark:text-[#52A882] ${
+                    syncingProgress ? 'animate-spin' : ''
+                  }`}
+                />
+                <span className={isMr ? 'font-marathi leading-none' : ''}>
+                  {syncingProgress ? t.syncingBtn : t.syncBtn}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpenTricks}
               data-testid="open-tricks-btn"
-              className="threeui-tideform-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:min-h-0"
+              className="threeui-tideform-btn hidden items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:inline-flex"
             >
               <Zap className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
               <span className={isMr ? 'font-marathi leading-none' : ''}>
@@ -601,7 +734,7 @@ export function Dashboard({
               type="button"
               onClick={onOpenPyqAnalyzer}
               data-testid="open-pyq-btn"
-              className="threeui-tideform-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold sm:min-h-0"
+              className="threeui-tideform-btn hidden items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold sm:inline-flex"
             >
               <FileSearch className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
               <span className={isMr ? 'font-marathi leading-none' : ''}>
@@ -609,6 +742,107 @@ export function Dashboard({
               </span>
             </button>
           </div>
+        </div>
+
+        {/* MOBILE ROW 1 (< 640px): 2-Column Square Bento Grid (Active Track Progress + Tricks Quick Action) */}
+        <div
+          data-testid="mobile-bento-row-1"
+          className="grid grid-cols-2 gap-3 sm:hidden"
+        >
+          {/* Square 1: Active Track Progress Ring */}
+          <button
+            type="button"
+            data-testid="bento-progress-square"
+            onClick={() => {
+              document
+                .querySelector('[data-testid="mock-series-panel"]')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="flex aspect-square flex-col justify-between rounded-2xl border border-[#E4DCCF] bg-white/95 p-3.5 text-left transition active:scale-[0.97] dark:border-[#333333] dark:bg-[#222222]/95"
+          >
+            <div className="flex w-full items-start justify-between gap-2">
+              <div className="relative h-14 w-14 shrink-0">
+                <svg className="h-14 w-14 -rotate-90" viewBox="0 0 52 52">
+                  <circle
+                    cx="26"
+                    cy="26"
+                    r="22"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4.5"
+                    className="text-[#E4DCCF] dark:text-[#333333]"
+                  />
+                  <circle
+                    cx="26"
+                    cy="26"
+                    r="22"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="text-[#EA5455] transition-all duration-300 dark:text-[#C84B31]"
+                  />
+                </svg>
+                <span className="font-mono-tabular absolute inset-0 flex items-center justify-center text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                  {activeAttemptedScores.length > 0
+                    ? `${activeBestOrAvgPct}%`
+                    : `${activeUnlockedCount}/10`}
+                </span>
+              </div>
+              <span className="font-mono-tabular rounded-md border border-[#E4DCCF] bg-[#F9F5EB] px-1.5 py-0.5 text-[10px] font-bold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]">
+                {activeUnlockedCount}/10
+              </span>
+            </div>
+
+            <div>
+              <div
+                className={`line-clamp-2 text-sm font-bold leading-snug text-[#002B5B] dark:text-[#ECDBBA] ${
+                  isMr ? 'font-marathi' : ''
+                }`}
+              >
+                {t.bentoProgressLabel(activeShortTitle)}
+              </div>
+              <div className="font-mono-tabular mt-0.5 text-[11px] font-semibold text-[#57534E] dark:text-[#A89F91]">
+                {questionCount} Qs
+              </div>
+            </div>
+          </button>
+
+          {/* Square 2: Quick Action — Tricks & Shortcuts */}
+          <button
+            type="button"
+            data-testid="bento-tricks-square"
+            onClick={onOpenTricks}
+            className="flex aspect-square flex-col justify-between rounded-2xl border border-[#EA5455]/35 bg-gradient-to-br from-white via-[#FFF9F5] to-[#EA5455]/10 p-3.5 text-left transition active:scale-[0.97] dark:border-[#C84B31]/40 dark:from-[#222222] dark:via-[#222222] dark:to-[#C84B31]/16"
+          >
+            <div className="flex w-full items-start justify-between">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#EA5455]/30 bg-[#EA5455]/12 text-[#EA5455] dark:border-[#C84B31]/40 dark:bg-[#C84B31]/20 dark:text-[#C84B31]">
+                <Zap className="h-5 w-5" />
+              </span>
+              <span className="rounded-md border border-[#EA5455]/25 bg-white/90 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#EA5455] dark:border-[#C84B31]/35 dark:bg-[#161616] dark:text-[#C84B31]">
+                -0.25
+              </span>
+            </div>
+
+            <div>
+              <div
+                className={`line-clamp-2 text-sm font-bold leading-snug text-[#002B5B] dark:text-[#ECDBBA] ${
+                  isMr ? 'font-marathi' : ''
+                }`}
+              >
+                {t.bentoTricksTitle}
+              </div>
+              <div
+                className={`mt-1 text-[11px] font-bold text-[#EA5455] dark:text-[#C84B31] ${
+                  isMr ? 'font-marathi' : ''
+                }`}
+              >
+                {t.bentoTricksAction}
+              </div>
+            </div>
+          </button>
         </div>
 
         {/* 2-Option Segmented Stage Switcher (ThreeUI Molded Rocker) */}
@@ -647,16 +881,17 @@ export function Dashboard({
           </button>
         </div>
 
-        {/* STAGE 1: PRELIMS ONLY (3 Cards: 1-col mobile, 2-col tablet, 3-col desktop) */}
+        {/* STAGE 1: PRELIMS ONLY — Mobile Bento (Group C & Group B Squares + Rajya Seva Col-Span-2), Desktop 3-Col */}
         {stageTab === 'prelims' && (
           <div
             data-testid="prelims-stage-container"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-2 gap-3 lg:grid-cols-3 sm:gap-4"
           >
             {PRELIMS_IDS.map((id) => {
               const track = trackById(id);
               if (!track) return null;
               const selected = track.id === activeTrack.id;
+              const isWideBento = id === 'rajya_seva';
               const correspondingHub =
                 id === 'group_c'
                   ? mainsHubStatus?.group_c_mains
@@ -680,33 +915,64 @@ export function Dashboard({
                   type="button"
                   data-testid={`track-card-${track.id}`}
                   onClick={() => onSelectTrack(track.id)}
-                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition sm:p-5 ${
+                  className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition active:scale-[0.97] sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100 ${
+                    isWideBento ? 'col-span-2 lg:col-span-1' : 'aspect-square'
+                  } ${
                     selected
                       ? 'border-[#002B5B] bg-white ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#222222] dark:ring-[#C84B31]'
-                      : 'border-[#E4DCCF] bg-white/80 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/80 dark:hover:border-[#C84B31]/60'
+                      : 'border-[#E4DCCF] bg-white/85 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/85 dark:hover:border-[#C84B31]/60'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`font-mono-tabular rounded border px-2 py-0.5 text-[11px] font-bold ${
-                          selected
-                            ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
-                            : 'border-[#E4DCCF] bg-[#F9F5EB] text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#C84B31]'
-                        }`}
-                      >
+                  <div className="flex w-full items-center justify-between gap-1.5">
+                    <span
+                      className={`font-mono-tabular rounded-md border px-1.5 py-0.5 text-[10px] font-bold sm:rounded sm:px-2 sm:text-[11px] ${
+                        selected
+                          ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                          : 'border-[#E4DCCF] bg-[#F9F5EB] text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#C84B31]'
+                      }`}
+                    >
+                      <span className="sm:hidden">
+                        -{track.negativeMarksPerIncorrect.toFixed(2)}
+                      </span>
+                      <span className="hidden sm:inline">
                         +{track.marksPerCorrect.toFixed(2)} / -
                         {track.negativeMarksPerIncorrect.toFixed(2)}
                       </span>
-                      <span
-                        className={`text-xs font-semibold text-[#57534E] dark:text-[#A89F91] ${
-                          isMr ? 'font-marathi' : 'font-mono-tabular'
-                        }`}
-                      >
-                        {t.unlockedCount(unlockedForLen)}
+                    </span>
+                    <span
+                      className={`text-[11px] font-bold text-[#57534E] dark:text-[#A89F91] sm:text-xs ${
+                        isMr ? 'font-marathi' : 'font-mono-tabular'
+                      }`}
+                    >
+                      <span className="sm:hidden">
+                        {isMr ? `${TO_DEVANAGARI_DIGITS(unlockedForLen)}/१०` : `${unlockedForLen}/10`}
                       </span>
-                    </div>
+                      <span className="hidden sm:inline">{t.unlockedCount(unlockedForLen)}</span>
+                    </span>
+                  </div>
 
+                  {/* Mobile Center Visual Title */}
+                  <div className="my-1.5 sm:hidden">
+                    {!isWideBento && (
+                      <div className="mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]">
+                        {id === 'group_c' ? (
+                          <BookOpenCheck className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
+                        ) : (
+                          <ShieldCheck className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
+                        )}
+                      </div>
+                    )}
+                    <h2
+                      className={`line-clamp-2 text-sm font-bold leading-snug text-[#002B5B] dark:text-[#ECDBBA] ${
+                        isMr ? 'font-marathi' : 'font-display'
+                      }`}
+                    >
+                      {pCopy.mobileTitle}
+                    </h2>
+                  </div>
+
+                  {/* Desktop Full Title & Subtitle */}
+                  <div className="hidden sm:block">
                     <h2
                       className={`mt-3 text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
                         isMr ? 'font-marathi' : 'font-display'
@@ -715,7 +981,7 @@ export function Dashboard({
                       {pCopy.title}
                     </h2>
                     <p
-                      className={`mt-1.5 hidden text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] sm:block ${
+                      className={`mt-1.5 text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] ${
                         isMr ? 'font-marathi' : ''
                       }`}
                     >
@@ -723,7 +989,7 @@ export function Dashboard({
                     </p>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4DCCF] pt-3 text-[11px] dark:border-[#333333]">
+                  <div className="mt-1 flex w-full items-center justify-between gap-1.5 border-t border-[#E4DCCF] pt-2 text-[10px] dark:border-[#333333] sm:mt-4 sm:pt-3 sm:text-[11px]">
                     <span
                       className={`hidden text-[#57534E] dark:text-[#A89F91] sm:inline ${
                         isMr ? 'font-marathi' : 'font-mono-tabular'
@@ -737,8 +1003,8 @@ export function Dashboard({
                           isMr ? 'font-marathi' : ''
                         }`}
                       >
-                        <Unlock className="h-3 w-3" />
-                        {t.mainsActive}
+                        <Unlock className="h-3 w-3 shrink-0" />
+                        <span>{t.mainsActive}</span>
                       </span>
                     ) : (
                       <span
@@ -746,8 +1012,8 @@ export function Dashboard({
                           isMr ? 'font-marathi' : ''
                         }`}
                       >
-                        <Lock className="h-3 w-3" />
-                        {t.clearPrelimsArrow}
+                        <Lock className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{t.clearPrelimsArrow}</span>
                       </span>
                     )}
                   </div>
@@ -794,12 +1060,13 @@ export function Dashboard({
 
             <div
               data-testid="mains-stage-container"
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid grid-cols-2 gap-3 lg:grid-cols-3 sm:gap-4"
             >
               {MAINS_HUB_ORDER.map((hubId) => {
                 const hub = mainsHubStatus?.[hubId];
                 if (!hub) return null;
                 const isSelected = activeMainsHub === hubId;
+                const isWideMains = hubId === 'rajya_seva_mains';
                 const hCopy = MAINS_HUB_COPY[hubId][language];
                 const hubUnlockedForLen = Boolean(
                   hub.unlockedByLength?.[questionCount] ?? hub.unlocked
@@ -810,39 +1077,52 @@ export function Dashboard({
                     key={hub.id}
                     data-testid={`mains-hub-card-${hub.id}`}
                     onClick={() => setActiveMainsHub(hub.id)}
-                    className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition sm:p-5 ${
+                    className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3.5 transition active:scale-[0.97] sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100 ${
+                      isWideMains ? 'col-span-2 lg:col-span-1' : 'aspect-square'
+                    } ${
                       isSelected
                         ? 'border-[#002B5B] bg-white ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#222222] dark:ring-[#C84B31]'
-                        : 'border-[#E4DCCF] bg-white/80 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/80 dark:hover:border-[#C84B31]/60'
+                        : 'border-[#E4DCCF] bg-white/85 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/85 dark:hover:border-[#C84B31]/60'
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-1.5">
                         {hubUnlockedForLen ? (
                           <span
                             data-testid={`mains-hub-unlocked-${hub.id}`}
-                            className={`inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] ${
+                            className={`inline-flex items-center gap-1 rounded-md border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] sm:rounded sm:px-2 sm:text-[11px] ${
                               isMr ? 'font-marathi' : ''
                             }`}
                           >
-                            <Unlock className="h-3 w-3" />
-                            {t.unlockedBadge}
+                            <Unlock className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
+                            <span>{t.unlockedBadge}</span>
                           </span>
                         ) : (
                           <span
                             data-testid={`mains-hub-locked-${hub.id}`}
-                            className={`inline-flex items-center gap-1 rounded border border-[#EA5455]/35 bg-[#EA5455]/10 px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#C84B31]/45 dark:bg-[#C84B31]/20 dark:text-[#C84B31] ${
+                            className={`inline-flex max-w-full items-center gap-1 truncate rounded-md border border-[#EA5455]/35 bg-[#EA5455]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#EA5455] dark:border-[#C84B31]/45 dark:bg-[#C84B31]/20 dark:text-[#C84B31] sm:rounded sm:px-2 sm:text-[11px] ${
                               isMr ? 'font-marathi' : ''
                             }`}
                           >
-                            <Lock className="h-3 w-3" />
-                            {t.clearReqBadge(hCopy.requiredPrelimsLabel)}
+                            <Lock className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
+                            <span className="truncate sm:hidden">{t.lockedLabel}</span>
+                            <span className="hidden truncate sm:inline">
+                              {t.clearReqBadge(hCopy.requiredPrelimsLabel)}
+                            </span>
                           </span>
                         )}
                       </div>
 
                       <h2
-                        className={`mt-3 text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
+                        className={`mt-2.5 line-clamp-2 text-sm font-bold leading-snug text-[#002B5B] dark:text-[#ECDBBA] sm:hidden ${
+                          isMr ? 'font-marathi' : 'font-display'
+                        }`}
+                      >
+                        {hCopy.mobileTitle}
+                      </h2>
+
+                      <h2
+                        className={`mt-3 hidden text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] sm:block ${
                           isMr ? 'font-marathi' : 'font-display'
                         }`}
                       >
@@ -857,9 +1137,9 @@ export function Dashboard({
                       </p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#E4DCCF] pt-3 dark:border-[#333333]">
+                    <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-[#E4DCCF] pt-2 dark:border-[#333333] sm:mt-4 sm:pt-3">
                       <span
-                        className={`text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${
+                        className={`truncate text-[11px] font-semibold text-[#002B5B] dark:text-[#ECDBBA] sm:text-xs ${
                           isMr ? 'font-marathi' : ''
                         }`}
                       >
@@ -873,7 +1153,7 @@ export function Dashboard({
                             e.stopPropagation();
                             handleJumpToPrelims(hub.requiredPrelimsTrackId);
                           }}
-                          className={`threeui-tideform-btn inline-flex min-h-[38px] items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                          className={`threeui-tideform-btn hidden min-h-[36px] shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold sm:inline-flex ${
                             isMr ? 'font-marathi' : ''
                           }`}
                         >
@@ -987,11 +1267,12 @@ export function Dashboard({
 
               return (
                 <div className="mt-4 space-y-4">
-                  {/* Compact Multi-Column Post Sub-Columns (2 cols mobile, 3-4 cols desktop) */}
-                  <div className={`grid gap-2.5 sm:gap-3 ${gridColsClass}`}>
+                  {/* Mobile Row 3: 2-Column Square Bento Post Tiles (sm: 3-4 cols) */}
+                  <div className={`grid gap-3 ${gridColsClass}`}>
                     {posts.map((post) => {
                       const isPostActive = post.postId === activePost?.postId;
                       const copy = COMPACT_POST_COPY[post.postId];
+                      const PostIcon = getPostIcon(post.postId);
                       return (
                         <button
                           key={post.postId}
@@ -1006,19 +1287,44 @@ export function Dashboard({
                               onSelectTrack(post.tracks[0].id);
                             }
                           }}
-                          className={`flex min-h-[44px] flex-col justify-between rounded-lg border p-3 text-left transition ${
+                          className={`flex aspect-square flex-col justify-between rounded-2xl border p-3.5 text-left transition active:scale-[0.97] sm:aspect-auto sm:min-h-[44px] sm:rounded-lg sm:p-3 sm:active:scale-100 ${
                             isPostActive
                               ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
-                              : 'border-[#E4DCCF] bg-[#F9F5EB]/70 text-[#002B5B] hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#161616]/70 dark:text-[#ECDBBA] dark:hover:border-[#C84B31]/60'
+                              : 'border-[#E4DCCF] bg-[#F9F5EB]/80 text-[#002B5B] hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#161616]/80 dark:text-[#ECDBBA] dark:hover:border-[#C84B31]/60'
                           }`}
                         >
+                          <div className="flex w-full items-center justify-between sm:hidden">
+                            <span
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${
+                                isPostActive
+                                  ? 'border-white/25 bg-white/15 text-[#F9F5EB]'
+                                  : 'border-[#E4DCCF] bg-white text-[#EA5455] dark:border-[#333333] dark:bg-[#222222] dark:text-[#C84B31]'
+                              }`}
+                            >
+                              <PostIcon className="h-4 w-4" />
+                            </span>
+                          </div>
+
                           <div
-                            className={`line-clamp-2 text-xs font-bold leading-snug ${
+                            className={`line-clamp-2 text-sm font-bold leading-snug sm:text-xs ${
                               isMr ? 'font-marathi' : ''
                             }`}
                           >
                             {copy ? (isMr ? copy.mr : copy.en) : post.postLabel}
                           </div>
+
+                          <div className="sm:hidden">
+                            <span
+                              className={`font-mono-tabular inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                                isPostActive
+                                  ? 'bg-white/15 text-[#F9F5EB]'
+                                  : 'border border-[#E4DCCF] bg-white text-[#57534E] dark:border-[#333333] dark:bg-[#222222] dark:text-[#A89F91]'
+                              }`}
+                            >
+                              {copy ? copy.shortMeta : '+2 / -0.50'}
+                            </span>
+                          </div>
+
                           <div
                             className={`font-mono-tabular mt-1.5 hidden text-[11px] sm:block ${
                               isPostActive

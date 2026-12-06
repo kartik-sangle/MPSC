@@ -13,8 +13,12 @@ services:
         value: production
       - key: SQLITE_DB_PATH
         value: ./data/mpsc.db
+      - key: DATABASE_URL
+        sync: false
       - key: CLIENT_URL
         value: https://kartik-sangle.github.io
+      - key: CLIENT_URLS
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: GEMINI_API_KEY

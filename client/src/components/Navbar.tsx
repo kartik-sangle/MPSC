@@ -130,18 +130,18 @@ export function Navbar({
                 </span>
               </button>
 
-              {/* Multi-Attempt Progress Charts Button */}
+              {/* Multi-Attempt Progress Charts Button (Desktop/Tablet) */}
               <button
                 type="button"
                 onClick={onOpenCharts}
                 data-testid="open-charts-btn"
                 title={t.brand.chartsBtn}
                 aria-label={t.brand.chartsBtn}
-                className="threeui-tideform-btn inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold sm:h-9 sm:px-3"
+                className="threeui-tideform-btn hidden h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold sm:inline-flex"
               >
                 <TrendingUp className="h-3.5 w-3.5 shrink-0 text-[#EA5455] dark:text-[#C84B31]" />
                 <span
-                  className={`hidden whitespace-nowrap sm:inline ${
+                  className={`whitespace-nowrap ${
                     isMr ? 'font-marathi leading-none' : ''
                   }`}
                 >

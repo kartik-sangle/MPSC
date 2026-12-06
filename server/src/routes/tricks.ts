@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import { db } from '../db/database.js';
+import { dbAll, dbGet, dbRun } from '../db/database.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import {
   generateTrickWithGemini,
@@ -91,22 +91,21 @@ function buildFallbackTrick(
   };
 }
 
-// GET /api/tricks — load user's saved AI/custom tricks + SQLite bookmarks
-tricksRouter.get('/', (req: AuthenticatedRequest, res) => {
+// GET /api/tricks — load user's saved AI/custom tricks + DB bookmarks
+tricksRouter.get('/', async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.id;
 
-  const customRows = db
-    .prepare(
-      `SELECT trick_json, source, created_at
-       FROM user_custom_tricks
-       WHERE user_id = ?
-       ORDER BY id DESC`
-    )
-    .all(userId) as {
+  const customRows = await dbAll<{
     trick_json: string;
     source: string;
     created_at: string;
-  }[];
+  }>(
+    `SELECT trick_json, source, created_at
+     FROM user_custom_tricks
+     WHERE user_id = ?
+     ORDER BY id DESC`,
+    [userId]
+  );
 
   const customTricks: TrickCard[] = customRows.map((row) => {
     const parsed = JSON.parse(row.trick_json) as TrickCard;
@@ -117,9 +116,10 @@ tricksRouter.get('/', (req: AuthenticatedRequest, res) => {
     };
   });
 
-  const bookmarkRows = db
-    .prepare('SELECT trick_id FROM user_trick_bookmarks WHERE user_id = ?')
-    .all(userId) as { trick_id: string }[];
+  const bookmarkRows = await dbAll<{ trick_id: string }>(
+    'SELECT trick_id FROM user_trick_bookmarks WHERE user_id = ?',
+    [userId]
+  );
 
   res.json({
     customTricks,
@@ -127,8 +127,8 @@ tricksRouter.get('/', (req: AuthenticatedRequest, res) => {
   });
 });
 
-// POST /api/tricks/bookmarks — toggle or explicitly set bookmark in SQLite
-tricksRouter.post('/bookmarks', (req: AuthenticatedRequest, res) => {
+// POST /api/tricks/bookmarks — toggle or explicitly set bookmark in DB
+tricksRouter.post('/bookmarks', async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.id;
   const { trickId, bookmarked } = req.body as {
     trickId?: string;
@@ -141,28 +141,32 @@ tricksRouter.post('/bookmarks', (req: AuthenticatedRequest, res) => {
   }
 
   const cleanId = trickId.trim().slice(0, 120);
-  const existing = db
-    .prepare(
-      'SELECT 1 FROM user_trick_bookmarks WHERE user_id = ? AND trick_id = ?'
-    )
-    .get(userId, cleanId);
+  const existing = await dbGet<{ trick_id?: string }>(
+    'SELECT trick_id FROM user_trick_bookmarks WHERE user_id = ? AND trick_id = ?',
+    [userId, cleanId]
+  );
 
   const shouldBookmark =
     typeof bookmarked === 'boolean' ? bookmarked : !Boolean(existing);
 
   if (shouldBookmark && !existing) {
-    db.prepare(
-      'INSERT INTO user_trick_bookmarks (user_id, trick_id, created_at) VALUES (?, ?, ?)'
-    ).run(userId, cleanId, new Date().toISOString());
+    await dbRun(
+      `INSERT INTO user_trick_bookmarks (user_id, trick_id, created_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(user_id, trick_id) DO NOTHING`,
+      [userId, cleanId, new Date().toISOString()]
+    );
   } else if (!shouldBookmark && existing) {
-    db.prepare(
-      'DELETE FROM user_trick_bookmarks WHERE user_id = ? AND trick_id = ?'
-    ).run(userId, cleanId);
+    await dbRun(
+      'DELETE FROM user_trick_bookmarks WHERE user_id = ? AND trick_id = ?',
+      [userId, cleanId]
+    );
   }
 
-  const bookmarkRows = db
-    .prepare('SELECT trick_id FROM user_trick_bookmarks WHERE user_id = ?')
-    .all(userId) as { trick_id: string }[];
+  const bookmarkRows = await dbAll<{ trick_id: string }>(
+    'SELECT trick_id FROM user_trick_bookmarks WHERE user_id = ?',
+    [userId]
+  );
 
   res.json({
     trickId: cleanId,
@@ -192,30 +196,29 @@ tricksRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
       subjectId && VALID_SUBJECTS.has(subjectId) ? subjectId : undefined;
     const cacheKey = normalizeTopicKey(cleanTopic, requestedSubject);
 
-    // 1. Strict SQLite Cache lookup first (avoids duplicate Gemini calls)
-    const cachedRow = db
-      .prepare(
-        'SELECT trick_json, source, created_at FROM ai_trick_cache WHERE cache_key = ?'
-      )
-      .get(cacheKey) as
-      | { trick_json: string; source: string; created_at: string }
-      | undefined;
+    // 1. Strict cache lookup first (avoids duplicate Gemini calls)
+    const cachedRow = await dbGet<{ trick_json: string; source: string; created_at: string }>(
+      'SELECT trick_json, source, created_at FROM ai_trick_cache WHERE cache_key = ?',
+      [cacheKey]
+    );
 
     if (cachedRow) {
       const cachedTrick = JSON.parse(cachedRow.trick_json) as TrickCard;
       const now = new Date().toISOString();
-      db.prepare(
-        `INSERT OR IGNORE INTO user_custom_tricks
+      await dbRun(
+        `INSERT INTO user_custom_tricks
          (user_id, trick_id, subject_id, topic, trick_json, source, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
-      ).run(
-        userId,
-        cachedTrick.id,
-        cachedTrick.subjectId,
-        cleanTopic,
-        JSON.stringify(cachedTrick),
-        cachedRow.source,
-        now
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, trick_id) DO NOTHING`,
+        [
+          userId,
+          cachedTrick.id,
+          cachedTrick.subjectId,
+          cleanTopic,
+          JSON.stringify(cachedTrick),
+          cachedRow.source,
+          now,
+        ]
       );
 
       res.json({
@@ -247,18 +250,25 @@ tricksRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
         });
         source = 'gemini';
 
-        // Cache successful Gemini generations globally in SQLite
-        db.prepare(
-          `INSERT OR REPLACE INTO ai_trick_cache
+        // Cache successful Gemini generations globally in DB
+        await dbRun(
+          `INSERT INTO ai_trick_cache
            (cache_key, subject_id, topic, trick_json, source, created_at)
-           VALUES (?, ?, ?, ?, ?, ?)`
-        ).run(
-          cacheKey,
-          generatedTrick.subjectId,
-          cleanTopic,
-          JSON.stringify(generatedTrick),
-          'gemini',
-          generatedTrick.createdAt || new Date().toISOString()
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(cache_key) DO UPDATE SET
+             subject_id = excluded.subject_id,
+             topic = excluded.topic,
+             trick_json = excluded.trick_json,
+             source = excluded.source,
+             created_at = excluded.created_at`,
+          [
+            cacheKey,
+            generatedTrick.subjectId,
+            cleanTopic,
+            JSON.stringify(generatedTrick),
+            'gemini',
+            generatedTrick.createdAt || new Date().toISOString(),
+          ]
         );
       } catch (geminiErr) {
         console.error(
@@ -283,18 +293,25 @@ tricksRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
       aiNotice = 'curated_fallback';
     }
 
-    db.prepare(
-      `INSERT OR REPLACE INTO user_custom_tricks
+    await dbRun(
+      `INSERT INTO user_custom_tricks
        (user_id, trick_id, subject_id, topic, trick_json, source, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      userId,
-      generatedTrick.id,
-      generatedTrick.subjectId,
-      cleanTopic,
-      JSON.stringify(generatedTrick),
-      source,
-      generatedTrick.createdAt || new Date().toISOString()
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, trick_id) DO UPDATE SET
+         subject_id = excluded.subject_id,
+         topic = excluded.topic,
+         trick_json = excluded.trick_json,
+         source = excluded.source,
+         created_at = excluded.created_at`,
+      [
+        userId,
+        generatedTrick.id,
+        generatedTrick.subjectId,
+        cleanTopic,
+        JSON.stringify(generatedTrick),
+        source,
+        generatedTrick.createdAt || new Date().toISOString(),
+      ]
     );
 
     res.json({
@@ -310,16 +327,18 @@ tricksRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
 });
 
 // DELETE /api/tricks/custom/:trickId — remove a custom trick from user's library
-tricksRouter.delete('/custom/:trickId', (req: AuthenticatedRequest, res) => {
+tricksRouter.delete('/custom/:trickId', async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.id;
   const trickId = String(req.params.trickId ?? '');
 
-  db.prepare(
-    'DELETE FROM user_custom_tricks WHERE user_id = ? AND trick_id = ?'
-  ).run(userId, trickId);
-  db.prepare(
-    'DELETE FROM user_trick_bookmarks WHERE user_id = ? AND trick_id = ?'
-  ).run(userId, trickId);
+  await dbRun(
+    'DELETE FROM user_custom_tricks WHERE user_id = ? AND trick_id = ?',
+    [userId, trickId]
+  );
+  await dbRun(
+    'DELETE FROM user_trick_bookmarks WHERE user_id = ? AND trick_id = ?',
+    [userId, trickId]
+  );
 
   res.json({ deleted: true, trickId });
 });
