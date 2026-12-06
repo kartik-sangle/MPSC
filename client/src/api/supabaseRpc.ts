@@ -542,6 +542,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_token: token,
         p_track_id: payload.trackId,
         p_test_number: payload.testNumber,
+        p_include_own: Boolean(payload.forceRegenerate),
       }).catch(() => []);
 
       const excludedStems = new Set<string>(peerStemsArr.map((s) => s.trim()));
@@ -549,7 +550,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       const seed =
         progress.user.id * 9973 +
         payload.testNumber * 131 +
-        (payload.forceRegenerate ? Date.now() % 10000 : 17);
+        (payload.forceRegenerate ? Date.now() % 1000003 : 17);
 
       const questions = buildFallbackQuestionsFromCounts(
         payload.trackId,

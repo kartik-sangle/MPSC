@@ -9,6 +9,7 @@ import { normalizeIndianPhone, normalizePhone } from './otpService.ts';
 import { convertPlaceholdersToPg, isPostgresUrl } from '../db/database.ts';
 import { randomizeQuestionsAndOptions } from './questionRandomizer.ts';
 import { buildFallbackQuestions } from '../data/fallbackQuestions.ts';
+import { MPSC_NOTES_SEED_BANK } from '../data/mpscNotesQuestions.ts';
 import { allocateSubjectCounts, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.ts';
 import { buildBatchedSlices, GEMINI_MODEL_CHAIN } from './geminiService.ts';
 import { expandUnlockedLengthsFromPass } from './unlockService.ts';
@@ -121,5 +122,41 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
       convertPlaceholdersToPg("SELECT * FROM users WHERE phone = ? AND note != '?' AND id = ?"),
       "SELECT * FROM users WHERE phone = $1 AND note != '?' AND id = $2"
     );
+  });
+
+  it('provides >= 300 valid notes/PYQ questions and zero repeats across sequential retakes', () => {
+    assert.ok(
+      MPSC_NOTES_SEED_BANK.length >= 300,
+      `Expected >= 300 MPSC notes questions, got ${MPSC_NOTES_SEED_BANK.length}`
+    );
+
+    for (const q of MPSC_NOTES_SEED_BANK) {
+      assert.ok(q.question.en.trim().length > 10 && q.question.mr.trim().length > 10);
+      assert.equal(q.options.en.length, 4);
+      assert.equal(q.options.mr.length, 4);
+      assert.ok([0, 1, 2, 3].includes(q.correctOptionIndex));
+    }
+
+    const attempt1 = buildFallbackQuestions('group_c', 1, 25, { seed: 41001 });
+    const seen = new Set(attempt1.map((q) => q.question.en.trim()));
+    assert.equal(seen.size, 25);
+
+    const retake1 = buildFallbackQuestions('group_c', 1, 25, {
+      excludedStems: seen,
+      seed: 42002,
+    });
+    const overlap1 = retake1.filter((q) => seen.has(q.question.en.trim()));
+    assert.equal(overlap1.length, 0, `Expected 0 repeats on retake 1, found ${overlap1.length}`);
+
+    for (const q of retake1) {
+      seen.add(q.question.en.trim());
+    }
+
+    const retake2 = buildFallbackQuestions('group_c', 1, 25, {
+      excludedStems: seen,
+      seed: 43003,
+    });
+    const overlap2 = retake2.filter((q) => seen.has(q.question.en.trim()));
+    assert.equal(overlap2.length, 0, `Expected 0 repeats on retake 2, found ${overlap2.length}`);
   });
 });

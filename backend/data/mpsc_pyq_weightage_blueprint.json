@@ -132,10 +132,11 @@
           "target_questions": 15,
           "use_google_search": false,
           "high_frequency_topics": [
-            "Maharashtra Social Reformers (Phule, Shahu Maharaj, Dr. Ambedkar, Agarkar, Karve)",
-            "Early Political Associations & INC Sessions in Maharashtra",
-            "1857 Revolt & Ramoshi/Bhil/Koli Uprisings in Maharashtra",
-            "Samyukta Maharashtra Movement & Linguistic Reorganization"
+            "Equal MH + India Split (5 MH Qs + 5 India Qs across 7 Priority Notes Topics)",
+            "Maharashtra Social Reformers (Jambhekar, Phule, Karve, Gokhale, Shahu, Ramabai Ranade, Agarkar, Ambedkar)",
+            "1857 Revolt in Maharashtra (Satara, Kolhapur, Peth, Jamkhandi) & Labour/Peasant Movements (AITUC, Lokhande, Deccan Riots)",
+            "Revolutionaries (Abhinav Bharat, Chaphekar, Phadke, Anushilan) & British Acts/Governors (1773-1935)",
+            "INC & Gandhi Era (1887 Madras, 1936 Faizpur, Quit India/Satara Pratisarkar) & Newspapers"
           ],
           "standard_reference_sources": [
             "Balbharati Std 8 & 11 History (Maharashtra)",
@@ -154,10 +155,10 @@
           "target_questions": 15,
           "use_google_search": false,
           "high_frequency_topics": [
-            "Physiographic Divisions of Maharashtra (Konkan, Sahyadri, Deccan Plateau)",
-            "River Basins (Godavari, Krishna, Bhima, Tapi, Wardha-Wainganga) & Tributaries",
-            "Mountain Peaks, Passes (Ghats), Soils, Crops & Mineral Belts (Vidarbha)",
-            "Wildlife Sanctuaries, National Parks & District Boundaries"
+            "Notes Priority (6-7 MH + 3-4 India): Rivers, Konkan N-S Sequence & Basin Dividers (Satmala, Balaghat, Shambhu-Mahadeo)",
+            "Peaks ('Ka-Sa-Ma-Ha-Sa-To'), Passes (Thal/Bhor/Kumbharli/Amboli/Fonda) & Physiography",
+            "2011 Census (Density 365 vs 382, Sex Ratio 929/894, Literacy, Negative Growth Ratnagiri/Sindhudurg)",
+            "Köppen Climate (Amw/BShw/Aw), Regur/Laterite Soils, Agri Research Stations, Minerals, Tiger Reserves & Ports"
           ],
           "standard_reference_sources": [
             "A. B. Savadi Geography of Maharashtra",
@@ -176,10 +177,10 @@
           "target_questions": 10,
           "use_google_search": false,
           "high_frequency_topics": [
-            "Preamble, Fundamental Rights (Art 12-35), DPSP & Fundamental Duties",
-            "President, Governor, Parliament & State Legislature",
-            "73rd & 74th Amendments and Maharashtra Zilla Parishad / Gram Panchayat Act",
-            "Constitutional & Statutory Bodies (ECI, CAG, MPSC, Finance Commission)"
+            "Gram Prashasan & 73rd/74th Amendments (Balwantrai, Ashok Mehta, Vasantrao Naik, Bongirwar, P.B. Patil; SEC/SFC/DPC)",
+            "Articles 1-395 (कलमे PDF): FRs & Writs (Art 32 vs 226), DPSP, Fundamental Duties (51A), Union-State Schedules 1-12",
+            "President vs Governor (Ordinance 123/213, Pardon 72/161, State Legislature 168-213) & Judiciary",
+            "Constitutional vs Non-Constitutional Bodies (EC, CAG, UPSC/MPSC, NITI, CVC, Lokpal) & Sarkaria/Punchhi Commissions"
           ],
           "standard_reference_sources": [
             "M. Laxmikanth Indian Polity",
@@ -218,10 +219,10 @@
           "target_questions": 15,
           "use_google_search": false,
           "high_frequency_topics": [
-            "Five Kingdom Classification, Plant & Animal Tissues, Human Organ Systems",
-            "Vitamins, Deficiency Diseases, Bacterial/Viral/Protozoan Pathogens",
-            "Optics (Lenses/Mirrors), Electricity, Sound & SI Units",
-            "Periodic Classification, Acids/Bases/Salts, Metals, Alloys & Carbon Compounds"
+            "Zoology (4 Qs) & Botany (3 Qs): Animal Phyla, Cell & Five Kingdom, Plant Hormones & Tissues",
+            "Hygiene & Human Anatomy (2 Qs): Nephrons, Heart/Blood Groups, Vitamins & Bacterial/Viral/Protozoan Pathogens",
+            "Chemistry (3 Qs): Periodic Table, Acids-Bases-Salts, Alloys, Carbon Compounds & Nuclear Chemistry",
+            "Physics (3 Qs): Mirrors/Lenses Optics Formulae, Electricity, Sound Waves & SI Units (2011-2024 PYQs)"
           ],
           "standard_reference_sources": [
             "Maharashtra State Board Science Std 6 to 10",
@@ -260,10 +261,9 @@
           "target_questions": 15,
           "use_google_search": false,
           "high_frequency_topics": [
-            "Percentage, Profit & Loss, Ratio & Proportion, Simple/Compound Interest",
-            "Time & Work, Pipes & Cisterns, Time-Speed-Distance & Trains",
-            "Number/Alphabet Series, Coding-Decoding, Blood Relations & Direction",
-            "Syllogism, Seating Arrangement, Permutations & Probability"
+            "Maths (19 Notes Topics): Divisibility, LCM-HCF, Surds-Indices, Time-Work, Speed-Distance-Boat, SI-CI, Profit-Loss, Mensuration & Statistics",
+            "Reasoning (13 Notes Topics): Blood Relations, Venn Diagrams, Syllogism, Inequalities, Seating Arrangement, Direction & Figure Counting",
+            "Clock (|30H - 11/2 M|), Calendar Odd Days, Missing Terms & Alphabet/Number Series"
           ],
           "standard_reference_sources": [
             "R. S. Aggarwal Quantitative Aptitude",

@@ -732,6 +732,156 @@
         "mr": "अंतर्वक्र (Concave) 'भिंग' व 'आरसा' यांचे गुणधर्म उलट असतात! तसेच शक्ती काढताना f नेहमी 'मीटर'मध्ये बदला (उदा. f = 25 cm = 0.25 m ⇒ P = 4 D; 1/25 लिहू नका!).",
         "en": "Always convert focal length f from cm to METRES before computing P = 1/f! Also don't mix up Concave MIRROR (used by dentists, converges) with Concave LENS (diverges, fixes myopia)."
       }
+    },
+    {
+      "id": "pol-395-articles-master",
+      "subjectId": "polity",
+      "title": {
+        "mr": "३९५ कलमे व ६०+ रणनीती — १० हाय-यील्ड राज्यशास्त्र टॉपिक्स",
+        "en": "Articles 1–395 Blueprint & Top-10 High-Yield Polity Topics"
+      },
+      "tags": ["articles", "कलमे", "60+ strategy", "panchayat", "polity", "gram prashasan"],
+      "trick": {
+        "mr": "• १००% येणारे गट-ब/क पॅटर्न (१० पैकी ८+ गुण):\n१. ग्रामप्रशासन: २४३-D (आरक्षण), २४३-G (२९ विषय), २४३-I (वित्त आयोग), २४३-K (निवडणूक आयोग), २४३-ZD (DPC - ७४ वी दुरुस्ती!).\n२. समित्या: बलवंतराय (५७) → वसंतराव नाईक (६०) → बोंगिरवार (७०) → अशोक मेहता (७७) → पी.बी. पाटील (८४) → सिंघवी (८६).\n३. घटना अंमलबजावणी (२६ नोव्हें १९४९): कलम ५–९, ६०, ३२४, ३६६, ३६७, ३७९, ३८०, ३८८, ३९१–३९४ (१६ कलमे).\n४. तुलना: राष्ट्रपती अध्यादेश १२३ vs राज्यपाल २१३ | माफी ७२ vs १६१ | महान्यायवादी ७६ (८८) vs महाधिवक्ता १६५ (१७७).",
+        "en": "• High-Yield Polity Blueprint (8+/10 accuracy target):\n1. Panchayat Articles: 243D (Reservation), 243G (29 Items), 243I (SFC), 243K (SEC), 243ZD (DPC via 74th Amend).\n2. Committee Order: Balwantrai (1957) → Vasantrao Naik (1960) → Bongirwar (1970) → Ashok Mehta (1977) → P.B. Patil (1984) → L.M. Singhvi (1986).\n3. 26 Nov 1949 Enforced 16 Articles: Art 5–9, 60, 324, 366, 367, 379, 380, 388, 391–394.\n4. Side-by-Side: Ordinance (123 vs 213) | Pardon (72 vs 161) | AG (76/88 vs 165/177, speak YES, vote NO)."
+      },
+      "example": {
+        "mr": "• ८ वी अनुसूची भाषा वाढ क्रम: मूळ १४ → २१ वी (सिंधी) → ७१ वी (कोकणी, मणिपुरी, नेपाळी = 'कोमने') → ९२ वी (बोडो, डोग्री, मैथिली, संथाली = 'BDMS').",
+        "en": "• 8th Schedule Languages Formula: 14 Base + 21st (Sindhi) + 71st (Konkani, Manipuri, Nepali) + 92nd ('BDMS': Bodo, Dogri, Maithili, Santhali) = 22 Languages."
+      },
+      "howMpscAsks": {
+        "mr": "एकच विधान बदलून फसवतात: 'DPC कलम २४३-ZD ७३ व्या घटनादुरुस्तीने जोडले' (चूक — ७४ वी!) किंवा 'महान्यायवादी मत देऊ शकतात' (चूक!).",
+        "en": "Traps swap 73rd vs 74th Amendment for DPC (243ZD), President vs Governor Court Martial pardon, and voting rights of AG/Advocate General."
+      },
+      "trapAlert": {
+        "mr": "कलम ४ अन्वये कलम २ व ३ चे कायदे कलम ३६८ खाली घटनादुरुस्ती मानले जात नाहीत; तसेच ४२ व्या घटनादुरुस्तीने (१९७६) राज्य सूचीतून समवर्ती सूचीत फक्त ५ विषय नेले!",
+        "en": "Art 4 excludes Art 2/3 laws from Art 368 Constitutional Amendments; 42nd Amendment shifted 5 State subjects (Education, Forests, Weights, Wildlife, Admin of Justice) to Concurrent List."
+      }
+    },
+    {
+      "id": "hist-7topics-mh-india",
+      "subjectId": "history",
+      "title": {
+        "mr": "इतिहास ७ मुख्य घटक (५ महाराष्ट्र + ५ भारत वेटेज मॅप)",
+        "en": "History 7-Topic Weightage Map (5 MH + 5 India Split)"
+      },
+      "tags": ["history", "social reformers", "1857", "labour", "revolutionaries", "acts"],
+      "trick": {
+        "mr": "• ७ नक्की विचारले जाणारे घटक:\n१. समाजसुधारक: जांभेकर (दर्पण १८३२) → फुले (सत्यशोधक १८७३) → आगरकर (सुधारक १८८८) → कर्वे (अनाथ बालिकाश्रम १८९६ / SNDT १९१६) → शाहू महाराज (१९०२ आरक्षण).\n२. १८५७ महाराष्ट्र केंद्रे: सातारा (रंगो बापूजी), कोल्हापूर (चिमासाहेब), पेठ (भगवंतराव / भागोजी नाईक), नरगुंद (बाबासाहेब भावे).\n३. कामगार-शेतकरी: दख्खन दंगे (सुपे १८७५) → लोखंडे (बॉम्बे मिल हँड्स १८९०) → AITUC (१९२०, अध्यक्ष लाला लजपतराय).\n४. क्रांतिकारक: फडके (१८७९) → चाफेकर (१८९७) → अभिनव भारत (१९०४) → मुझफ्फरपूर (१९०८).",
+        "en": "• Notes-Verified 7 High-Yield Buckets:\n1. MH Reformers: Jambhekar (Darpan 1832) → Phule (1873) → Agarkar (Sudharak 1888) → Karve (SNDT 1916) → Shahu Maharaj (1902).\n2. 1857 in MH: Satara (Rango Bapuji), Kolhapur (Chimasaheb), Peth (Bhagwantrao/Bhagoji Naik), Nargund (Bhaskarrao Bhave).\n3. Labour & Peasant: Deccan Riots (Supa 1875 -> 1879 Act), N.M. Lokhande (1890), AITUC (1920 Lala Lajpat Rai).\n4. Revolutionaries: Phadke (1879) → Chaphekar (1897) → Abhinav Bharat (1904) → Muzaffarpur (1908)."
+      },
+      "example": {
+        "mr": "• १९ व्या शतकातील संस्था कालानुक्रम: ब्राह्मो (१८२८) → परमहंस (१८४९) → प्रार्थना (१८६७) → सत्यशोधक (१८७३) → आर्य समाज (१८७५).",
+        "en": "• Reformer Org Order: Brahmo (1828) → Paramhansa (1849) → Prarthana (1867) → Satyashodhak (1873) → Arya Samaj (1875)."
+      },
+      "howMpscAsks": {
+        "mr": "वृत्तपत्राचे संपादक, कालावधी व शहर यांच्या जोड्या; किंवा आंबेडकरांची वृत्तपत्रे (मूकनायक १९२० → बहिष्कृत भारत १९२७ → जनता १९३०) क्रम लावा.",
+        "en": "Chronological arrangement of newspapers, INC rural/MH sessions (1885 Bombay, 1936 Faizpur), and Governor-General acts (1833/1909/1919/1935)."
+      },
+      "trapAlert": {
+        "mr": "'दीनबंधू' (१८७७) हे वृत्तपत्र कृष्णराव भालेकर यांनी सुरू केले (फुले यांनी नाही!); व १९०७ सुरत अध्यक्ष 'रासबिहारी घोष' होते ('बोस' नव्हे).",
+        "en": "'Deenbandhu' (1877) was started by Krishnarao Bhalekar (later Lokhande), not directly by Phule; 1907 Surat INC President was Rash Behari GHOSH (distinct from revolutionary Bose)."
+      }
+    },
+    {
+      "id": "geo-10topics-konkan-census",
+      "subjectId": "geography",
+      "title": {
+        "mr": "भूगोल १० हाय-यील्ड घटक (६-७ MH + ३-४ भारत व जनगणना)",
+        "en": "Geography 10-Topic Priority Matrix (MH Plateaus, Konkan & 2011 Census)"
+      },
+      "tags": ["geography", "konkan", "census", "koppen", "peaks", "ghats", "rivers"],
+      "trick": {
+        "mr": "• डोंगर व खोरी उत्तर→दक्षिण शॉर्टकट: 'सा-ता-सा-गो-ह-भी-शं-कृ' (सातपुडा→तापी→सातमाळा-अजिंठा→गोदावरी→हरिश्चंद्र-बालाघाट→भीमा→शंभू-महादेव→कृष्णा).\n• शिखरे ('क-सा-म-ह-स-तौ'): कळसूबाई (१६४६m) > साल्हेर (१५६७) > महाबळेश्वर (१४३८) > हरिश्चंद्रगड (१४२४) > सप्तशृंगी (१४१६) > तोरणा (१४०४).\n• कोकण नद्या उत्तर→दक्षिण: दमणगंगा → वैतरणा → उल्हास → सावित्री → वाशिष्ठी → कर्ली → तेरेखोल.\n• जनगणना २०११ महाराष्ट्र: घनता ३६५ (भारत ३८२), लिंगगुणोत्तर ९२९ (बाल ८९४), साक्षरता ८२.३४%, ऋण वाढ (मुंबई शहर, रत्नागिरी, सिंधुदुर्ग).",
+        "en": "• Mountain-River Ladder (N→S): Satpura → Tapi → Satmala-Ajanta → Godavari → Harishchandra-Balaghat → Bhima → Shambhu-Mahadeo → Krishna.\n• Peaks Height ('Ka-Sa-Ma-Ha-Sa-To'): Kalsubai (1646m) > Salher (1567m) > Mahabaleshwar (1438m) > Harishchandragad (1424m) > Saptashrungi (1416m) > Torna (1404m).\n• MH Census 2011: Density 365 (IN 382), Sex Ratio 929 (Child 894), Literacy 82.34%, Negative growth: Mumbai City, Ratnagiri, Sindhudurg."
+      },
+      "example": {
+        "mr": "• कोपेन हवामान महाराष्ट्र: कोकण/सह्याद्री = Amw | मध्य महाराष्ट्र पर्जन्यछाया = BShw | मराठवाडा/विदर्भ = Aw.\n• प्रशासकीय विभाग (३६ जिल्हे): छ. संभाजीनगर (८) > कोकण (७) > नागपूर (६) > पुणे/नाशिक/अमरावती (प्रत्येकी ५).",
+        "en": "• Köppen in MH: Konkan = Amw | Rain-shadow Central Plateau = BShw | Marathwada-Vidarbha = Aw.\n• Divisions (36 Districts): Chh. Sambhajinagar (8) > Konkan (7) > Nagpur (6) > Pune/Nashik/Amravati (5 each)."
+      },
+      "howMpscAsks": {
+        "mr": "घाट (थळ/भोर/कुंभार्ली/आंबोली/फोंडा), कृषी विद्यापीठे/पीक संशोधन केंद्रे, खनिजे (सुरजागड/रेडी लोह, भंडारा मँगनीज) व ६ व्याघ्र प्रकल्पांवर जोड्या.",
+        "en": "Match-the-pairs on Passes (Thal/Bhor/Kumbharli/Amboli), Agri Universities (Rahuri/Akola/Parbhani/Dapoli), Minerals, and 6 Tiger Reserves (Bor smallest)."
+      },
+      "trapAlert": {
+        "mr": "गोव्याच्या सीमेला केवळ 'सिंधुदुर्ग' जिल्हा लागतो (कोल्हापूर फक्त कर्नाटकला!). तसेच मध्यप्रदेशला सर्वाधिक ८ जिल्हे व नंदुरबार-धुळे हे GJ व MP दोन्हीला लागतात.",
+        "en": "Only SINDHUDURG borders Goa (Kolhapur touches Karnataka only!). MP touches 8 MH districts, and both Nandurbar & Dhule touch both Gujarat & MP."
+      }
+    },
+    {
+      "id": "eco-rayat-60plus-key",
+      "subjectId": "economics",
+      "title": {
+        "mr": "रयत अर्थशास्त्र सार — RBI, GST, दारिद्र्य समित्या व ६०+ गुण क्लृप्ती",
+        "en": "Rayat Economics Capsule: RBI, GDP/GVA, GST & Committees Trap-Buster"
+      },
+      "tags": ["economics", "rayat", "gdp", "gva", "gst", "rbi", "mpc", "poverty"],
+      "trick": {
+        "mr": "• राष्ट्रीय उत्पन्न इतिहास: दादाभाई नौरोजी (१८६७-६८, रु. ३४० कोटी, दरडोई रु. २०) | वैज्ञानिक मोजमापाचे जनक = डॉ. व्ही. के. आर. व्ही. राव (१९३१-३२).\n• GVA ते GDP: GDP(MP) = GVA(Basic Price) + Product Taxes − Product Subsidies.\n• दारिद्र्य २०११-१२: तेंडुलकर = २१.९% (ग्रामीण २५.७% > शहरी १३.७%) | रंगराजन = २९.५% (ग्रामीण ३०.९% > शहरी २६.४%).\n• GST (१०१ वी घटनादुरुस्ती, १ जुलै २०१७): परिषद कलम २७९-A, केंद्र १/३ व राज्ये २/३ मतभारांश (३/४ बहुमत).",
+        "en": "• National Income Pioneers: Dadabhai Naoroji (1867-68: Rs 340cr, Rs 20 PCI) | Scientific Accounting Father: V.K.R.V. Rao (1931-32).\n• Formula: GDP(MP) = GVA(Basic) + Product Taxes − Product Subsidies.\n• 2011-12 Poverty: Tendulkar 21.9% vs Rangarajan 29.5% (Rural > Urban in both!).\n• GST (101st Amend, 1 Jul 2017): Art 279A Council — Centre 1/3 + States 2/3 weight (3/4th majority)."
+      },
+      "example": {
+        "mr": "• RBI ६-सदस्यीय MPC (३ RBI + ३ सरकार; गव्हर्नरकडे Casting Vote): CPI (संयुक्त) लक्ष्य ४% ± २% (उर्जित पटेल समिती). CRR वर शून्य व्याज!",
+        "en": "• 6-member MPC targets CPI-Combined (4% ± 2%, Urjit Patel panel). Banks earn zero interest on CRR; WPI covers ONLY goods (no services)."
+      },
+      "howMpscAsks": {
+        "mr": "समित्या जोड्या: शिवरामन (नाबार्ड १९८२), नरसिंहम (बँकिंग), केळकर (कर), नचिकेत मोर (पेमेंट्स बँक); व WTO अँबर/ग्रीन/ब्लू बॉक्स.",
+        "en": "Matches Committees (Sivaraman->NABARD 1982, Narasimham->Banking, Kelkar->Tax, Nachiket Mor->Financial Inclusion) and WTO Subsidy Boxes."
+      },
+      "trapAlert": {
+        "mr": "WPI मध्ये 'सेवांचा' (Services) समावेश नसतो; तसेच BoP मध्ये FDI/ECB 'भांडवली खात्यात' (Capital Account) जातात, चालू खात्यात नव्हे!",
+        "en": "WPI excludes Services completely; FDI & ECBs go to BoP Capital Account (never Current Account)."
+      }
+    },
+    {
+      "id": "sci-15q-pyq-split",
+      "subjectId": "science",
+      "title": {
+        "mr": "विज्ञान १५ प्रश्नांचे अचूक विभाजन + २०२३–२४ PYQ हॉटस्पॉट्स",
+        "en": "Science 15-Question Split (Zoology 4, Botany 3, Anatomy 2, Chem 3, Phys 3)"
+      },
+      "tags": ["science", "pyq", "biology", "zoology", "botany", "chemistry", "physics"],
+      "trick": {
+        "mr": "• नोट्सनुसार १५ पैकी पक्के गुण विभाजन:\n  - प्राणिशास्त्र (Zoology - ४ प्रश्न): प्राणी सृष्टी संघ (Porifera→Chordata वैशिष्ट्ये), रक्तगट व हृदय.\n  - वनस्पतिशास्त्र (Botany - ३ प्रश्न): थॅलोफायटा/ब्रायोफायटा/टेरिडोफायटा, वनस्पती संप्रेशके (Auxin, Gibberellin, Ethylene, ABA).\n  - आरोग्य व शरीररचना (२ प्रश्न): मूत्रपिंड नेफ्रॉन (Ultra-filtration→Reabsorption→Secretion), जीवनसत्त्वे व रोग.\n  - रसायनशास्त्र (३ प्रश्न) + भौतिकशास्त्र (३ प्रश्न): आधुनिक आवर्तसारणी, संमिश्रे, भिंग/आरसा व विद्युत.",
+        "en": "• Exact 15-Q Blueprint Split from Science PYQs:\n  - Zoology (4 Qs): Animal Phyla distinguishing traits (Mollusca, Arthropoda, Annelida, Chordata).\n  - Botany (3 Qs): Cryptogams vs Phanerogams, Xylem/Phloem, Plant Growth Regulators.\n  - Anatomy & Hygiene (2 Qs): Kidney Nephron 3 stages (Bowman's + Glomerulus = Malpighian Body), Hormones, Immunity.\n  - Chemistry (3 Qs) + Physics (3 Qs): Alloys, Acids/pH, Periodic Trends, Optics, Ohm/Power."
+      },
+      "example": {
+        "mr": "• Biology Notes सार: नेफ्रॉन = मूत्रपिंडाचे रचनात्मक व कार्यात्मक एकक | ग्लोमेरुलस + बोमन संपूट = माल्पिघियन काय | युरिया निर्मिती = यकृतात (फिल्टर फक्त मूत्रपिंडात!).",
+        "en": "• Step-Up Biology Fact: Urea is synthesized in the LIVER (Ornithine cycle) and filtered out in the KIDNEY's ~1 million nephrons per kidney."
+      },
+      "howMpscAsks": {
+        "mr": "२०२२–२४ MPSC विज्ञानामध्ये Zymogens (एंझाइम पूर्वगामी), फाइलम वैशिष्ट्ये (Mollusca, Echinodermata), व रासायनिक सूत्रांच्या बहु-विधानांवर भर आहे.",
+        "en": "Recent 2022–24 MPSC papers ask multi-statement Biology classification traits, Zymogen precursors, and State Board Chemistry/Physics applications."
+      },
+      "trapAlert": {
+        "mr": "Efferent arteriole ही Afferent arteriole पेक्षा पातळ असते (हाच दाब Ultra-filtration करतो!), व युरिया मूत्रपिंडात तयार न होता यकृतात तयार होतो.",
+        "en": "Urea is made in the LIVER, not kidneys! And Efferent arteriole diameter < Afferent arteriole creates filtration pressure in the glomerulus."
+      }
+    },
+    {
+      "id": "math-32topics-clock-work",
+      "subjectId": "maths_reasoning",
+      "title": {
+        "mr": "गणित (१९) व बुद्धिमत्ता (१३) — शेवटच्या १५ मिनिटांतील सुपर-फॉर्म्युले",
+        "en": "19 Maths + 13 Reasoning Sheet: High-Speed 60-Min Paper Formulas"
+      },
+      "tags": ["maths", "reasoning", "clock", "divisibility", "ci", "si", "triangles", "seating"],
+      "trick": {
+        "mr": "• शेवटच्या मिनिटांचे हुकमी शॉर्टकट:\n१. घड्याळ कोन: θ = |30H − 5.5M| (H = तास, M = मिनिटे; जर θ > 180° तर 360° − θ).\n२. विभाज्यता ७२ = ८ व ९ | ८८ = ८ व ११ | ९९ = ९ व ११ (शेवटचे ३ अंक ८ साठी).\n३. ३ वर्षे CI − SI फरक = P × r² × (300 + r) / 100³.\n४. खोटे वजन नफा% = (खरे वजन − खोटे वजन) / खोटे वजन × 100.\n५. चौरसातील त्रिकोण = 2n (केंद्रापाशी पडलेले एकूण छोटे भाग = n).\n६. बहुलक (Mode) = 3×Median − 2×Mean.",
+        "en": "• High-Speed Shortcuts Covering Key Syllabus Topics:\n1. Clock Angle: |30H − 5.5M| (reflex if >180°, take 360°−θ).\n2. Divisibility: 72 = 8×9 | 88 = 8×11 | Last 3 digits for 8.\n3. 3-Yr CI − SI Diff = P × r² × (300 + r) / 100³.\n4. Faulty Weight Profit% = Error / Used_Weight × 100.\n5. Triangles inside divided Square = 2 × (centre sections n).\n6. Mode = 3×Median − 2×Mean | x³ + 1/x³ = k³ − 3k."
+      },
+      "example": {
+        "mr": "• ४:२० वाजता कोन = |30×4 − 5.5×20| = |120 − 110| = 10°.\n• रक्कम २०,०००, दर १०%, ३ वर्षे ⇒ CI − SI = 20000 × 100 × 310 / 10,00,000 = ₹620.",
+        "en": "• At 4:20: |120 − 110| = 10°. At 10% for 3 yrs on Rs 20,000: Diff = 20000×100×310 / 10^6 = Rs 620."
+      },
+      "howMpscAsks": {
+        "mr": "६० मिनिटांत १०० प्रश्न सोडवताना Maths-Reasoning चे १५ प्रश्न शेवटच्या १५-१८ मिनिटांत १०-१२ पक्के देतात — आधी सोपे (सरासरी, घड्याळ, वय, दिशा, नातेसंबंध) उचला.",
+        "en": "In 60-minute Combine Prelims, tackle high-accuracy quick topics first (Clock, Direction, Average, Percentage, Inequality, Ages) before heavy Seating/Puzzles."
+      },
+      "trapAlert": {
+        "mr": "वर्तुळाकार बैठक व्यवस्थेत 'केंद्राकडे तोंड' असताना घड्याळाच्या काट्याची दिशा (Clockwise) म्हणजे 'डावी बाजू (Left)' आणि विरुद्ध दिशा म्हणजे 'उजवी बाजू (Right)' असते!",
+        "en": "In Circular Seating facing INWARD: Clockwise = LEFT, Counter-clockwise = RIGHT! Facing outward reverses both."
+      }
     }
   ]
 }

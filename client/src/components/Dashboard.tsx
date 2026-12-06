@@ -605,7 +605,7 @@ export function Dashboard({
                         disabled={Boolean(startingTestKey)}
                         onClick={() => onStartTest(track.id, mt.testNumber, true)}
                         title="Regenerate fresh AI questions"
-                        className="threeui-tideform-btn hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg disabled:opacity-50 sm:inline-flex"
+                        className="threeui-tideform-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl disabled:opacity-50 sm:h-8 sm:w-8 sm:rounded-lg"
                       >
                         <RefreshCw className={`h-3.5 w-3.5 ${isStarting ? 'animate-spin' : ''}`} />
                       </button>
@@ -617,7 +617,7 @@ export function Dashboard({
                       disabled={!canStart || Boolean(startingTestKey)}
                       data-testid={`start-test-${mt.testNumber}`}
                       title={lockTooltip}
-                      onClick={() => onStartTest(track.id, mt.testNumber, false)}
+                      onClick={() => onStartTest(track.id, mt.testNumber, testAttemptsCount > 0)}
                       className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold sm:min-h-0 sm:flex-initial sm:gap-1.5 sm:rounded-lg sm:px-4 sm:py-2 ${
                         canStart
                           ? 'threeui-keycap-primary disabled:opacity-60'

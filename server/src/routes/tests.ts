@@ -349,17 +349,23 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     let questions: McqQuestion[];
     let source: 'gemini_ai' | 'curated_fallback';
 
-    // Cross-user anti-cheat exclusion: fetch any existing papers for this (track_id, test_number) generated for other users
-    const peerPapers = await dbAll<{ questions_json: string }>(
-      `SELECT questions_json FROM mock_tests
-       WHERE user_id != ? AND track_id = ? AND test_number = ?
-       ORDER BY created_at DESC`,
-      [userId, trackId, num]
-    );
-
+    // Anti-cheat + zero-repeat retake exclusion:
+    // Exclude peer users' stems for this test AND (when regenerating/retaking) ALL prior papers generated for this user on this track & test!
     const excludedStems = new Set<string>();
     const excludedQuestions: { subject: string; topic: string; stem: string }[] = [];
-    for (const row of peerPapers) {
+
+    const historicalPapers = await dbAll<{ questions_json: string }>(
+      forceRegenerate
+        ? `SELECT questions_json FROM mock_tests
+           WHERE track_id = ? AND test_number = ?
+           ORDER BY created_at DESC`
+        : `SELECT questions_json FROM mock_tests
+           WHERE user_id != ? AND track_id = ? AND test_number = ?
+           ORDER BY created_at DESC`,
+      forceRegenerate ? [trackId, num] : [userId, trackId, num]
+    );
+
+    for (const row of historicalPapers) {
       try {
         const peerQs = parseJsonCol<McqQuestion[]>(row.questions_json);
         for (const pq of peerQs) {
@@ -374,7 +380,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
           }
         }
       } catch {
-        // ignore malformed peer JSON
+        // ignore malformed paper JSON
       }
     }
 

@@ -257,10 +257,13 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   END;
   $$;
 
+  DROP FUNCTION IF EXISTS public.mpsc_rpc_get_peer_stems(TEXT, TEXT, INTEGER);
+
   CREATE OR REPLACE FUNCTION public.mpsc_rpc_get_peer_stems(
     p_token TEXT,
     p_track_id TEXT,
-    p_test_number INTEGER
+    p_test_number INTEGER,
+    p_include_own BOOLEAN DEFAULT FALSE
   )
   RETURNS JSONB
   LANGUAGE plpgsql
@@ -280,7 +283,9 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     INTO v_stems
     FROM public.mock_tests m,
          jsonb_array_elements(m.questions_json) AS elem
-    WHERE m.user_id <> v_uid AND m.track_id = p_track_id AND m.test_number = p_test_number;
+    WHERE (COALESCE(p_include_own, FALSE) OR m.user_id <> v_uid)
+      AND m.track_id = p_track_id
+      AND m.test_number = p_test_number;
 
     RETURN v_stems;
   END;
@@ -699,7 +704,7 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_me(TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_logout(TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_progress(TEXT) TO anon, authenticated;
-  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_peer_stems(TEXT, TEXT, INTEGER) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_peer_stems(TEXT, TEXT, INTEGER, BOOLEAN) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_start_test(TEXT, TEXT, TEXT, INTEGER, INTEGER, INTEGER, TEXT, JSONB, BOOLEAN) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_test(TEXT, TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_submit_attempt(TEXT, TEXT, TEXT, INTEGER, INTEGER, JSONB, INTEGER, INTEGER, INTEGER, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, BOOLEAN, JSONB, INTEGER, TIMESTAMPTZ) TO anon, authenticated;

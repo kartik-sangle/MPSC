@@ -1,5 +1,6 @@
 import type { ExamTrackId, McqQuestion, QuestionArchetype } from '../types.js';
 import { EXTRA_SEED_BANK } from './extraFallbackQuestions.js';
+import { MPSC_NOTES_SEED_BANK } from './mpscNotesQuestions.js';
 import {
   createSeededRng,
   randomizeQuestionsAndOptions,
@@ -1300,6 +1301,13 @@ function normalizeArchetype(raw: SeedQuestion['questionType']): QuestionArchetyp
 }
 
 const SUBJECT_FALLBACK_ALIASES: Record<string, string[]> = {
+  History: ['History', 'History of India & Maharashtra', 'History (India & Maharashtra)'],
+  Geography: ['Geography', 'Geography of Maharashtra & India', 'Geography (Maharashtra & India)'],
+  Polity: ['Polity', 'Polity & Governance', 'Indian Polity & Constitution'],
+  Economics: ['Economics', 'Economics & Indian Economy', 'Economics & Planning'],
+  'Current Affairs': ['Current Affairs', 'Current Affairs & Governance'],
+  'General Science': ['General Science', 'Science', 'General Science & Environment'],
+  'Math & Reasoning': ['Math & Reasoning', 'Mathematics & Reasoning', 'Arithmetic & Reasoning'],
   'Marathi Grammar & Vocabulary': ['Marathi Grammar & Vocabulary'],
   'English Grammar & Comprehension': ['English Grammar & Comprehension'],
   Marathi: ['Marathi', 'Marathi Grammar & Vocabulary'],
@@ -1386,6 +1394,7 @@ export function buildFallbackQuestionsFromCounts(
   const rng = createSeededRng(seed);
 
   const combinedBank: (SeedQuestion & { aliases?: string[] })[] = [
+    ...MPSC_NOTES_SEED_BANK,
     ...SEED_BANK,
     ...EXTRA_SEED_BANK,
   ];
@@ -1413,29 +1422,27 @@ export function buildFallbackQuestionsFromCounts(
       pool = combinedBank;
     }
 
-    // Prefer questions NOT already shown to the peer user
+    // Strictly prioritize questions NOT already shown (to peer or this user on prior attempt)
     const unexcluded = pool.filter(
       (q) => !excludedStems.has(q.question.en.trim()) && !usedInThisPaper.has(q.question.en.trim())
     );
-    const fallbackIfExhausted = pool.filter((q) => !usedInThisPaper.has(q.question.en.trim()));
-    const workingPool =
-      unexcluded.length >= needed
-        ? unexcluded
-        : [
-            ...unexcluded,
-            ...fallbackIfExhausted.filter((q) => !unexcluded.includes(q)),
-          ];
+    const seenFallback = pool.filter(
+      (q) => excludedStems.has(q.question.en.trim()) && !usedInThisPaper.has(q.question.en.trim())
+    );
 
-    // Sort by difficulty tier preference, then shuffle within tiers using user-seeded PRNG
-    const primaryMatches = shuffleArrayWithRng(
-      workingPool.filter((q) => q.difficultyBand === targetBand),
-      rng
-    );
-    const secondaryMatches = shuffleArrayWithRng(
-      workingPool.filter((q) => q.difficultyBand !== targetBand),
-      rng
-    );
-    const ordered = [...primaryMatches, ...secondaryMatches];
+    // Sort unseen questions first (tier-matched first, then other bands), and only use seenFallback if unseen pool runs dry
+    const orderedUnseen = [
+      ...shuffleArrayWithRng(unexcluded.filter((q) => q.difficultyBand === targetBand), rng),
+      ...shuffleArrayWithRng(unexcluded.filter((q) => q.difficultyBand !== targetBand), rng),
+    ];
+    const orderedSeen =
+      orderedUnseen.length >= needed
+        ? []
+        : [
+            ...shuffleArrayWithRng(seenFallback.filter((q) => q.difficultyBand === targetBand), rng),
+            ...shuffleArrayWithRng(seenFallback.filter((q) => q.difficultyBand !== targetBand), rng),
+          ];
+    const ordered = [...orderedUnseen, ...orderedSeen];
 
     for (let i = 0; i < needed; i++) {
       const candidate = ordered[i % ordered.length] ?? pool[i % pool.length];

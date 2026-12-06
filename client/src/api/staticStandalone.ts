@@ -755,18 +755,28 @@ export const staticApi = {
       };
     }
 
-    // Anti-cheat: exclude stems used by peer user for this test
-    const peerId = user.id === 1 ? 2 : 1;
-    const peerMock = state.mockTests[`${peerId}:${payload.trackId}:${payload.testNumber}:${payload.questionCount}`];
-    const excludedStems = new Set<string>(
-      (peerMock?.questions ?? []).map((q) => q.question.en.trim())
-    );
+    // Anti-cheat + zero-repeat retake: exclude peer user stems AND (when regenerating) all prior papers for this user on this track & test
+    const excludedStems = new Set<string>();
+    for (const stored of Object.values(state.mockTests)) {
+      if (stored.trackId !== payload.trackId || stored.testNumber !== payload.testNumber) {
+        continue;
+      }
+      if (stored.userId !== user.id || payload.forceRegenerate) {
+        for (const q of stored.questions ?? []) {
+          const stem = q.question?.en?.trim();
+          if (stem) excludedStems.add(stem);
+        }
+      }
+    }
+    if (payload.forceRegenerate && existing) {
+      state.mockTests[`${cacheKey}:hist:${existing.id}`] = existing;
+    }
 
     const counts = allocateSubjectCountsClient(payload.trackId, payload.questionCount);
     const seed =
       user.id * 9973 +
       payload.testNumber * 131 +
-      (payload.forceRegenerate ? Date.now() % 10000 : 17);
+      (payload.forceRegenerate ? Date.now() % 1000003 : 17);
     const questions = buildFallbackQuestionsFromCounts(
       payload.trackId,
       payload.testNumber,
