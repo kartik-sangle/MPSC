@@ -3,21 +3,27 @@ import { ShieldAlert } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 /**
- * Full-screen blackout guard when the page loses focus, switches tabs,
- * opens an external overlay (e.g., Google / Assistant / Split-Screen),
- * or receives PrintScreen / screenshot hotkeys.
+ * Privacy & Anti-Capture Blackout Guard:
+ * - Never blacks out a visible desktop PC window just because focus sits on another window.
+ * - Blacks out immediately when the tab/app is hidden/minimized (visibilitychange, pagehide, freeze),
+ *   when a touch/mobile device opens an overlay like Google Lens / Assistant (blur on coarse pointer),
+ *   or when PrintScreen / Ctrl+P / screenshot shortcuts are triggered.
+ * - Note: Regular mobile browsers cannot block OS hardware screenshots; hardware-level screenshot
+ *   blocking (FLAG_SECURE) is enforced natively inside the Android Capacitor APK (MainActivity.java).
  */
 export function PrivacyShield() {
   const { language } = useTheme();
   const isMr = language === 'mr';
   const [blackoutReason, setBlackoutReason] = useState<'blur' | 'screenshot' | null>(() =>
-    typeof document !== 'undefined' && (document.hidden || !document.hasFocus())
-      ? 'blur'
-      : null
+    typeof document !== 'undefined' && document.hidden ? 'blur' : null
   );
 
   useEffect(() => {
     document.body.classList.add('privacy-protected');
+
+    const isTouchDevice =
+      Boolean(window.matchMedia?.('(pointer: coarse)').matches) ||
+      (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
 
     let timer: number | null = null;
     let screenshotLockedUntil = 0;
@@ -38,7 +44,7 @@ export function PrivacyShield() {
       if (autoClearMs) {
         timer = window.setTimeout(() => {
           screenshotLockedUntil = 0;
-          if (!document.hidden && document.hasFocus()) {
+          if (!document.hidden) {
             setBlackoutReason(null);
           } else {
             setBlackoutReason('blur');
@@ -50,12 +56,15 @@ export function PrivacyShield() {
     const handleVisibility = () => {
       if (document.hidden || document.visibilityState !== 'visible') {
         activateBlackout('blur');
-      } else if (document.hasFocus() && Date.now() >= screenshotLockedUntil) {
+      } else if (Date.now() >= screenshotLockedUntil) {
         setBlackoutReason(null);
       }
     };
 
     const handleBlur = () => {
+      // Only trigger blur blackout on mobile/touch overlays (e.g. Google Lens / Assistant),
+      // leaving visible desktop PC side-by-side windows unobstructed.
+      if (!isTouchDevice) return;
       if (Date.now() < screenshotLockedUntil) return;
       activateBlackout('blur');
     };
@@ -70,16 +79,6 @@ export function PrivacyShield() {
         setBlackoutReason(null);
       }
     };
-
-    const focusWatchdog = window.setInterval(() => {
-      if (document.hidden || document.visibilityState !== 'visible' || !document.hasFocus()) {
-        if (Date.now() >= screenshotLockedUntil) {
-          setBlackoutReason((prev) => prev ?? 'blur');
-        }
-      } else if (Date.now() >= screenshotLockedUntil) {
-        setBlackoutReason((prev) => (prev === 'blur' ? null : prev));
-      }
-    }, 200);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key?.toLowerCase() ?? '';
@@ -113,7 +112,7 @@ export function PrivacyShield() {
     window.addEventListener('blur', handleBlur);
     window.addEventListener('focus', handleFocus);
     window.addEventListener('pagehide', handlePageHide);
-    document.addEventListener('freeze', handleBlur);
+    document.addEventListener('freeze', handlePageHide);
     document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('keydown', handleKeyDown, { capture: true });
     window.addEventListener('keyup', handleKeyDown, { capture: true });
@@ -122,11 +121,10 @@ export function PrivacyShield() {
     return () => {
       document.body.classList.remove('privacy-protected');
       clearTimer();
-      window.clearInterval(focusWatchdog);
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('pagehide', handlePageHide);
-      document.removeEventListener('freeze', handleBlur);
+      document.removeEventListener('freeze', handlePageHide);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
       window.removeEventListener('keyup', handleKeyDown, { capture: true });
@@ -142,7 +140,7 @@ export function PrivacyShield() {
       role="alert"
       aria-live="assertive"
       onClick={() => {
-        if (!document.hidden && document.hasFocus()) {
+        if (!document.hidden && blackoutReason === 'blur') {
           setBlackoutReason(null);
         }
       }}
@@ -160,8 +158,8 @@ export function PrivacyShield() {
             ? 'स्क्रीनशॉट / प्रिंट प्रतिबंधित आहे.'
             : 'Screenshots, screen capture, and printing are restricted.'
           : isMr
-          ? 'बाह्य अ‍ॅप (Google इ.) किंवा टॅब उघडल्यामुळे स्क्रीन तात्पुरती काळी केली आहे. परत येण्यासाठी अ‍ॅपवर टॅप करा.'
-          : 'Display turned black while switching apps or opening an external overlay (e.g., Google). Return to the app to resume.'}
+          ? 'बाह्य अ‍ॅप (Google Lens इ.) किंवा टॅब उघडल्यामुळे स्क्रीन तात्पुरती काळी केली आहे. परत येण्यासाठी अ‍ॅपवर टॅप करा.'
+          : 'Display turned black while switching apps or opening an external overlay (e.g., Google Lens). Tap or return to resume.'}
       </p>
     </div>
   );
