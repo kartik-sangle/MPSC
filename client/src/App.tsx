@@ -15,6 +15,7 @@ import { PyqAnalyzerModal } from './components/PyqAnalyzerModal';
 import { ProgressChartsModal } from './components/ProgressChartsModal';
 import { TricksHub } from './components/TricksHub';
 import { MaharashtraMapsHub } from './components/MaharashtraMapsHub';
+import { PrivacyShield } from './components/PrivacyShield';
 import type {
   ActiveTestSession,
   AttemptResult,
@@ -152,16 +153,20 @@ function MainApp() {
   // CBT Mode runs full-screen distraction-free without WebGL backdrop or top navbar
   if (user && activeTest) {
     return (
-      <ExamCBT
-        session={activeTest}
-        onSubmitExam={handleSubmitExam}
-        onExitWithoutSubmit={() => setActiveTest(null)}
-      />
+      <>
+        <PrivacyShield />
+        <ExamCBT
+          session={activeTest}
+          onSubmitExam={handleSubmitExam}
+          onExitWithoutSubmit={() => setActiveTest(null)}
+        />
+      </>
     );
   }
 
   return (
     <div className="relative min-h-screen text-[#002B5B] dark:text-[#ECDBBA]">
+      <PrivacyShield />
       {/* Fixed ThreeUI Cloud Field Portal Backdrop */}
       <div
         aria-hidden="true"

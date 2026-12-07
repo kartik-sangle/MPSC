@@ -707,7 +707,7 @@ export function Dashboard({
         }));
 
   return (
-    <main className="safe-bottom mx-auto max-w-7xl space-y-4 px-4 py-4 pb-24 sm:space-y-6 sm:px-6 sm:py-6 sm:pb-8">
+    <main className="pb-mobile-safe mx-auto max-w-7xl space-y-4 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
       {error && (
         <div className="rounded-xl border border-[#EA5455]/50 bg-[#EA5455]/10 px-4 py-3 text-sm font-medium text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/15 dark:text-[#ECDBBA]">
           {error}

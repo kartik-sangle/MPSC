@@ -72,7 +72,7 @@ export function MaharashtraMapsHub({ onBack }: MaharashtraMapsHubProps) {
   return (
     <main
       data-testid="maps-hub-view"
-      className="safe-bottom mx-auto max-w-7xl space-y-4 px-4 py-5 pb-24 sm:space-y-6 sm:px-6 sm:py-6 sm:pb-8"
+      className="pb-mobile-safe mx-auto max-w-7xl space-y-4 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-6"
     >
       {/* Top Header + Layer Selector */}
       <section className="paper-card rounded-2xl p-4 sm:p-6">

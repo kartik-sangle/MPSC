@@ -127,9 +127,9 @@ export function ImportTricksPdfModal({
       role="dialog"
       aria-modal="true"
       aria-label={t.importModalTitle}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#002B5B]/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[75] flex items-end justify-center bg-[#002B5B]/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
-      <div className="paper-card flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border-[#E4DCCF] bg-[#FFFDF8] dark:border-[#333333] dark:bg-[#1E1E1E] sm:rounded-2xl">
+      <div className="paper-card safe-bottom flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border-[#E4DCCF] bg-[#FFFDF8] dark:border-[#333333] dark:bg-[#1E1E1E] sm:rounded-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[#E4DCCF] px-4 py-3.5 dark:border-[#333333] sm:px-6 sm:py-4">
           <div className="min-w-0">

@@ -1,0 +1,146 @@
+import { useEffect, useState } from 'react';
+import { ShieldAlert } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+
+/**
+ * Full-screen blackout guard when the page loses focus, switches tabs,
+ * opens an external overlay (e.g., Google / Assistant / Split-Screen),
+ * or receives PrintScreen / screenshot hotkeys.
+ */
+export function PrivacyShield() {
+  const { language } = useTheme();
+  const isMr = language === 'mr';
+  const [blackoutReason, setBlackoutReason] = useState<'blur' | 'screenshot' | null>(() =>
+    typeof document !== 'undefined' && (document.hidden || !document.hasFocus())
+      ? 'blur'
+      : null
+  );
+
+  useEffect(() => {
+    document.body.classList.add('privacy-protected');
+
+    let timer: number | null = null;
+    const clearTimer = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    };
+
+    const activateBlackout = (reason: 'blur' | 'screenshot', autoClearMs?: number) => {
+      setBlackoutReason(reason);
+      clearTimer();
+      if (autoClearMs) {
+        timer = window.setTimeout(() => {
+          if (!document.hidden && document.hasFocus()) {
+            setBlackoutReason(null);
+          }
+        }, autoClearMs);
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden || document.visibilityState !== 'visible') {
+        activateBlackout('blur');
+      } else if (document.hasFocus()) {
+        setBlackoutReason(null);
+      }
+    };
+
+    const handleBlur = () => {
+      activateBlackout('blur');
+    };
+
+    const handlePageHide = () => {
+      activateBlackout('blur');
+    };
+
+    const handleFocus = () => {
+      if (!document.hidden) {
+        clearTimer();
+        setBlackoutReason(null);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const key = e.key?.toLowerCase() ?? '';
+      const isPrintScreen = e.key === 'PrintScreen' || e.code === 'PrintScreen';
+      const isScreenshotCombo =
+        (e.metaKey && e.shiftKey && (key === 's' || key === '3' || key === '4' || key === '5')) ||
+        ((e.ctrlKey || e.metaKey) && key === 'p') ||
+        (e.ctrlKey && e.shiftKey && key === 's');
+
+      if (isPrintScreen || isScreenshotCombo) {
+        e.preventDefault();
+        try {
+          if (navigator.clipboard?.writeText) {
+            void navigator.clipboard.writeText('');
+          }
+        } catch {
+          // ignore clipboard permission errors
+        }
+        activateBlackout('screenshot', 2200);
+      }
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+        return;
+      }
+      e.preventDefault();
+    };
+
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('pagehide', handlePageHide);
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    window.addEventListener('keyup', handleKeyDown, { capture: true });
+    document.addEventListener('contextmenu', handleContextMenu);
+
+    return () => {
+      document.body.classList.remove('privacy-protected');
+      clearTimer();
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('pagehide', handlePageHide);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
+      window.removeEventListener('keyup', handleKeyDown, { capture: true });
+      document.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }, []);
+
+  if (!blackoutReason) return null;
+
+  return (
+    <div
+      data-testid="privacy-blackout-shield"
+      role="alert"
+      aria-live="assertive"
+      onClick={() => {
+        if (!document.hidden && document.hasFocus()) {
+          setBlackoutReason(null);
+        }
+      }}
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black px-6 text-center text-white select-none"
+    >
+      <ShieldAlert className="mb-3 h-10 w-10 text-[#EA5455]" />
+      <h2 className={`text-base font-bold sm:text-lg ${isMr ? 'font-marathi' : ''}`}>
+        {isMr
+          ? 'स्क्रीन संरक्षण सक्रिय — सामग्री लपवली आहे'
+          : 'Screen Protection Active — Content Blacked Out'}
+      </h2>
+      <p className={`mt-1.5 max-w-sm text-xs text-white/70 ${isMr ? 'font-marathi' : ''}`}>
+        {blackoutReason === 'screenshot'
+          ? isMr
+            ? 'स्क्रीनशॉट / प्रिंट प्रतिबंधित आहे.'
+            : 'Screenshots, screen capture, and printing are restricted.'
+          : isMr
+          ? 'बाह्य अ‍ॅप (Google इ.) किंवा टॅब उघडल्यामुळे स्क्रीन तात्पुरती काळी केली आहे. परत येण्यासाठी अ‍ॅपवर टॅप करा.'
+          : 'Display turned black while switching apps or opening an external overlay (e.g., Google). Return to the app to resume.'}
+      </p>
+    </div>
+  );
+}
