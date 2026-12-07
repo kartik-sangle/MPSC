@@ -20,6 +20,8 @@ export function PrivacyShield() {
     document.body.classList.add('privacy-protected');
 
     let timer: number | null = null;
+    let screenshotLockedUntil = 0;
+
     const clearTimer = () => {
       if (timer !== null) {
         window.clearTimeout(timer);
@@ -28,12 +30,18 @@ export function PrivacyShield() {
     };
 
     const activateBlackout = (reason: 'blur' | 'screenshot', autoClearMs?: number) => {
+      if (reason === 'screenshot' && autoClearMs) {
+        screenshotLockedUntil = Date.now() + autoClearMs;
+      }
       setBlackoutReason(reason);
       clearTimer();
       if (autoClearMs) {
         timer = window.setTimeout(() => {
+          screenshotLockedUntil = 0;
           if (!document.hidden && document.hasFocus()) {
             setBlackoutReason(null);
+          } else {
+            setBlackoutReason('blur');
           }
         }, autoClearMs);
       }
@@ -42,12 +50,13 @@ export function PrivacyShield() {
     const handleVisibility = () => {
       if (document.hidden || document.visibilityState !== 'visible') {
         activateBlackout('blur');
-      } else if (document.hasFocus()) {
+      } else if (document.hasFocus() && Date.now() >= screenshotLockedUntil) {
         setBlackoutReason(null);
       }
     };
 
     const handleBlur = () => {
+      if (Date.now() < screenshotLockedUntil) return;
       activateBlackout('blur');
     };
 
@@ -56,11 +65,21 @@ export function PrivacyShield() {
     };
 
     const handleFocus = () => {
-      if (!document.hidden) {
+      if (!document.hidden && Date.now() >= screenshotLockedUntil) {
         clearTimer();
         setBlackoutReason(null);
       }
     };
+
+    const focusWatchdog = window.setInterval(() => {
+      if (document.hidden || document.visibilityState !== 'visible' || !document.hasFocus()) {
+        if (Date.now() >= screenshotLockedUntil) {
+          setBlackoutReason((prev) => prev ?? 'blur');
+        }
+      } else if (Date.now() >= screenshotLockedUntil) {
+        setBlackoutReason((prev) => (prev === 'blur' ? null : prev));
+      }
+    }, 200);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key?.toLowerCase() ?? '';
@@ -94,6 +113,7 @@ export function PrivacyShield() {
     window.addEventListener('blur', handleBlur);
     window.addEventListener('focus', handleFocus);
     window.addEventListener('pagehide', handlePageHide);
+    document.addEventListener('freeze', handleBlur);
     document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('keydown', handleKeyDown, { capture: true });
     window.addEventListener('keyup', handleKeyDown, { capture: true });
@@ -102,9 +122,11 @@ export function PrivacyShield() {
     return () => {
       document.body.classList.remove('privacy-protected');
       clearTimer();
+      window.clearInterval(focusWatchdog);
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('pagehide', handlePageHide);
+      document.removeEventListener('freeze', handleBlur);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
       window.removeEventListener('keyup', handleKeyDown, { capture: true });
