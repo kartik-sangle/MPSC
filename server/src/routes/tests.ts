@@ -11,7 +11,13 @@ import {
   RAJYA_SEVA_MAINS_DESCRIPTIVE,
 } from '../data/syllabusKnowledgeBase.js';
 import { buildFallbackQuestions } from '../data/fallbackQuestions.js';
-import { generateMockTestWithGemini, resolveGeminiApiKey } from '../services/geminiService.js';
+import {
+  formatFriendlyAiError,
+  generateMockTestWithGemini,
+  hasAnyAiProviderKey,
+  resolveGeminiApiKey,
+} from '../services/geminiService.js';
+import { validateMcqStructure } from '../services/questionValidator.js';
 import { evaluateAttempt, getDurationMinutes } from '../services/scoringEngine.js';
 import {
   getLengthsForTrack,
@@ -31,17 +37,24 @@ function setNoStoreHeaders(res: Response): void {
 }
 
 const VALID_TRACKS: ExamTrackId[] = ALL_OBJECTIVE_TRACK_IDS;
-const VALID_QUESTION_COUNTS = new Set([25, 50, 100, 150]);
+const VALID_QUESTION_COUNTS = new Set([25, 50, 80, 100, 150]);
 
 function sanitizeQuestionsForExam(questions: McqQuestion[]) {
   return questions.map((q) => ({
     id: q.id,
     questionNumber: q.questionNumber,
     subject: q.subject,
+    subSubject: q.subSubject,
     topic: q.topic,
     questionType: q.questionType,
     question: q.question,
     options: q.options,
+    difficulty: q.difficulty,
+    source: q.source,
+    sourceFile: q.sourceFile,
+    sourcePage: q.sourcePage,
+    verificationStatus: q.verificationStatus,
+    mathVerifiedByCode: q.mathVerifiedByCode,
     groundedWithSearch: Boolean(q.groundedWithSearch),
   }));
 }
@@ -235,6 +248,7 @@ testsRouter.get('/user/progress', requireAuth, async (req: AuthenticatedRequest,
     group_c_mains: await getMainsHubUnlocksByLength(userId, 'group_c_mains'),
     group_b_mains: await getMainsHubUnlocksByLength(userId, 'group_b_mains'),
     rajya_seva_mains: await getMainsHubUnlocksByLength(userId, 'rajya_seva_mains'),
+    tech_mains: await getMainsHubUnlocksByLength(userId, 'tech_mains'),
   };
 
   res.json({
@@ -269,11 +283,13 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
       testNumber,
       questionCount = 100,
       forceRegenerate = false,
+      language = 'mr',
     } = req.body as {
       trackId?: ExamTrackId;
       testNumber?: number;
       questionCount?: number;
       forceRegenerate?: boolean;
+      language?: 'en' | 'mr';
     };
 
     if (!trackId || !VALID_TRACKS.includes(trackId)) {
@@ -289,12 +305,16 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
 
     const qCount = Number(questionCount);
     if (!VALID_QUESTION_COUNTS.has(qCount)) {
-      res.status(400).json({ error: 'Question count must be 25, 50, 100, or 150.' });
+      res.status(400).json({ error: 'Question count must be 25, 50, 80, 100, or 150.' });
       return;
     }
 
     const trackMeta = EXAM_TRACKS[trackId];
-    if (trackMeta.mainsHub && !(await isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, qCount))) {
+    if (
+      trackMeta.mainsHub &&
+      trackId !== 'tech_prelims' &&
+      !(await isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, qCount))
+    ) {
       const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
       res.status(403).json({
         error: `Locked — Clear ${hubMeta.requiredPrelimsLabel} (${qCount} Qs or 100 Qs) Mock Test 1 (≥40%) to unlock ${hubMeta.title} (${qCount} Qs).`,
@@ -314,6 +334,8 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
 
     const { apiKey } = resolveGeminiApiKey();
 
+    const lang: 'mr' | 'en' = language === 'en' ? 'en' : 'mr';
+
     const existing = await dbGet<{
       id: string;
       duration_minutes: number;
@@ -323,31 +345,39 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     }>(
       `SELECT id, duration_minutes, source, questions_json, created_at
        FROM mock_tests
-       WHERE user_id = ? AND track_id = ? AND test_number = ? AND question_count = ?
+       WHERE user_id = ? AND track_id = ? AND test_number = ? AND question_count = ? AND language = ?
        ORDER BY created_at DESC
        LIMIT 1`,
-      [userId, trackId, num, qCount]
+      [userId, trackId, num, qCount, lang]
     );
 
     if (existing && !forceRegenerate) {
-      const questions = parseJsonCol<McqQuestion[]>(existing.questions_json);
-      res.json({
-        testId: existing.id,
-        trackId,
-        trackTitle: EXAM_TRACKS[trackId].title,
-        testNumber: num,
-        difficultyTier: getDifficultyTierInfo(num),
-        questionCount: qCount,
-        durationMinutes: existing.duration_minutes,
-        source: existing.source,
-        cached: true,
-        questions: sanitizeQuestionsForExam(questions),
-      });
-      return;
+      const cachedQuestions = parseJsonCol<McqQuestion[]>(existing.questions_json);
+      const allValidForLang =
+        Array.isArray(cachedQuestions) &&
+        cachedQuestions.length > 0 &&
+        cachedQuestions.every((q) => validateMcqStructure(q as never, lang).valid);
+
+      if (allValidForLang) {
+        res.json({
+          testId: existing.id,
+          trackId,
+          trackTitle: EXAM_TRACKS[trackId].title,
+          testNumber: num,
+          difficultyTier: getDifficultyTierInfo(num),
+          questionCount: qCount,
+          durationMinutes: existing.duration_minutes,
+          source: existing.source,
+          cached: true,
+          questions: sanitizeQuestionsForExam(cachedQuestions),
+        });
+        return;
+      }
     }
 
     let questions: McqQuestion[];
     let source: 'gemini_ai' | 'curated_fallback';
+    let aiNotice: string | undefined;
 
     // Anti-cheat + zero-repeat retake exclusion:
     // Exclude peer users' stems for this test AND (when regenerating/retaking) ALL prior papers generated for this user on this track & test!
@@ -387,7 +417,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     const generationSeed =
       Math.abs((userId * 1000003 + num * 7919 + Date.now()) % 2147483647) || 1;
 
-    if (apiKey) {
+    if (hasAnyAiProviderKey(apiKey ?? undefined)) {
       // Pull recent PYQ focus hints if user analyzed any PYQs for this track
       const pyqRows = await dbAll<{ analysis_json: string }>(
         `SELECT analysis_json FROM pyq_analyses WHERE user_id = ? AND track_id = ? ORDER BY id DESC LIMIT 2`,
@@ -410,23 +440,25 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
 
       try {
         questions = await generateMockTestWithGemini({
-          apiKey,
+          apiKey: apiKey ?? undefined,
           trackId,
           testNumber: num,
           questionCount: qCount,
+          targetLanguage: lang,
           pyqFocusHints: hints,
           excludedQuestions,
           seed: generationSeed,
         });
         source = 'gemini_ai';
-      } catch (geminiErr) {
-        // Log detailed Gemini/quota error ONLY in backend terminal console — never send raw JSON to client UI
-        console.error('Gemini generation error, falling back to curated PYQ bank:', geminiErr);
+      } catch (aiErr) {
+        // Log detailed provider/quota error ONLY in backend terminal console — never send raw JSON to client UI
+        console.error('AI provider fallback exhausted, falling back to syllabus practice bank:', aiErr);
         questions = buildFallbackQuestions(trackId, num, qCount, {
           excludedStems,
           seed: generationSeed,
         });
         source = 'curated_fallback';
+        aiNotice = formatFriendlyAiError(aiErr, lang);
       }
     } else {
       questions = buildFallbackQuestions(trackId, num, qCount, {
@@ -453,14 +485,15 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     }
 
     await dbRun(
-      `INSERT INTO mock_tests (id, user_id, track_id, test_number, question_count, difficulty_tier, duration_minutes, source, questions_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO mock_tests (id, user_id, track_id, test_number, question_count, language, difficulty_tier, duration_minutes, source, questions_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         testId,
         userId,
         trackId,
         num,
         qCount,
+        lang,
         num,
         durationMinutes,
         source,
@@ -479,6 +512,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
       durationMinutes,
       source,
       cached: false,
+      ...(aiNotice ? { aiNotice } : {}),
       questions: sanitizeQuestionsForExam(questions),
     });
   } catch (err) {
@@ -512,6 +546,7 @@ testsRouter.get('/tests/:testId', requireAuth, async (req: AuthenticatedRequest,
   const trackMeta = EXAM_TRACKS[row.track_id];
   if (
     trackMeta?.mainsHub &&
+    row.track_id !== 'tech_prelims' &&
     !(await isMainsHubUnlockedForLength(req.user!.id, trackMeta.mainsHub, row.question_count))
   ) {
     const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
@@ -566,6 +601,7 @@ async function handleSubmitAttempt(
   const trackMeta = EXAM_TRACKS[testRow.track_id];
   if (
     trackMeta?.mainsHub &&
+    testRow.track_id !== 'tech_prelims' &&
     !(await isMainsHubUnlockedForLength(userId, trackMeta.mainsHub, testRow.question_count))
   ) {
     const hubMeta = MAINS_HUB_META[trackMeta.mainsHub];
@@ -619,7 +655,7 @@ async function handleSubmitAttempt(
     marathiTitle: string;
   } | null = null;
 
-  if (score.passed) {
+  if (score.passed && testRow.test_number >= 1) {
     const passRes = await recordLengthSyncedPass(
       userId,
       testRow.track_id,
@@ -753,6 +789,7 @@ testsRouter.get('/attempts/:attemptId', requireAuth, async (req: AuthenticatedRe
   const questions = parseJsonCol<McqQuestion[]>(row.questions_json);
   const answers = parseJsonCol<Record<string, number | null>>(row.answers_json);
   const trackMeta = EXAM_TRACKS[row.track_id];
+  const recomputedScore = evaluateAttempt(row.track_id, questions, answers);
 
   const reviewQuestions = questions.map((q) => {
     const selected = answers[q.id] ?? null;
@@ -795,7 +832,9 @@ testsRouter.get('/attempts/:attemptId', requireAuth, async (req: AuthenticatedRe
       accuracyPercentage: row.accuracy_percentage,
       passed: row.passed === 1,
       passingPercentage: trackMeta.passingPercentage,
-      subjectBreakdown: parseJsonCol(row.subject_breakdown_json, []),
+      subjectBreakdown: parseJsonCol(row.subject_breakdown_json, recomputedScore.subjectBreakdown),
+      topicBreakdown: recomputedScore.topicBreakdown,
+      weakTopics: recomputedScore.weakTopics,
     },
     questions: reviewQuestions,
   });

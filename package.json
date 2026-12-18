@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,green\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "build": "npm --prefix server run build && npm --prefix client run build",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
     "test": "npm --prefix server test",
     "start": "npm --prefix server run start",
     "cap:sync": "npm run build && npm --prefix client run cap:sync",

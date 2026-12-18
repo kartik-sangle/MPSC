@@ -30,6 +30,8 @@ export function PyqAnalyzerModal({
   const [analyses, setAnalyses] = useState<PyqAnalysisRecord[]>([]);
   const [activeAnalysis, setActiveAnalysis] = useState<PyqAnalysisRecord | null>(null);
 
+  const isMr = language === 'mr';
+
   useEffect(() => {
     setSelectedTrackId(initialTrackId);
   }, [initialTrackId]);
@@ -40,12 +42,10 @@ export function PyqAnalyzerModal({
       .getPyqAnalyses()
       .then((res) => {
         setAnalyses(res.analyses);
-        if (res.analyses.length > 0 && !activeAnalysis) {
-          setActiveAnalysis(res.analyses[0]);
-        }
+        setActiveAnalysis((prev) => prev ?? (res.analyses[0] || null));
       })
       .catch(() => {});
-  }, [open, activeAnalysis]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -89,11 +89,13 @@ export function PyqAnalyzerModal({
               <BarChart3 className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
-                मायनस ०.२५ • MPSC 2026 PYQ Blueprint &amp; Analyzer
+              <h2 className={`text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
+                {isMr ? 'मायनस ०.२५ • MPSC २०२६ PYQ ब्ल्यूप्रिंट व विश्लेषक' : 'मायनस ०.२५ • MPSC 2026 PYQ Blueprint & Analyzer'}
               </h2>
-              <p className="text-xs text-[#57534E] dark:text-[#A89F91]">
-                Syllabus blueprint, topic frequency trends &amp; custom PYQ PDF/text analyzer
+              <p className={`text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+                {isMr
+                  ? 'अभ्यासक्रम भारांश, PYQ कल आणि कस्टम प्रश्नपत्रिका PDF/मजकूर विश्लेषण'
+                  : 'Syllabus blueprint, topic frequency trends & custom PYQ PDF/text analyzer'}
               </p>
             </div>
           </div>
@@ -109,8 +111,8 @@ export function PyqAnalyzerModal({
         {/* Track & Tab Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DCCF] bg-[#F9F5EB] px-6 py-3 dark:border-[#333333] dark:bg-[#161616]">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
-              Exam Track:
+            <label className={`text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
+              {isMr ? 'परीक्षा विभाग:' : 'Exam Track:'}
             </label>
             <select
               value={selectedTrackId}
@@ -135,7 +137,7 @@ export function PyqAnalyzerModal({
                   : 'text-[#57534E] dark:text-[#A89F91]'
               }`}
             >
-              Syllabus &amp; PYQ Blueprint
+              {isMr ? 'अभ्यासक्रम व PYQ भारांश' : 'Syllabus & PYQ Blueprint'}
             </button>
             <button
               type="button"
@@ -147,7 +149,7 @@ export function PyqAnalyzerModal({
               }`}
             >
               <Sparkles className="h-3 w-3" />
-              Analyze Custom PYQ
+              {isMr ? 'कस्टम PYQ विश्लेषण' : 'Analyze Custom PYQ'}
             </button>
           </div>
         </div>
@@ -186,11 +188,11 @@ export function PyqAnalyzerModal({
                       </div>
                       <div className="flex flex-col items-end gap-1">
                         <span className="font-mono-tabular rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-0.5 text-xs font-bold text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA]">
-                          {sub.targetQuestions} Qs
+                          {isMr ? `${sub.targetQuestions} प्रश्न` : `${sub.targetQuestions} Qs`}
                         </span>
                         {sub.useGoogleSearch && (
                           <span className="rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7]">
-                            Search Grounded
+                            {isMr ? 'अद्ययावत संदर्भ' : 'Search Grounded'}
                           </span>
                         )}
                       </div>
@@ -281,7 +283,15 @@ export function PyqAnalyzerModal({
                   className="threeui-keycap-primary inline-flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-bold disabled:opacity-50"
                 >
                   <Sparkles className="h-4 w-4" />
-                  <span>{analyzing ? 'Analyzing with Gemini...' : 'Analyze High-Frequency Topics'}</span>
+                  <span>
+                    {analyzing
+                      ? isMr
+                        ? 'Gemini द्वारे विश्लेषण सुरू आहे...'
+                        : 'Analyzing with Gemini...'
+                      : isMr
+                      ? 'महत्त्वाचे घटक तपासा'
+                      : 'Analyze High-Frequency Topics'}
+                  </span>
                 </button>
               </form>
 

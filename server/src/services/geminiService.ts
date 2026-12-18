@@ -2,6 +2,17 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { env } from '../config/env.js';
 import { randomizeQuestionsAndOptions } from './questionRandomizer.js';
 import {
+  extractJsonFromText,
+  normalizeStemKey,
+  validateAndVerifyQuestionsWithSecondAi,
+  type BlindSolverInput,
+  type QuestionDifficulty,
+  type ValidatableMcq,
+} from './questionValidator.js';
+import { saveApprovedQuestionsToBank } from './questionBankService.js';
+import { buildFallbackQuestionsFromCounts } from '../data/fallbackQuestionsCore.js';
+import { buildSyllabusContextPromptForTrack } from '../data/syllabusNotesReference.js';
+import {
   allocateSubjectCounts,
   EXAM_TRACKS,
   getDifficultyTierInfo,
@@ -20,20 +31,24 @@ import type {
   TrickSubjectId,
 } from '../types.js';
 import { normalizeSubjectLabel, SUBJECT_ID_TO_LABEL } from './pdfTrickParser.js';
+import {
+  AllAiProvidersFailedError,
+  defaultCallClaudeMessagesApi,
+  defaultCallOpenAiChatApi,
+  executeWithProviderFallback,
+  type AiProviderId,
+} from './aiProviderService.js';
 
-export const GEMINI_MODEL_CHAIN = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-3.5-flash-lite',
-  'gemini-4-hydrogen',
-] as const;
+export const GEMINI_MODEL_CHAIN = Array.from(
+  new Set([env.geminiModel, env.geminiFallbackModel].filter(Boolean))
+);
 
 const clientCache = new Map<string, GoogleGenAI>();
 
 function getClientForKey(apiKey: string): GoogleGenAI {
   let client = clientCache.get(apiKey);
   if (!client) {
-    client = new GoogleGenAI({ apiKey });
+    client = new GoogleGenAI({ apiKey, httpOptions: { timeout: 45000 } });
     clientCache.set(apiKey, client);
   }
   return client;
@@ -54,6 +69,24 @@ export function resolveGeminiApiKey(): {
   return { apiKey: null, apiKeys: [], source: 'none' };
 }
 
+export function hasAnyAiProviderKey(explicitGeminiKey?: string): boolean {
+  return Boolean(
+    env.geminiApiKeys.length > 0 ||
+      explicitGeminiKey?.trim() ||
+      env.anthropicApiKey ||
+      env.openaiApiKey
+  );
+}
+
+export function formatFriendlyAiError(err: unknown, language: 'mr' | 'en' = 'mr'): string {
+  if (err instanceof AllAiProvidersFailedError) {
+    return language === 'mr' ? err.friendlyMessageMr : err.friendlyMessageEn;
+  }
+  return language === 'mr'
+    ? 'AI कोटा तात्पुरता व्यस्त आहे (Gemini / Claude / OpenAI). कृपया थोड्या वेळाने पुन्हा प्रयत्न करा किंवा संकलित सराव बँकेतून सराव सुरू ठेवा.'
+    : 'AI service is temporarily busy across configured providers (Gemini / Claude / OpenAI). Please retry shortly or continue using the verified practice bank.';
+}
+
 function isQuotaOrRateLimitError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const record = err as { status?: number; message?: string };
@@ -67,9 +100,25 @@ function isQuotaOrRateLimitError(err: unknown): boolean {
   );
 }
 
+function isTransientOverloadError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const record = err as { status?: number; message?: string };
+  if (record.status === 503 || record.status === 429) return true;
+  const msg = String(record.message || err).toLowerCase();
+  return (
+    msg.includes('503') ||
+    msg.includes('429') ||
+    msg.includes('unavailable') ||
+    msg.includes('high demand') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('quota') ||
+    msg.includes('rate limit')
+  );
+}
+
 /**
  * Executes a Gemini SDK call across configured API keys (GEMINI_API_KEYS rotation)
- * and the automatic model fallback chain (gemini-2.5-flash -> gemini-2.5-flash-lite).
+ * and the active model fallback chain with transient backoff retries.
  */
 async function callGeminiWithFallback<T>(
   explicitApiKey: string | undefined,
@@ -87,26 +136,88 @@ async function callGeminiWithFallback<T>(
   }
 
   let lastError: unknown;
-  for (let kIdx = 0; kIdx < keys.length; kIdx++) {
-    const ai = getClientForKey(keys[kIdx]);
-    for (const model of GEMINI_MODEL_CHAIN) {
-      try {
-        return await fn(ai, model);
-      } catch (err) {
-        lastError = err;
-        const quotaHit = isQuotaOrRateLimitError(err);
-        console.warn(
-          `[Gemini Fallback] Key #${kIdx + 1} model=${model} failed (${
-            quotaHit ? '429 quota/rate-limit' : 'error'
-          }):`,
-          err instanceof Error ? err.message : String(err)
-        );
-        // Continue to next model in chain, then rotate to next key
+  for (let round = 0; round < 1; round++) {
+    for (let kIdx = 0; kIdx < keys.length; kIdx++) {
+      const ai = getClientForKey(keys[kIdx]);
+      for (const model of GEMINI_MODEL_CHAIN) {
+        try {
+          return await fn(ai, model);
+        } catch (err) {
+          lastError = err;
+          const transient = isTransientOverloadError(err);
+          console.warn(
+            `[Gemini Fallback] Round ${round + 1} Key #${kIdx + 1} model=${model} failed (${
+              transient ? 'transient 429/503' : 'error'
+            }):`,
+            err instanceof Error ? err.message : String(err)
+          );
+          if (transient) {
+            await new Promise((r) => setTimeout(r, 700));
+          }
+        }
       }
     }
   }
 
   throw lastError instanceof Error ? lastError : new Error('All Gemini models/keys exhausted.');
+}
+
+/**
+ * Generates strict JSON across configured AI providers:
+ *   Gemini (Primary) -> Claude / Anthropic (Fallback 1) -> OpenAI (Fallback 2).
+ */
+export async function callStructuredJsonAcrossProviders(params: {
+  explicitApiKey?: string;
+  prompt: string;
+  geminiSchema: Record<string, unknown>;
+  jsonSchemaDescription: string;
+  temperature?: number;
+  seed?: number;
+}): Promise<{ text: string; providerUsed: AiProviderId; modelUsed: string }> {
+  const {
+    explicitApiKey,
+    prompt,
+    geminiSchema,
+    jsonSchemaDescription,
+    temperature = 0.25,
+    seed,
+  } = params;
+
+  const result = await executeWithProviderFallback(
+    { prompt, temperature, jsonSchemaDescription },
+    {
+      runGemini: async () => {
+        let usedModel = GEMINI_MODEL_CHAIN[0] || env.geminiModel;
+        const response = await callGeminiWithFallback(explicitApiKey, async (ai, model) => {
+          usedModel = model;
+          const config: Record<string, unknown> = {
+            responseMimeType: 'application/json',
+            responseJsonSchema: geminiSchema,
+            temperature,
+          };
+          if (typeof seed === 'number') config.seed = seed;
+          return ai.models.generateContent({
+            model,
+            contents: prompt,
+            config,
+          });
+        });
+        const text = (response.text || '').trim();
+        if (!text) {
+          throw new Error('Gemini returned empty JSON output.');
+        }
+        return { text, model: usedModel };
+      },
+      runClaude: defaultCallClaudeMessagesApi,
+      runOpenAi: defaultCallOpenAiChatApi,
+    }
+  );
+
+  return {
+    text: result.rawText,
+    providerUsed: result.providerUsed,
+    modelUsed: result.modelUsed,
+  };
 }
 
 const MCQ_BATCH_SCHEMA = {
@@ -121,6 +232,11 @@ const MCQ_BATCH_SCHEMA = {
             type: Type.STRING,
             description: 'Exact subject name requested in the prompt',
           },
+          subSubject: {
+            type: Type.STRING,
+            description:
+              'Sub-division tag when applicable, e.g. Maharashtra, India, Biology-Zoology, Biology-Botany, Health & Hygiene, Physics, Chemistry, Arithmetic, Reasoning',
+          },
           topic: {
             type: Type.STRING,
             description: 'Specific syllabus sub-topic name',
@@ -128,7 +244,7 @@ const MCQ_BATCH_SCHEMA = {
           questionType: {
             type: Type.STRING,
             description:
-              'One of: direct_factual, multi_statement_ab, multi_statement_abcd, match_the_pairs, incorrect_statement_or_pair, chronological_or_spatial_order, assertion_reason',
+              'One of: direct_factual, multi_statement_ab, multi_statement_abcd, match_the_pairs, incorrect_statement_or_pair, chronological_or_spatial_order, odd_one_out, assertion_reason',
           },
           questionEn: {
             type: Type.STRING,
@@ -137,7 +253,7 @@ const MCQ_BATCH_SCHEMA = {
           },
           questionMr: {
             type: Type.STRING,
-            description: 'Accurate Marathi Devanagari text of the MCQ stem',
+            description: 'Accurate, natural MPSC Marathi Devanagari text of the MCQ stem',
           },
           optionsEn: {
             type: Type.ARRAY,
@@ -147,16 +263,40 @@ const MCQ_BATCH_SCHEMA = {
           optionsMr: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: 'Exactly 4 matching answer options in Marathi Devanagari',
+            description:
+              'Exactly 4 matching answer options in natural Marathi Devanagari (do not leave untranslated English words/sentences)',
           },
           correctOptionIndex: {
             type: Type.INTEGER,
             description: '0-based index (0, 1, 2, or 3) of the single correct option',
           },
+          difficulty: {
+            type: Type.STRING,
+            description: 'Strictly one of: easy, medium, hard',
+          },
+          source: {
+            type: Type.STRING,
+            description:
+              'Grounded syllabus source label (e.g. reference syllabus file or External — Needs Verification; never claim PYQ and never invent fake citations)',
+          },
+          sourceFile: {
+            type: Type.STRING,
+            description:
+              'Exact reference file name from the syllabus reference notes (or "needs_verification" if the fact is not from the provided syllabus files)',
+          },
+          sourcePage: {
+            type: Type.STRING,
+            description:
+              'Exact reference page/note number from the syllabus reference notes (or "needs_verification" if external)',
+          },
+          verificationStatus: {
+            type: Type.STRING,
+            description: 'Strictly "verified_syllabus" or "needs_verification"',
+          },
           explanationEn: {
             type: Type.STRING,
             description:
-              'Detailed, exam-oriented explanation in English explaining why the answer is right and eliminating MPSC traps',
+              'Detailed, exam-oriented explanation in English showing step-by-step calculation (for Maths/Reasoning) or conceptual proof eliminating MPSC traps',
           },
           explanationMr: {
             type: Type.STRING,
@@ -173,6 +313,11 @@ const MCQ_BATCH_SCHEMA = {
           'optionsEn',
           'optionsMr',
           'correctOptionIndex',
+          'difficulty',
+          'source',
+          'sourceFile',
+          'sourcePage',
+          'verificationStatus',
           'explanationEn',
           'explanationMr',
         ],
@@ -190,6 +335,7 @@ function normalizeQuestionType(raw: string): QuestionArchetype {
     'match_the_pairs',
     'incorrect_statement_or_pair',
     'chronological_or_spatial_order',
+    'odd_one_out',
     'assertion_reason',
   ];
   return allowed.includes(raw as QuestionArchetype)
@@ -199,6 +345,7 @@ function normalizeQuestionType(raw: string): QuestionArchetype {
 
 interface RawGeminiQuestion {
   subject: string;
+  subSubject?: string;
   topic: string;
   questionType: string;
   questionEn: string;
@@ -206,6 +353,11 @@ interface RawGeminiQuestion {
   optionsEn: string[];
   optionsMr: string[];
   correctOptionIndex: number;
+  difficulty?: string;
+  source?: string;
+  sourceFile?: string;
+  sourcePage?: string;
+  verificationStatus?: string;
   explanationEn: string;
   explanationMr: string;
   groundedWithSearch?: boolean;
@@ -271,6 +423,7 @@ async function generateMultiSubjectBatch(params: {
   apiKey?: string;
   trackId: ExamTrackId;
   testNumber: number;
+  targetLanguage: 'mr' | 'en';
   slices: BatchSubjectSlice[];
   pyqFocusHints: string[];
   excludedQuestions: { subject: string; topic: string; stem: string }[];
@@ -280,6 +433,7 @@ async function generateMultiSubjectBatch(params: {
     apiKey,
     trackId,
     testNumber,
+    targetLanguage,
     slices,
     pyqFocusHints,
     excludedQuestions,
@@ -337,43 +491,61 @@ async function generateMultiSubjectBatch(params: {
           .join('\n')}`
       : '';
 
-  const prompt = `You are a senior paper setter for ${track.title} (${track.marathiTitle}).${postContext}
-Generate a single consolidated batch of EXACTLY ${totalInBatch} authentic, factually verified, bilingual (English + Marathi Devanagari) MCQs following the exact subject distribution below:
+  const syllabusReferenceContext = buildSyllabusContextPromptForTrack(
+    slices.map((s) => s.subjectMeta.subject)
+  );
+
+  const syllabusNotesSection = syllabusReferenceContext
+    ? `\nPRIMARY SYLLABUS REFERENCE FACTS & TOPIC WEIGHTAGE (Use these verified facts & exact Ref filenames/pages as primary source — paraphrase freshly, NEVER copy coaching sentences or historical PYQs):\n${syllabusReferenceContext.slice(0, 14000)}`
+    : '';
+
+  const languageMandate =
+    targetLanguage === 'mr'
+      ? `\nEXPLICIT TARGET LANGUAGE = "mr" (MARATHI MEDIUM):
+- The candidate is taking this exam in MARATHI.
+- "questionMr", ALL 4 "optionsMr", and "explanationMr" MUST be written mostly (>70%) in crisp, idiomatic Marathi Devanagari script.
+- Only well-known acronyms/proper nouns/units/symbols (e.g. RBI, GST, ISRO, NASA, GDP, pH, km/h, 1992) may remain in English. NEVER leave full English clauses or English option choices like "Only A", "Both A and B", "All of the above" untranslated inside Marathi fields!`
+      : `\nEXPLICIT TARGET LANGUAGE = "en" (ENGLISH MEDIUM):
+- Primary candidate view is English ("questionEn", "optionsEn", "explanationEn") alongside full accurate Marathi translations ("questionMr", "optionsMr", "explanationMr").`;
+
+  const prompt = `You are a senior official paper setter for ${track.title} (${track.marathiTitle}).${postContext}
+TARGET CANDIDATE LANGUAGE: ${targetLanguage === 'mr' ? 'Marathi (मराठी)' : 'English'}
+Generate a single consolidated batch of EXACTLY ${totalInBatch} BRAND-NEW, ORIGINAL, factually verified, bilingual (English + Marathi Devanagari) Practice MCQs following the exact subject distribution below:
+${languageMandate}
 
 ${subjectDistributionText}
+${syllabusNotesSection}
 
-Difficulty Matrix (Tier ${testNumber} of 10):
-- Level: ${tierInfo.band}
-- Guidance: ${tierInfo.description}
-- Trap Density: ${tierInfo.trapDensity}
+Sub-Subject & Blueprint Proportions (Follow closely whenever the subject appears in this batch):
+- History (10 in full paper): ~50% Maharashtra + ~50% India (cover social reformers, 1857, peasant/labor movements, INC, Gandhian & revolutionary movements without repeating one topic).
+- Geography (10 in full paper): ~60% Maharashtra + ~40% India (rivers, valleys, peaks/ghats, climate/monsoon, soils, crops, minerals, districts, census).
+- Polity (15 in full paper): Constitution making/Preamble/Articles, FR/DPSP/Duties, President/Governor/Parliament/State Legislature, Judiciary, Bodies, Panchayati Raj 73rd/74th.
+- Economics (15 in full paper): Higher weight on Public Finance/Tax/FRBM/GST/Finance Commissions (~30%) and Govt Schemes (~20%), plus Poverty/Indices, Banking/RBI, National Income, Agri/Industry/Population.
+- General Science (15 in full paper): ~60% Biology (Zoology ~4, Botany ~3, Health & Human Anatomy/Nutrition/Diseases ~2), ~20% Chemistry (~3), ~20% Physics (~3).
+- Math & Reasoning (20 in full paper): ~50% Arithmetic (Number system, %, Profit-Loss, Ratio, Age, Time-Work, Speed-Train, SI/CI, Mensuration) + ~50% Reasoning (Series, Coding, Blood Relations, Direction, Syllogism, Clock angle, Calendar, Counting figures). Every numerical MUST be uniquely solvable and show exact steps/equations in explanationEn/explanationMr.
+- Current Affairs (15 in full paper): Last 12–18 months across Awards, Sports, Appointments, Obituaries, Schemes, Indices, Defence & Space.
+
+Difficulty & Pattern Distribution:
+- Difficulty Spread across the batch: target strictly ~30% "easy", ~50% "medium", ~20% "hard" across every multi-subject batch.
+- Mix question styles realistically like real MPSC papers (DO NOT make >50% direct_factual): across every batch, aim for ~35–45% direct_factual, ~25% multi_statement_ab / multi_statement_abcd ("Which statements are correct" / "How many of these are correct"), ~15% match_the_pairs, ~10% incorrect_statement_or_pair ("अयोग्य विधान / जोडी ओळखा"), ~5–10% chronological_or_spatial_order, and ~5–10% odd_one_out ("गटात न बसणारा पर्याय"):
+${archetypeRules}
+- Spread correctOptionIndex cleanly across 0, 1, 2, and 3 (do NOT bias toward 0 or 1).
 ${searchDirective}${pyqContext}${exclusionList}
 
-Enforced Question Archetypes for Tier ${testNumber}:
-${archetypeRules}
+Strict Anti-Copy, Source & Language Rules:
+1. Return EXACTLY ${totalInBatch} original questions matching the per-subject counts above. NEVER copy or paraphrase close historical PYQs, NEVER write "PYQ" in stems/sources, and avoid repeating the same sub-topic inside one batch.
+2. Provide 4 DISTINCT options in "optionsEn" (clean English) and 4 DISTINCT matching options in "optionsMr" (mostly Marathi Devanagari ONLY — ZERO Latin character bleed inside Marathi words, ZERO Arabic/Urdu digits like '۱۲', ZERO Cyrillic chars, and NEVER leave English option sentences untranslated; only standard proper nouns/acronyms like RBI, GST, ISRO, FRBM, pH may remain in English).
+3. Grounding & Honesty Rule: When drawing facts from the Primary Syllabus Reference Notes above, copy the exact filename into "sourceFile" and page/note into "sourcePage" and set "verificationStatus": "verified_syllabus". If a question relies on facts NOT present in those notes (e.g. an external recent event or fact), NEVER guess dates/committees/pages — set "sourceFile": "needs_verification", "sourcePage": "needs_verification", and "verificationStatus": "needs_verification".
+4. Explanations ("explanationEn" and "explanationMr") must be finalized, exam-oriented, completely bilingual, prove why the single option is right and distractors fail, NEVER emit draft scratchpad thoughts ("Let's recalculate", "Wait:"), and NEVER reference positional numbers like "option 1 is correct" / "पर्याय १ योग्य" (since options may be re-ordered).`;
 
-Strict Output Rules:
-1. Return EXACTLY ${totalInBatch} questions matching the exact per-subject counts above. Set "subject" to the exact quoted subject string from the list.
-2. Provide exactly 4 options in English ("optionsEn") and 4 matching options in Marathi Devanagari ("optionsMr").
-3. Use elimination-proof "match_the_pairs" and "incorrect_statement_or_pair" ("अयोग्य विधान / जोडी ओळखा") where suited to the tier.
-4. Both "explanationEn" and "explanationMr" must be detailed, exam-oriented, citing Constitutional Articles, Acts, Dates, or Formulas.`;
-
-  const baseConfig: Record<string, unknown> = {
-    responseMimeType: 'application/json',
-    responseJsonSchema: MCQ_BATCH_SCHEMA,
-    temperature: 0.85,
+  const response = await callStructuredJsonAcrossProviders({
+    explicitApiKey: apiKey,
+    prompt,
+    geminiSchema: MCQ_BATCH_SCHEMA,
+    jsonSchemaDescription:
+      '{"questions":[{"subject":"string","topic":"string","questionType":"string","questionEn":"string","questionMr":"string","optionsEn":["string","string","string","string"],"optionsMr":["string","string","string","string"],"correctOptionIndex":0,"explanationEn":"string","explanationMr":"string","difficulty":"easy|medium|hard","source":"string","sourceFile":"string","sourcePage":"string","verificationStatus":"verified_syllabus|needs_verification"}]}',
+    temperature: 0.75,
     seed,
-  };
-
-  if (needsSearch) {
-    baseConfig.tools = [{ googleSearch: {} }];
-  }
-
-  const response = await callGeminiWithFallback(apiKey, async (ai, model) => {
-    return ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: baseConfig,
-    });
   });
 
   const text = response.text;
@@ -381,7 +553,7 @@ Strict Output Rules:
     throw new Error('Gemini returned empty output for batched mock generation.');
   }
 
-  const parsed = JSON.parse(text) as { questions?: RawGeminiQuestion[] };
+  const parsed = extractJsonFromText<{ questions?: RawGeminiQuestion[] }>(text);
   if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) {
     throw new Error('Gemini returned invalid questions array for batched mock generation.');
   }
@@ -405,15 +577,428 @@ Strict Output Rules:
   });
 }
 
+function normalizeDifficultyBand(raw: string | undefined, testNumber: number): QuestionDifficulty {
+  const lower = (raw || '').trim().toLowerCase();
+  if (lower === 'easy' || lower === 'medium' || lower === 'hard') return lower;
+  return testNumber <= 3 ? 'easy' : testNumber <= 6 ? 'medium' : 'hard';
+}
+
+const BLIND_SOLVE_BATCH_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    solutions: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          id: { type: Type.STRING },
+          solvedOptionIndex: {
+            type: Type.INTEGER,
+            description:
+              '0-based index (0, 1, 2, or 3) solved independently from the stem and 4 options alone',
+          },
+          ambiguousOrMultiCorrect: {
+            type: Type.BOOLEAN,
+            description:
+              'True ONLY if zero options are correct OR two or more options could plausibly be correct',
+          },
+        },
+        required: ['id', 'solvedOptionIndex', 'ambiguousOrMultiCorrect'],
+      },
+    },
+  },
+  required: ['solutions'],
+};
+
 /**
- * Batched Mock Test Generation (1 call for 25/50 Qs, 2 calls of 50 Qs for 100 Qs)
- * Cuts API quota usage by ~7x with automatic model & API-key fallback.
+ * Second independent Gemini verification pass: solves every question BLINDLY
+ * (receiving ONLY question stem + 4 options — never correctOptionIndex or explanation).
+ * Returns Map<questionId, { solvedOptionIndex, ambiguousOrMultiCorrect }>.
+ */
+export async function blindSolveBatchWithSecondAi(
+  apiKey: string | undefined,
+  inputs: BlindSolverInput[]
+): Promise<Map<string, { solvedOptionIndex: number; ambiguousOrMultiCorrect: boolean }>> {
+  const solvedMap = new Map<
+    string,
+    { solvedOptionIndex: number; ambiguousOrMultiCorrect: boolean }
+  >();
+  const CHUNK = 25;
+
+  for (let start = 0; start < inputs.length; start += CHUNK) {
+    const chunk = inputs.slice(start, start + CHUNK).map((item) => ({
+      id: item.id,
+      subject: item.subject,
+      topic: item.topic,
+      questionEn: item.questionEn,
+      questionMr: item.questionMr,
+      optionsEn: item.optionsEn,
+      optionsMr: item.optionsMr,
+    }));
+
+    const prompt = `You are an independent MPSC subject-matter expert solving questions blind without seeing any answer key.
+For EACH question below, carefully evaluate both English and Marathi text, calculate any Maths/Reasoning steps from scratch, check whether zero or 2+ options could plausibly be correct (set ambiguousOrMultiCorrect=true if so), and determine the single exact correct 0-based option index (0, 1, 2, or 3).
+
+QUESTIONS (WITHOUT ANSWER KEYS):
+${JSON.stringify(chunk)}`;
+
+    const res = await callStructuredJsonAcrossProviders({
+      explicitApiKey: apiKey,
+      prompt,
+      geminiSchema: BLIND_SOLVE_BATCH_SCHEMA,
+      jsonSchemaDescription:
+        '{"solutions":[{"id":"string","solvedOptionIndex":0,"ambiguousOrMultiCorrect":false,"briefReason":"string"}]}',
+      temperature: 0.05,
+    });
+
+    if (res.text) {
+      const parsed = extractJsonFromText<{
+        solutions?: {
+          id: string;
+          solvedOptionIndex: number;
+          ambiguousOrMultiCorrect?: boolean;
+        }[];
+      }>(res.text);
+      for (const s of parsed.solutions || []) {
+        if (s && s.id && Number.isInteger(s.solvedOptionIndex)) {
+          solvedMap.set(s.id, {
+            solvedOptionIndex: s.solvedOptionIndex,
+            ambiguousOrMultiCorrect: Boolean(s.ambiguousOrMultiCorrect),
+          });
+        }
+      }
+    }
+  }
+
+  return solvedMap;
+}
+
+function mapRawToValidatableMcq(
+  q: RawGeminiQuestion,
+  id: string,
+  idx: number,
+  fallbackDifficulty: QuestionDifficulty,
+  defaultSource: string
+): ValidatableMcq {
+  const safeCorrect =
+    q.correctOptionIndex >= 0 && q.correctOptionIndex <= 3
+      ? (q.correctOptionIndex as 0 | 1 | 2 | 3)
+      : 0;
+  const enOpts = (q.optionsEn || []).slice(0, 4);
+  const mrOpts = (q.optionsMr || []).slice(0, 4);
+  while (enOpts.length < 4) enOpts.push('');
+  while (mrOpts.length < 4) mrOpts.push('');
+
+  const rawSourceFile = (q.sourceFile || '').trim();
+  const rawSourcePage = (q.sourcePage || '').trim();
+  const isExternalNeedsVerify =
+    (q.verificationStatus || '').trim().toLowerCase() === 'needs_verification' ||
+    !rawSourceFile ||
+    /needs_verification|external/i.test(rawSourceFile);
+
+  return {
+    id,
+    questionNumber: idx + 1,
+    subject: q.subject,
+    subSubject: q.subSubject?.trim() || undefined,
+    topic: (q.topic || q.subject).trim(),
+    questionType: normalizeQuestionType(q.questionType),
+    question: {
+      en: (q.questionEn || '').trim(),
+      mr: (q.questionMr || '').trim(),
+    },
+    options: {
+      en: [enOpts[0].trim(), enOpts[1].trim(), enOpts[2].trim(), enOpts[3].trim()],
+      mr: [mrOpts[0].trim(), mrOpts[1].trim(), mrOpts[2].trim(), mrOpts[3].trim()],
+    },
+    correctOptionIndex: safeCorrect,
+    explanation: {
+      en: (q.explanationEn || '').trim(),
+      mr: (q.explanationMr || '').trim(),
+    },
+    difficulty: (['easy', 'medium', 'hard'].includes((q.difficulty || '').toLowerCase())
+      ? (q.difficulty || '').toLowerCase()
+      : fallbackDifficulty) as QuestionDifficulty,
+    source: (q.source || defaultSource).trim(),
+    sourceFile: rawSourceFile || 'needs_verification',
+    sourcePage: rawSourcePage || 'needs_verification',
+    verificationStatus: isExternalNeedsVerify ? 'needs_verification' : 'verified_syllabus',
+    groundedWithSearch: Boolean(q.groundedWithSearch),
+  };
+}
+
+const MARATHI_REWRITE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    rewrites: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          id: { type: Type.STRING },
+          questionMr: { type: Type.STRING },
+          optionsMr: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+          },
+          explanationMr: { type: Type.STRING },
+        },
+        required: ['id', 'questionMr', 'optionsMr', 'explanationMr'],
+      },
+    },
+  },
+  required: ['rewrites'],
+};
+
+function isMarathiLanguageFailureReason(reason: string): boolean {
+  return /devanagari|marathi|latin token bleed/i.test(reason);
+}
+
+/**
+ * Single-pass Marathi regeneration helper: when Marathi candidates fail the
+ * Devanagari majority check, asks a single repair call to translate/rewrite ONLY
+ * the Marathi stem, 4 options, and explanation into clean Marathi Devanagari.
+ * Re-checks via `validateAndVerifyQuestionsWithSecondAi`; items still failing are discarded.
+ */
+export async function retryMarathiValidationOnce(params: {
+  failedCandidates: ValidatableMcq[];
+  rewriteBatchFn: (
+    items: ValidatableMcq[]
+  ) => Promise<
+    Map<string, { questionMr: string; optionsMr: string[]; explanationMr: string }>
+  >;
+  excludedStemSet: Set<string>;
+  solvedMap?: Map<string, { solvedOptionIndex: number; ambiguousOrMultiCorrect: boolean }>;
+  requireSecondAi?: boolean;
+}): Promise<{ recovered: ValidatableMcq[]; stillDiscarded: { id: string; stem: string; reason: string }[] }> {
+  const { failedCandidates, rewriteBatchFn, excludedStemSet, solvedMap, requireSecondAi = false } =
+    params;
+  if (failedCandidates.length === 0) {
+    return { recovered: [], stillDiscarded: [] };
+  }
+
+  let rewrites: Map<
+    string,
+    { questionMr: string; optionsMr: string[]; explanationMr: string }
+  >;
+  try {
+    rewrites = await rewriteBatchFn(failedCandidates);
+  } catch (err) {
+    console.warn('[MarathiRegen] Single-retry rewrite failed:', err);
+    return {
+      recovered: [],
+      stillDiscarded: failedCandidates.map((c) => ({
+        id: c.id,
+        stem: c.question.en.slice(0, 80),
+        reason: 'Marathi Devanagari regeneration failed.',
+      })),
+    };
+  }
+
+  const repairedCandidates: ValidatableMcq[] = failedCandidates.map((orig) => {
+    const rw = rewrites.get(orig.id);
+    if (!rw) return orig;
+    const opts = (rw.optionsMr || []).slice(0, 4);
+    while (opts.length < 4) opts.push(orig.options.mr[opts.length] || '');
+    return {
+      ...orig,
+      question: {
+        ...orig.question,
+        mr: (rw.questionMr || '').trim(),
+      },
+      options: {
+        ...orig.options,
+        mr: [opts[0].trim(), opts[1].trim(), opts[2].trim(), opts[3].trim()],
+      },
+      explanation: {
+        ...orig.explanation,
+        mr: (rw.explanationMr || '').trim(),
+      },
+    };
+  });
+
+  const { approved, discarded } = await validateAndVerifyQuestionsWithSecondAi({
+    candidates: repairedCandidates,
+    excludedStems: excludedStemSet,
+    blindSolverFn:
+      solvedMap && solvedMap.size > 0
+        ? async (input) => {
+            const entry = solvedMap.get(input.id);
+            if (!entry) {
+              return { solvedIndex: -1, ambiguousOrMultiCorrect: true };
+            }
+            return {
+              solvedIndex: entry.solvedOptionIndex,
+              ambiguousOrMultiCorrect: entry.ambiguousOrMultiCorrect,
+            };
+          }
+        : undefined,
+    requireSecondAi,
+    rejectPyqCopies: true,
+    targetLanguage: 'mr',
+  });
+
+  return { recovered: approved, stillDiscarded: discarded };
+}
+
+async function rewriteCandidatesToMarathiWithGemini(
+  apiKey: string | undefined,
+  items: ValidatableMcq[]
+): Promise<Map<string, { questionMr: string; optionsMr: string[]; explanationMr: string }>> {
+  const out = new Map<
+    string,
+    { questionMr: string; optionsMr: string[]; explanationMr: string }
+  >();
+  if (items.length === 0) return out;
+
+  const payload = items.map((q) => ({
+    id: q.id,
+    subject: q.subject,
+    questionEn: q.question.en,
+    optionsEn: q.options.en,
+    explanationEn: q.explanation.en,
+  }));
+
+  const prompt = `Translate and rewrite the Marathi fields ("questionMr", all 4 "optionsMr", "explanationMr") for each MPSC MCQ below into natural, idiomatic Marathi Devanagari script.
+Rules:
+- Question, all 4 options, and explanation MUST be predominantly Devanagari Marathi script.
+- Only well-known acronyms/proper nouns/numerals/units (e.g. RBI, GST, ISRO, NASA, pH, GDP, km/h) may stay in English.
+- Zero mixed Latin characters inside Devanagari words and zero Arabic digits.
+- Preserve exact meaning and 1-to-1 order of the 4 options.
+
+ITEMS:
+${JSON.stringify(payload)}`;
+
+  const res = await callStructuredJsonAcrossProviders({
+    explicitApiKey: apiKey,
+    prompt,
+    geminiSchema: MARATHI_REWRITE_SCHEMA,
+    jsonSchemaDescription:
+      '{"rewrites":[{"id":"string","questionMr":"string","optionsMr":["string","string","string","string"],"explanationMr":"string"}]}',
+    temperature: 0.2,
+  });
+
+  if (res.text) {
+    const parsed = extractJsonFromText<{
+      rewrites?: {
+        id: string;
+        questionMr: string;
+        optionsMr: string[];
+        explanationMr: string;
+      }[];
+    }>(res.text);
+    for (const r of parsed.rewrites || []) {
+      if (r && r.id) {
+        out.set(r.id, {
+          questionMr: r.questionMr || '',
+          optionsMr: Array.isArray(r.optionsMr) ? r.optionsMr : [],
+          explanationMr: r.explanationMr || '',
+        });
+      }
+    }
+  }
+  return out;
+}
+
+async function runBlindSolveAndValidateBatch(params: {
+  apiKey?: string;
+  candidates: ValidatableMcq[];
+  excludedStemSet: Set<string>;
+  targetLanguage?: 'en' | 'mr';
+  requireSecondAi?: boolean;
+}): Promise<{ approved: ValidatableMcq[]; discarded: { id: string; stem: string; reason: string }[] }> {
+  const {
+    apiKey,
+    candidates,
+    excludedStemSet,
+    targetLanguage = 'mr',
+    requireSecondAi = false,
+  } = params;
+  if (candidates.length === 0) return { approved: [], discarded: [] };
+
+  let solvedMap = new Map<
+    string,
+    { solvedOptionIndex: number; ambiguousOrMultiCorrect: boolean }
+  >();
+  try {
+    solvedMap = await blindSolveBatchWithSecondAi(
+      apiKey,
+      candidates.map((m) => ({
+        id: m.id,
+        subject: m.subject,
+        topic: m.topic,
+        questionEn: m.question.en,
+        questionMr: m.question.mr,
+        optionsEn: m.options.en,
+        optionsMr: m.options.mr,
+      }))
+    );
+  } catch (err) {
+    console.warn('[2nd-AI Blind Solver] Skipping batch solver due to transient error:', err);
+    if (requireSecondAi) throw err;
+  }
+
+  const firstPass = await validateAndVerifyQuestionsWithSecondAi({
+    candidates,
+    excludedStems: excludedStemSet,
+    blindSolverFn:
+      solvedMap.size > 0
+        ? async (input) => {
+            const entry = solvedMap.get(input.id);
+            if (!entry) {
+              return { solvedIndex: input ? -1 : -1, ambiguousOrMultiCorrect: true };
+            }
+            return {
+              solvedIndex: entry.solvedOptionIndex,
+              ambiguousOrMultiCorrect: entry.ambiguousOrMultiCorrect,
+            };
+          }
+        : undefined,
+    requireSecondAi,
+    rejectPyqCopies: true,
+    targetLanguage,
+  });
+
+  if (targetLanguage !== 'mr') {
+    return firstPass;
+  }
+
+  // Regenerate ONCE any item discarded purely or partly for failing Devanagari Marathi check
+  const marathiFailIds = new Set(
+    firstPass.discarded
+      .filter((d) => isMarathiLanguageFailureReason(d.reason))
+      .map((d) => d.id)
+  );
+  if (marathiFailIds.size === 0) {
+    return firstPass;
+  }
+
+  const failedItems = candidates.filter((c) => marathiFailIds.has(c.id));
+  const { recovered, stillDiscarded } = await retryMarathiValidationOnce({
+    failedCandidates: failedItems,
+    rewriteBatchFn: (items) => rewriteCandidatesToMarathiWithGemini(apiKey, items),
+    excludedStemSet,
+    solvedMap,
+    requireSecondAi,
+  });
+
+  const nonMarathiDiscarded = firstPass.discarded.filter((d) => !marathiFailIds.has(d.id));
+  return {
+    approved: [...firstPass.approved, ...recovered],
+    discarded: [...nonMarathiDiscarded, ...stillDiscarded],
+  };
+}
+
+/**
+ * Batched Mock Test Generation with PYQ anti-copy + language/math checks +
+ * 2nd-AI blind verification + targeted refill loop + DB persistence
  */
 export async function generateMockTestWithGemini(params: {
   apiKey?: string;
   trackId: ExamTrackId;
   testNumber: number;
   questionCount: number;
+  targetLanguage?: 'en' | 'mr';
   pyqFocusHints?: string[];
   excludedQuestions?: { subject: string; topic: string; stem: string }[];
   seed?: number;
@@ -423,6 +1008,7 @@ export async function generateMockTestWithGemini(params: {
     trackId,
     testNumber,
     questionCount,
+    targetLanguage = 'mr',
     pyqFocusHints = [],
     excludedQuestions = [],
     seed = Math.floor(Date.now() % 2147483647),
@@ -430,58 +1016,273 @@ export async function generateMockTestWithGemini(params: {
 
   const track = EXAM_TRACKS[trackId];
   const counts = allocateSubjectCounts(trackId, questionCount);
-  const batches = buildBatchedSlices(track.subjects, counts, 50);
+  const batches = buildBatchedSlices(track.subjects, counts, 35);
+  const defaultDiff = normalizeDifficultyBand(undefined, testNumber);
+  const excludedStemSet = new Set(excludedQuestions.map((e) => normalizeStemKey(e.stem)));
+  const runningExclusions = [...excludedQuestions];
 
-  const combined: RawGeminiQuestion[] = [];
-  for (let bIdx = 0; bIdx < batches.length; bIdx++) {
-    const batchSeed = Math.abs((seed + bIdx * 313) % 2147483647) || 1;
-    const batchQuestions = await generateMultiSubjectBatch({
+  const approvedBySubject = new Map<string, ValidatableMcq[]>();
+  for (const s of track.subjects) {
+    approvedBySubject.set(s.subject, []);
+  }
+
+  const processBatch = async (
+    slices: BatchSubjectSlice[],
+    batchTag: string,
+    batchSeed: number
+  ) => {
+    const rawList = await generateMultiSubjectBatch({
       apiKey,
       trackId,
       testNumber,
-      slices: batches[bIdx],
+      targetLanguage,
+      slices,
       pyqFocusHints,
-      excludedQuestions,
+      excludedQuestions: runningExclusions,
       seed: batchSeed,
     });
-    combined.push(...batchQuestions);
+
+    const mapped = rawList.map((q, index) =>
+      mapRawToValidatableMcq(
+        q,
+        `${trackId}-t${testNumber}-${batchTag}-q${index + 1}`,
+        index,
+        defaultDiff,
+        `${track.title} Syllabus Blueprint`
+      )
+    );
+
+    const { approved, discarded } = await runBlindSolveAndValidateBatch({
+      apiKey,
+      candidates: mapped,
+      excludedStemSet,
+      targetLanguage,
+    });
+
+    if (discarded.length > 0) {
+      console.warn(
+        `[QuestionValidator] (${batchTag}) Discarded ${discarded.length}/${mapped.length}:`,
+        discarded.slice(0, 5).map((d) => `${d.id}: ${d.reason}`).join(' | ')
+      );
+    }
+
+    for (const item of approved) {
+      const targetCap = counts[item.subject] ?? 0;
+      const bucket = approvedBySubject.get(item.subject) ?? [];
+      if (bucket.length < targetCap) {
+        bucket.push(item);
+        approvedBySubject.set(item.subject, bucket);
+        const key = normalizeStemKey(item.question.en || item.question.mr);
+        if (key) excludedStemSet.add(key);
+        runningExclusions.push({
+          subject: item.subject,
+          topic: item.topic,
+          stem: item.question.en,
+        });
+      }
+    }
+    for (const disc of discarded) {
+      const key = normalizeStemKey(disc.stem);
+      if (key) excludedStemSet.add(key);
+    }
+  };
+
+  const generationStartedAt = Date.now();
+  const refillDeadlineMs = generationStartedAt + 75_000;
+
+  // Pass 1: Initial batched generation
+  for (let bIdx = 0; bIdx < batches.length; bIdx++) {
+    const batchSeed = Math.abs((seed + bIdx * 313) % 2147483647) || 1;
+    await processBatch(batches[bIdx], `p1b${bIdx + 1}`, batchSeed);
   }
 
-  const mapped = combined.slice(0, questionCount).map((q, index): McqQuestion => {
-    const safeCorrect =
-      q.correctOptionIndex >= 0 && q.correctOptionIndex <= 3
-        ? (q.correctOptionIndex as 0 | 1 | 2 | 3)
-        : 0;
+  // Pass 2, 3 & 4: Automatic targeted regeneration for any subject slices left short after rejection
+  for (let retryRound = 1; retryRound <= 3; retryRound++) {
+    if (Date.now() >= refillDeadlineMs) {
+      console.info(
+        `[QuestionGenerator] Refill time budget reached after ${Math.round(
+          (Date.now() - generationStartedAt) / 1000
+        )}s; filling remaining slots cleanly.`
+      );
+      break;
+    }
+    const missingCounts: Record<string, number> = {};
+    let totalMissing = 0;
+    for (const subj of track.subjects) {
+      const targetCap = counts[subj.subject] || 0;
+      const currentLen = (approvedBySubject.get(subj.subject) ?? []).length;
+      if (currentLen < targetCap) {
+        const deficit = targetCap - currentLen;
+        missingCounts[subj.subject] = deficit;
+        totalMissing += deficit;
+      }
+    }
+    if (totalMissing === 0) break;
 
-    const enOpts = (q.optionsEn || []).slice(0, 4);
-    const mrOpts = (q.optionsMr || []).slice(0, 4);
-    while (enOpts.length < 4) enOpts.push(`Option ${enOpts.length + 1}`);
-    while (mrOpts.length < 4) mrOpts.push(enOpts[mrOpts.length] || `पर्याय ${mrOpts.length + 1}`);
+    console.info(
+      `[QuestionGenerator] Refill pass #${retryRound}: regenerating ${totalMissing} rejected/short slots...`
+    );
+    const refillBatches = buildBatchedSlices(track.subjects, missingCounts, 35);
+    for (let rIdx = 0; rIdx < refillBatches.length; rIdx++) {
+      const retrySeed = Math.abs((seed + retryRound * 997 + rIdx * 401) % 2147483647) || 1;
+      try {
+        await processBatch(refillBatches[rIdx], `r${retryRound}b${rIdx + 1}`, retrySeed);
+      } catch (retryErr) {
+        console.warn(`[QuestionGenerator] Non-fatal refill batch warning:`, retryErr);
+      }
+    }
+  }
 
-    return {
-      id: `${trackId}-t${testNumber}-q${index + 1}`,
-      questionNumber: index + 1,
-      subject: q.subject,
-      topic: q.topic || q.subject,
-      questionType: normalizeQuestionType(q.questionType),
-      question: {
-        en: q.questionEn,
-        mr: q.questionMr || q.questionEn,
-      },
-      options: {
-        en: [enOpts[0], enOpts[1], enOpts[2], enOpts[3]],
-        mr: [mrOpts[0], mrOpts[1], mrOpts[2], mrOpts[3]],
-      },
-      correctOptionIndex: safeCorrect,
-      explanation: {
-        en: q.explanationEn,
-        mr: q.explanationMr || q.explanationEn,
-      },
-      groundedWithSearch: Boolean(q.groundedWithSearch),
-    };
+  // Emergency per-slot fill from original syllabus-grounded bank if Gemini rejected > retry budget
+  const finalMissingCounts: Record<string, number> = {};
+  let finalMissingTotal = 0;
+  for (const subj of track.subjects) {
+    const targetCap = counts[subj.subject] || 0;
+    const currentLen = (approvedBySubject.get(subj.subject) ?? []).length;
+    if (currentLen < targetCap) {
+      finalMissingCounts[subj.subject] = targetCap - currentLen;
+      finalMissingTotal += targetCap - currentLen;
+    }
+  }
+
+  const allApproved: ValidatableMcq[] = [];
+  for (const subj of track.subjects) {
+    allApproved.push(...(approvedBySubject.get(subj.subject) ?? []));
+  }
+
+  if (allApproved.length > 0) {
+    await saveApprovedQuestionsToBank({
+      questions: allApproved,
+      trackId,
+      language: targetLanguage,
+    }).catch((err) => console.warn('[QuestionBank] Non-fatal save warning:', err));
+  }
+
+  const fallbackFillers: McqQuestion[] =
+    finalMissingTotal > 0
+      ? buildFallbackQuestionsFromCounts(trackId, testNumber, finalMissingCounts, {
+          excludedStems: excludedStemSet,
+          seed: seed + 777,
+        })
+      : [];
+
+  const assembled = [...allApproved, ...fallbackFillers].slice(0, questionCount);
+  return randomizeQuestionsAndOptions(assembled, seed, {
+    subjectOrder: track.subjects.map((s) => s.subject),
+    balanceAnswerKey: true,
+  });
+}
+
+/**
+ * Generates topic-targeted MCQs grounded strictly in user-provided reference material (or MPSC syllabus),
+ * validates structure + natural Marathi, verifies with a blind 2nd AI call (discarding mismatches),
+ * and persists approved questions to question_bank for reuse.
+ */
+export async function generateCustomTopicQuestionsWithGemini(params: {
+  apiKey?: string;
+  trackId: ExamTrackId;
+  subject: string;
+  topic: string;
+  difficulty: QuestionDifficulty;
+  language: 'mr' | 'en';
+  count: number;
+  referenceTitle?: string;
+  referenceContent?: string;
+  excludedStems?: Set<string>;
+  seed?: number;
+}): Promise<{ approved: ValidatableMcq[]; discardedCount: number }> {
+  const {
+    apiKey,
+    trackId,
+    subject,
+    topic,
+    difficulty,
+    language,
+    count,
+    referenceTitle,
+    referenceContent,
+    excludedStems = new Set<string>(),
+    seed = Math.floor(Date.now() % 2147483647),
+  } = params;
+
+  const track = EXAM_TRACKS[trackId];
+  const hasReference = Boolean(referenceContent && referenceContent.trim().length >= 30);
+  const groundedSourceLabel = hasReference
+    ? `Reference: ${(referenceTitle || 'User Study Notes').trim()}`
+    : `${track.title} Official Syllabus (${subject})`;
+
+  const refBlock = hasReference
+    ? `\nMANDATORY FACTUAL REFERENCE MATERIAL ("${referenceTitle || 'Provided Notes'}"):\n"""\n${referenceContent!.trim().slice(0, 16000)}\n"""\nSTRICT GROUNDING RULE: Base factual questions ONLY on the reference material above. Set "source" to "${groundedSourceLabel}". Never invent statistics, dates, or external citations.`
+    : `\nGROUNDING RULE: Generate conceptually sound MPSC ${difficulty.toUpperCase()}-level questions aligned with the official MPSC syllabus for "${subject}" — "${topic}". Set "source" strictly to "${groundedSourceLabel}". Never invent fake page numbers, book editions, or unverified current events.`;
+
+  // Request slight buffer (+2) so even if 2nd-AI solver discards a question, we meet count cleanly
+  const requestCount = Math.min(25, count + (count >= 5 ? 2 : 1));
+
+  const prompt = `You are a senior paper setter for ${track.title} (${track.marathiTitle}).
+Generate ${requestCount} bilingual (English + Marathi Devanagari) MCQs for:
+- Subject: "${subject}"
+- Topic: "${topic}"
+- Difficulty: "${difficulty}"
+- Primary Candidate Language Focus: ${language === 'mr' ? 'Marathi (मराठी)' : 'English'}
+${refBlock}
+
+Strict Output Rules:
+1. Return ${requestCount} unique MCQs with subject = "${subject}", topic = "${topic}", difficulty = "${difficulty}", source = "${groundedSourceLabel}".
+2. Every MCQ MUST have exactly 4 DISTINCT non-empty options in BOTH "optionsEn" and "optionsMr", and a SINGLE valid correctOptionIndex (0, 1, 2, or 3).
+3. Marathi text ("questionMr", "optionsMr", "explanationMr") must be natural, idiomatic MPSC-grade Marathi Devanagari (no awkward literal translation).
+4. Explain clearly in both languages why the right option is correct and why distractors fail.`;
+
+  const res = await callStructuredJsonAcrossProviders({
+    explicitApiKey: apiKey,
+    prompt,
+    geminiSchema: MCQ_BATCH_SCHEMA,
+    jsonSchemaDescription:
+      '{"questions":[{"subject":"string","topic":"string","questionType":"string","questionEn":"string","questionMr":"string","optionsEn":["string","string","string","string"],"optionsMr":["string","string","string","string"],"correctOptionIndex":0,"explanationEn":"string","explanationMr":"string","difficulty":"easy|medium|hard","source":"string","sourceFile":"string","sourcePage":"string","verificationStatus":"verified_syllabus|needs_verification"}]}',
+    temperature: hasReference ? 0.35 : 0.65,
+    seed,
   });
 
-  return randomizeQuestionsAndOptions(mapped, seed);
+  if (!res.text) {
+    throw new Error('Gemini returned empty output for custom question generation.');
+  }
+
+  const parsed = extractJsonFromText<{ questions?: RawGeminiQuestion[] }>(res.text);
+  const rawList = Array.isArray(parsed.questions) ? parsed.questions : [];
+  if (rawList.length === 0) {
+    throw new Error('Gemini returned 0 custom questions.');
+  }
+
+  const candidates = rawList.map((q, idx) =>
+    mapRawToValidatableMcq(
+      {
+        ...q,
+        subject,
+        topic: topic || q.topic || subject,
+        difficulty,
+        source: groundedSourceLabel,
+        sourceFile: hasReference ? (referenceTitle || 'User Study Notes') : q.sourceFile,
+        sourcePage: hasReference ? 'Uploaded Reference' : q.sourcePage,
+        verificationStatus: hasReference ? 'verified_syllabus' : q.verificationStatus,
+      },
+      `custom-${seed}-${idx + 1}`,
+      idx,
+      difficulty,
+      groundedSourceLabel
+    )
+  );
+
+  const { approved, discarded } = await runBlindSolveAndValidateBatch({
+    apiKey,
+    candidates,
+    excludedStemSet: excludedStems,
+    targetLanguage: language,
+    requireSecondAi: true,
+  });
+
+  return {
+    approved: approved.slice(0, count),
+    discardedCount: discarded.length,
+  };
 }
 
 const MAINS_EVALUATION_SCHEMA = {
@@ -569,24 +1370,20 @@ Evaluate strictly like an MPSC/UPSC Mains examiner:
 4. Provide actionable suggestions for Intro/Body/Conclusion and directive adherence.
 5. Write a crisp, high-scoring Model Topper Answer in BOTH English ("modelTopperAnswerEn") and Marathi Devanagari ("modelTopperAnswerMr").`;
 
-  const response = await callGeminiWithFallback(apiKey, async (ai, model) => {
-    return ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        tools: [{ googleSearch: {} }],
-        responseMimeType: 'application/json',
-        responseJsonSchema: MAINS_EVALUATION_SCHEMA,
-        temperature: 0.3,
-      },
-    });
+  const response = await callStructuredJsonAcrossProviders({
+    explicitApiKey: apiKey,
+    prompt,
+    geminiSchema: MAINS_EVALUATION_SCHEMA,
+    jsonSchemaDescription:
+      '{"score":0,"maxMarks":10,"gradeLabel":"Strong","strengths":["string"],"missingArticlesKeywords":["string"],"improvementSuggestions":["string"],"modelTopperAnswerEn":"string","modelTopperAnswerMr":"string"}',
+    temperature: 0.3,
   });
 
   if (!response.text) {
     throw new Error('Gemini returned empty Mains evaluation.');
   }
 
-  const parsed = JSON.parse(response.text) as {
+  const parsed = extractJsonFromText<{
     score: number;
     maxMarks: number;
     gradeLabel: string;
@@ -595,7 +1392,7 @@ Evaluate strictly like an MPSC/UPSC Mains examiner:
     improvementSuggestions: string[];
     modelTopperAnswerEn: string;
     modelTopperAnswerMr: string;
-  };
+  }>(response.text);
 
   const clampedScore = Math.max(0, Math.min(maxMarks, Math.round(parsed.score * 2) / 2));
 
@@ -701,35 +1498,58 @@ export async function analyzePyqWithGemini(params: {
   const instruction = `Analyze the provided Maharashtra Exam Past Year Question Paper (PYQ) content for ${track.title}.
 Identify the highest-frequency topics, subject-wise distribution, recurring question patterns (e.g., statement traps, pair matching, Maharashtra-specific focus), and actionable study recommendations.`;
 
-  const contents = pdfBuffer
-    ? [
-        {
-          inlineData: {
-            mimeType: 'application/pdf',
-            data: pdfBuffer.toString('base64'),
+  let rawText: string | undefined;
+  if (pdfBuffer) {
+    try {
+      const response = await callGeminiWithFallback(apiKey, async (ai, model) => {
+        return ai.models.generateContent({
+          model,
+          contents: [
+            {
+              inlineData: {
+                mimeType: 'application/pdf',
+                data: pdfBuffer.toString('base64'),
+              },
+            },
+            instruction,
+          ],
+          config: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: PYQ_ANALYSIS_SCHEMA,
+            temperature: 0.3,
           },
-        },
-        instruction,
-      ]
-    : `${instruction}\n\nPYQ Content:\n${textContent || ''}`;
-
-  const response = await callGeminiWithFallback(apiKey, async (ai, model) => {
-    return ai.models.generateContent({
-      model,
-      contents,
-      config: {
-        responseMimeType: 'application/json',
-        responseJsonSchema: PYQ_ANALYSIS_SCHEMA,
+        });
+      });
+      rawText = response.text;
+    } catch (pdfErr) {
+      if (!textContent?.trim()) throw pdfErr;
+      const fallbackRes = await callStructuredJsonAcrossProviders({
+        explicitApiKey: apiKey,
+        prompt: `${instruction}\n\nPYQ Content:\n${textContent}`,
+        geminiSchema: PYQ_ANALYSIS_SCHEMA,
+        jsonSchemaDescription:
+          '{"summary":"string","highFrequencyTopics":[{"subject":"string","topic":"string","frequencyScore":80,"priorityLevel":"High","sampleQuestionPattern":"string","studyTip":"string"}],"subjectDistribution":[{"subject":"string","estimatedPercent":15}],"keyTrapsToWatch":["string"]}',
         temperature: 0.3,
-      },
+      });
+      rawText = fallbackRes.text;
+    }
+  } else {
+    const res = await callStructuredJsonAcrossProviders({
+      explicitApiKey: apiKey,
+      prompt: `${instruction}\n\nPYQ Content:\n${textContent || ''}`,
+      geminiSchema: PYQ_ANALYSIS_SCHEMA,
+      jsonSchemaDescription:
+        '{"summary":"string","highFrequencyTopics":[{"subject":"string","topic":"string","frequencyScore":80,"priorityLevel":"High","sampleQuestionPattern":"string","studyTip":"string"}],"subjectDistribution":[{"subject":"string","estimatedPercent":15}],"keyTrapsToWatch":["string"]}',
+      temperature: 0.3,
     });
-  });
-
-  if (!response.text) {
-    throw new Error('Gemini returned an empty PYQ analysis.');
+    rawText = res.text;
   }
 
-  return JSON.parse(response.text) as PyqAnalysisResult;
+  if (!rawText) {
+    throw new Error('AI returned an empty PYQ analysis.');
+  }
+
+  return extractJsonFromText<PyqAnalysisResult>(rawText);
 }
 
 const TRICK_CARD_SCHEMA = {
@@ -807,23 +1627,20 @@ Requirements:
    - trapAlert: Exact -0.25 / -0.50 negative marking trap students fall into on this topic.
 3. Include 3-5 lowercase/Marathi search tags.`;
 
-  const response = await callGeminiWithFallback(apiKey, async (ai, model) => {
-    return ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseJsonSchema: TRICK_CARD_SCHEMA,
-        temperature: 0.35,
-      },
-    });
+  const response = await callStructuredJsonAcrossProviders({
+    explicitApiKey: apiKey,
+    prompt,
+    geminiSchema: TRICK_CARD_SCHEMA,
+    jsonSchemaDescription:
+      '{"subjectId":"polity","titleEn":"string","titleMr":"string","tags":["string"],"trickEn":"string","trickMr":"string","exampleEn":"string","exampleMr":"string","howMpscAsksEn":"string","howMpscAsksMr":"string","trapAlertEn":"string","trapAlertMr":"string"}',
+    temperature: 0.35,
   });
 
   if (!response.text) {
     throw new Error('Gemini returned an empty trick response.');
   }
 
-  const parsed = JSON.parse(response.text) as {
+  const parsed = extractJsonFromText<{
     subjectId: string;
     titleEn: string;
     titleMr: string;
@@ -836,7 +1653,7 @@ Requirements:
     howMpscAsksMr: string;
     trapAlertEn: string;
     trapAlertMr: string;
-  };
+  }>(response.text);
 
   const resolvedSubject: TrickSubjectId =
     subjectId && VALID_TRICK_SUBJECTS.has(subjectId)
@@ -937,23 +1754,20 @@ Rules:
 RAW PDF TEXT:
 ${trimmed}`;
 
-  const response = await callGeminiWithFallback(apiKey, async (ai, model) => {
-    return ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseJsonSchema: PDF_TRICKS_EXTRACT_SCHEMA,
-        temperature: 0.25,
-      },
-    });
+  const response = await callStructuredJsonAcrossProviders({
+    explicitApiKey: apiKey,
+    prompt,
+    geminiSchema: PDF_TRICKS_EXTRACT_SCHEMA,
+    jsonSchemaDescription:
+      '{"cards":[{"subject":"Polity","title_mr":"string","title_en":"string","trick_mr":"string","trick_en":"string","example_mr":"string","example_en":"string","mpsc_pattern_mr":"string","mpsc_pattern_en":"string","trap_alert_mr":"string","trap_alert_en":"string"}]}',
+    temperature: 0.25,
   });
 
   if (!response.text) {
     throw new Error('Gemini returned empty PDF trick extraction output.');
   }
 
-  const parsed = JSON.parse(response.text) as { cards?: Partial<PdfTrickCardDraft>[] };
+  const parsed = extractJsonFromText<{ cards?: Partial<PdfTrickCardDraft>[] }>(response.text);
   const rawCards = Array.isArray(parsed.cards) ? parsed.cards : [];
   if (rawCards.length === 0) {
     throw new Error('Gemini extracted 0 trick cards from PDF text.');

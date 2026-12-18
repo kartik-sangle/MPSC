@@ -4,6 +4,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { RAJYA_SEVA_MAINS_DESCRIPTIVE } from '../data/syllabusKnowledgeBase.js';
 import {
   evaluateMainsAnswerWithGemini,
+  hasAnyAiProviderKey,
   resolveGeminiApiKey,
 } from '../services/geminiService.js';
 import { isMainsHubUnlocked } from '../services/unlockService.js';
@@ -164,17 +165,18 @@ mainsRouter.post('/evaluate', requireAuth, async (req: AuthenticatedRequest, res
       return;
     }
 
-    const validMaxMarks = maxMarks === 15 ? 15 : 10;
+    const VALID_MAX_MARKS = new Set([10, 15, 20, 250, 300]);
+    const validMaxMarks = VALID_MAX_MARKS.has(Number(maxMarks)) ? Number(maxMarks) : 10;
     const { apiKey } = resolveGeminiApiKey();
 
     let evaluation: MainsEvaluationResult;
     let source: 'gemini_ai' | 'curated_rubric_fallback';
     let notice: string | undefined;
 
-    if (apiKey) {
+    if (hasAnyAiProviderKey(apiKey ?? undefined)) {
       try {
         evaluation = await evaluateMainsAnswerWithGemini({
-          apiKey,
+          apiKey: apiKey ?? undefined,
           paper,
           questionText: qText,
           answerText: aText,

@@ -138,4 +138,34 @@ describe('Official MPSC 2026 Examination Scheme Marking Engine', () => {
     assert.equal(result.scorePercentage, 30);
     assert.equal(result.passed, false);
   });
+
+  it('verifies Rajya Seva CSAT Paper 2 (+2.50 / -0.625, 33% qualifying) and computes weakTopics', () => {
+    const rule = getMarkingRule('rajya_seva_csat');
+    assert.equal(rule.marksPerCorrect, 2.5);
+    assert.equal(rule.negativeMarksPerIncorrect, 0.625);
+    assert.equal(rule.passingPercentage, 33);
+    assert.equal(getDurationMinutes('rajya_seva_csat', 80), 120);
+
+    const questions = [
+      { id: 'c1', subject: 'Reading Comprehension & Language', topic: 'Inference', correctOptionIndex: 0 as const },
+      { id: 'c2', subject: 'Reading Comprehension & Language', topic: 'Inference', correctOptionIndex: 1 as const },
+      { id: 'c3', subject: 'Logical Reasoning & Analytical Ability', topic: 'Syllogism', correctOptionIndex: 2 as const },
+      { id: 'c4', subject: 'Logical Reasoning & Analytical Ability', topic: 'Syllogism', correctOptionIndex: 3 as const },
+      { id: 'c5', subject: 'Basic Numeracy, DI & Decision Making', topic: 'Percentage', correctOptionIndex: 0 as const },
+    ];
+    // 2 correct (+5.00), 1 incorrect (-0.625), 2 unattempted -> 4.375 / 12.50 = 35% >= 33% -> PASS
+    const res = evaluateAttempt('rajya_seva_csat', questions, {
+      c1: 0,
+      c2: 1,
+      c3: 0, // incorrect in Syllogism
+      c4: null,
+      c5: null,
+    });
+    assert.equal(res.positiveMarks, 5.0);
+    assert.equal(res.negativeMarks, 0.625);
+    assert.equal(res.finalScore, 4.375);
+    assert.equal(res.scorePercentage, 35);
+    assert.equal(res.passed, true);
+    assert.ok(res.weakTopics && res.weakTopics.some((wt) => wt.topic === 'Syllogism'));
+  });
 });

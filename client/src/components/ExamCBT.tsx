@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clock,
   Eraser,
+  Flag,
   Grid,
   Languages,
   Send,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { I18N, TO_DEVANAGARI_DIGITS } from '../i18n/translations';
+import { ReportQuestionModal } from './ReportQuestionModal';
 import type { ActiveTestSession } from '../types';
 
 interface ExamCBTProps {
@@ -33,71 +35,69 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
   const totalSeconds = session.durationMinutes * 60;
   const storageKey = `mpsc_cbt_draft_${session.testId}`;
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number | null>>(() => {
+  const [draftState] = useState(() => {
     try {
       const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return parsed.answers || {};
-      }
+      if (saved) return JSON.parse(saved);
     } catch {
       // ignore
     }
-    return {};
+    return null;
   });
+
+  const [currentIndex, setCurrentIndex] = useState<number>(() => {
+    if (
+      draftState &&
+      typeof draftState.currentIndex === 'number' &&
+      draftState.currentIndex >= 0 &&
+      draftState.currentIndex < session.questions.length
+    ) {
+      return draftState.currentIndex;
+    }
+    return 0;
+  });
+
+  const [answers, setAnswers] = useState<Record<string, number | null>>(
+    () => draftState?.answers || {}
+  );
 
   const [visitedIds, setVisitedIds] = useState<Set<string>>(() => {
     const initial = new Set<string>();
     if (session.questions[0]) initial.add(session.questions[0].id);
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.visited)) {
-          for (const id of parsed.visited) initial.add(id);
-        }
-      }
-    } catch {
-      // ignore
+    if (Array.isArray(draftState?.visited)) {
+      for (const id of draftState.visited) initial.add(id);
     }
     return initial;
   });
 
   const [markedIds, setMarkedIds] = useState<Set<string>>(() => {
     const initial = new Set<string>();
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.marked)) {
-          for (const id of parsed.marked) initial.add(id);
-        }
-      }
-    } catch {
-      // ignore
+    if (Array.isArray(draftState?.marked)) {
+      for (const id of draftState.marked) initial.add(id);
     }
     return initial;
   });
 
-  const [secondsLeft, setSecondsLeft] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.secondsLeft === 'number' && parsed.secondsLeft > 0) {
-          return parsed.secondsLeft;
-        }
-      }
-    } catch {
-      // ignore
+  const [expiresAt] = useState<number>(() => {
+    if (typeof draftState?.expiresAt === 'number' && draftState.expiresAt > Date.now()) {
+      return draftState.expiresAt;
     }
-    return totalSeconds;
+    if (typeof draftState?.secondsLeft === 'number' && draftState.secondsLeft > 0) {
+      return Date.now() + draftState.secondsLeft * 1000;
+    }
+    return Date.now() + totalSeconds * 1000;
   });
 
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    Math.max(0, Math.min(totalSeconds, Math.ceil((expiresAt - Date.now()) / 1000)))
+  );
+
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showExitConfirmModal, setShowExitConfirmModal] = useState(false);
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const autoSubmittedRef = useRef(false);
 
@@ -114,7 +114,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
     });
   }, [currentQuestion]);
 
-  // Save draft state to localStorage
+  // Autosave complete draft state (answers, visited, marked, currentIndex & wall-clock expiresAt)
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -123,48 +123,60 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
           answers,
           visited: Array.from(visitedIds),
           marked: Array.from(markedIds),
+          currentIndex,
+          expiresAt,
           secondsLeft,
         })
       );
     } catch {
       // ignore storage quota errors
     }
-  }, [storageKey, answers, visitedIds, markedIds, secondsLeft]);
+  }, [storageKey, answers, visitedIds, markedIds, currentIndex, expiresAt, secondsLeft]);
 
   const performFinalSubmit = useCallback(async () => {
     if (submitting) return;
+    setSubmitError(null);
     setSubmitting(true);
     try {
-      const timeTakenSeconds = Math.max(1, totalSeconds - secondsLeft);
-      localStorage.removeItem(storageKey);
+      const elapsed = Math.ceil((expiresAt - Date.now()) / 1000);
+      const timeTakenSeconds = Math.max(1, totalSeconds - Math.max(0, elapsed));
       await onSubmitExam(answers, timeTakenSeconds);
-    } catch {
+      localStorage.removeItem(storageKey);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'चाचणी सबमिट करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.'
+      );
       setSubmitting(false);
     }
-  }, [submitting, totalSeconds, secondsLeft, storageKey, onSubmitExam, answers]);
+  }, [submitting, expiresAt, totalSeconds, storageKey, onSubmitExam, answers]);
 
-  // Countdown timer with auto-submit at 0
+  const latestSubmitRef = useRef(performFinalSubmit);
   useEffect(() => {
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          if (!autoSubmittedRef.current) {
-            autoSubmittedRef.current = true;
-            void performFinalSubmit();
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+    latestSubmitRef.current = performFinalSubmit;
   }, [performFinalSubmit]);
+
+  // Monotonic wall-clock timer (survives tab blur/mobile sleep cleanly without interval thrash)
+  useEffect(() => {
+    const syncClock = () => {
+      const rem = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+      setSecondsLeft(rem);
+      if (rem <= 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        void latestSubmitRef.current();
+      }
+    };
+    syncClock();
+    const timer = setInterval(syncClock, 1000);
+    return () => clearInterval(timer);
+  }, [expiresAt]);
 
   const statusCounts = useMemo(() => {
     let answered = 0;
     let notAnswered = 0;
     let markedForReview = 0;
+    let markedAndAnswered = 0;
     let notVisited = 0;
 
     for (const q of session.questions) {
@@ -172,7 +184,9 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
       const isAnswered = answers[q.id] !== undefined && answers[q.id] !== null;
       const isVisited = visitedIds.has(q.id);
 
-      if (isMarked) {
+      if (isMarked && isAnswered) {
+        markedAndAnswered += 1;
+      } else if (isMarked) {
         markedForReview += 1;
       } else if (isAnswered) {
         answered += 1;
@@ -183,7 +197,14 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
       }
     }
 
-    return { answered, notAnswered, markedForReview, notVisited };
+    return {
+      answered,
+      notAnswered,
+      markedForReview,
+      markedAndAnswered,
+      totalAnswered: answered + markedAndAnswered,
+      notVisited,
+    };
   }, [session.questions, answers, markedIds, visitedIds]);
 
   const formatCountdown = (secs: number) => {
@@ -283,10 +304,10 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 <span className={`text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
                   {session.trackTitle} —{' '}
                   {isMr
-                    ? `सराव चाचणी ${TO_DEVANAGARI_DIGITS(session.testNumber)}`
-                    : `Mock Test ${session.testNumber}`}
+                    ? `सराव प्रश्नपत्रिका ${TO_DEVANAGARI_DIGITS(session.testNumber)}`
+                    : `Practice Paper ${session.testNumber}`}
                 </span>
-                <span className="font-mono-tabular rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#C84B31]">
+                <span className="font-mono-tabular rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#FDBA74]">
                   {session.source === 'gemini_ai' ? t.geminiAi : t.curatedPyq}
                 </span>
               </div>
@@ -305,7 +326,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
               className="threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
             >
               <Languages className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
-              <span className="font-marathi leading-none">{langToggle}</span>
+              <span className="font-marathi leading-snug">{langToggle}</span>
             </button>
 
             <div
@@ -352,9 +373,9 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
               isMr ? 'font-marathi' : ''
             }`}
           >
-            <span className="h-2 w-2 rounded-full bg-[#EA5455] dark:bg-[#C84B31]" />
+            <span className="h-2 w-2 rounded-full bg-[#1F6F50] dark:bg-[#34D399]" />
             <span>
-              {isMr ? 'संकलित PYQ बँक वापरली आहे' : 'Using Curated PYQ Bank'}
+              {isMr ? 'सराव प्रश्नपत्रिका संच (अभ्यासक्रम-आधारित)' : 'Syllabus Practice Paper Set'}
             </span>
             <button
               type="button"
@@ -394,9 +415,27 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                     Search Grounded
                   </span>
                 )}
-                <span className="font-mono-tabular rounded border border-[#E4DCCF] px-2 py-0.5 text-[11px] font-medium uppercase text-[#57534E] dark:border-[#333333] dark:text-[#A89F91]">
+                {currentQuestion.verificationStatus === 'needs_verification' && (
+                  <span
+                    data-testid="needs-verification-badge"
+                    title={currentQuestion.sourceFile || 'Verify against MPSC notes / official source'}
+                    className="inline-flex items-center gap-1 rounded border border-[#D97706]/50 bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-semibold text-[#B45309] dark:border-[#F59E0B]/40 dark:bg-[#292013] dark:text-[#FBBF24]"
+                  >
+                    {isMr ? 'पडताळणी आवश्यक' : 'Needs Verification'}
+                  </span>
+                )}
+                <span className="hidden rounded border border-[#E4DCCF] px-2 py-0.5 font-mono-tabular text-[11px] font-medium uppercase text-[#57534E] dark:border-[#333333] dark:text-[#A89F91] sm:inline-block">
                   {currentQuestion.questionType.replace(/_/g, ' ')}
                 </span>
+                <button
+                  type="button"
+                  data-testid="cbt-report-question-btn"
+                  onClick={() => setReportModalOpen(true)}
+                  className="threeui-tideform-btn inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold text-[#57534E] hover:text-[#EA5455] dark:text-[#A89F91]"
+                >
+                  <Flag className="h-3 w-3" />
+                  <span>{isMr ? 'त्रुटी नोंदवा' : 'Report'}</span>
+                </button>
               </div>
             </div>
 
@@ -455,8 +494,8 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 type="button"
                 onClick={handleMarkForReviewAndNext}
                 data-testid="cbt-mark-review-btn"
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition lg:min-h-0 lg:px-3.5 lg:py-2 ${
-                  isMr ? 'font-marathi leading-none' : ''
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition lg:min-h-0 lg:px-3.5 lg:py-2 ${
+                  isMr ? 'font-marathi leading-snug' : ''
                 } ${
                   isCurrentMarked
                     ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
@@ -472,8 +511,8 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 onClick={handleClearResponse}
                 data-testid="cbt-clear-btn"
                 disabled={selectedOption === null}
-                className={`threeui-tideform-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-40 lg:min-h-0 lg:px-3.5 lg:py-2 ${
-                  isMr ? 'font-marathi leading-none' : ''
+                className={`threeui-tideform-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-40 lg:min-h-0 lg:px-3.5 lg:py-2 ${
+                  isMr ? 'font-marathi leading-snug' : ''
                 }`}
               >
                 <Eraser className="h-3.5 w-3.5" />
@@ -488,7 +527,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 data-testid="cbt-prev-btn"
                 disabled={currentIndex === 0}
                 className={`threeui-tideform-btn inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-40 lg:min-h-0 lg:px-3.5 ${
-                  isMr ? 'font-marathi leading-none' : ''
+                  isMr ? 'font-marathi leading-snug' : ''
                 }`}
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -500,7 +539,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 onClick={() => setMobilePaletteOpen(true)}
                 data-testid="cbt-sticky-palette-btn"
                 className={`threeui-tideform-btn inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold lg:hidden ${
-                  isMr ? 'font-marathi leading-none' : ''
+                  isMr ? 'font-marathi leading-snug' : ''
                 }`}
               >
                 <Grid className="h-4 w-4" />
@@ -513,7 +552,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 data-testid="cbt-next-btn"
                 disabled={currentIndex === session.questions.length - 1}
                 className={`threeui-keycap-primary inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg px-3.5 py-2 text-xs font-bold disabled:opacity-40 lg:min-h-0 lg:px-4 ${
-                  isMr ? 'font-marathi leading-none' : ''
+                  isMr ? 'font-marathi leading-snug' : ''
                 }`}
               >
                 <span>{t.saveAndNext}</span>
@@ -546,8 +585,9 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={onExitWithoutSubmit}
-                className={`text-xs font-semibold text-[#57534E] hover:text-[#EA5455] dark:text-[#A89F91] dark:hover:text-[#C84B31] ${
+                data-testid="cbt-exit-trigger"
+                onClick={() => setShowExitConfirmModal(true)}
+                className={`text-xs font-semibold text-[#57534E] hover:text-[#EA5455] dark:text-[#A89F91] dark:hover:text-[#FDBA74] ${
                   isMr ? 'font-marathi' : ''
                 }`}
               >
@@ -569,7 +609,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-3.5 rounded bg-[#1F6F50] dark:bg-[#346751]" />
               <span className="text-[#002B5B] dark:text-[#ECDBBA]">
-                {t.answered} ({statusCounts.answered})
+                {t.answered} ({statusCounts.totalAnswered})
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -581,7 +621,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-3.5 rounded bg-[#002B5B] dark:bg-[#ECDBBA]/40" />
               <span className="text-[#002B5B] dark:text-[#ECDBBA]">
-                {t.marked} ({statusCounts.markedForReview})
+                {t.marked} ({statusCounts.markedForReview + statusCounts.markedAndAnswered})
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -656,19 +696,21 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
               <div className="rounded-lg border border-[#1F6F50]/35 bg-[#1F6F50]/10 p-3 dark:border-[#346751]/50 dark:bg-[#346751]/25">
                 <div className={`font-semibold text-[#1F6F50] dark:text-[#6EE7B7] ${isMr ? 'font-marathi' : ''}`}>{t.answered}</div>
                 <div className="font-mono-tabular mt-1 text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
-                  {statusCounts.answered}
+                  {statusCounts.totalAnswered}
                 </div>
               </div>
               <div className="rounded-lg border border-[#EA5455]/35 bg-[#EA5455]/10 p-3 dark:border-[#C84B31]/50 dark:bg-[#C84B31]/20">
-                <div className={`font-semibold text-[#EA5455] dark:text-[#C84B31] ${isMr ? 'font-marathi' : ''}`}>{t.notAnswered}</div>
+                <div className={`font-semibold text-[#EA5455] dark:text-[#FDBA74] ${isMr ? 'font-marathi' : ''}`}>{t.notAnswered}</div>
                 <div className="font-mono-tabular mt-1 text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
                   {statusCounts.notAnswered}
                 </div>
               </div>
               <div className="rounded-lg border border-[#002B5B]/25 bg-[#F9F5EB] p-3 dark:border-[#333333] dark:bg-[#161616]">
-                <div className={`font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>{t.marked}</div>
+                <div className={`font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
+                  {t.marked} {statusCounts.markedAndAnswered > 0 ? `(${statusCounts.markedAndAnswered} ✓)` : ''}
+                </div>
                 <div className="font-mono-tabular mt-1 text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA]">
-                  {statusCounts.markedForReview}
+                  {statusCounts.markedForReview + statusCounts.markedAndAnswered}
                 </div>
               </div>
               <div className="rounded-lg border border-[#E4DCCF] bg-[#F9F5EB]/60 p-3 dark:border-[#333333] dark:bg-[#161616]">
@@ -678,6 +720,12 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 </div>
               </div>
             </div>
+
+            {submitError && (
+              <div className="mt-4 rounded-lg border border-[#EA5455]/50 bg-[#EA5455]/10 px-3 py-2 text-xs font-medium text-[#EA5455] dark:text-[#FCA5A5]">
+                {submitError}
+              </div>
+            )}
 
             <div className="mt-6 flex items-center justify-end gap-2.5">
               <button
@@ -703,6 +751,47 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
           </div>
         </div>
       )}
+
+      {/* Exit Without Submitting Confirmation Modal */}
+      {showExitConfirmModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#002B5B]/45 p-4 backdrop-blur-sm dark:bg-black/75">
+          <div className="w-full max-w-sm rounded-xl border border-[#E4DCCF] bg-[#FFFFFF] p-6 dark:border-[#333333] dark:bg-[#222222]">
+            <h3 className={`text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
+              {isMr ? 'चाचणीमधून बाहेर पडायचे का?' : 'Exit Active Test?'}
+            </h3>
+            <p className={`mt-2 text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+              {isMr
+                ? 'तुमची उत्तरे तात्पुरती जतन (Autosaved) केली आहेत. तुम्ही नंतर चाचणी पुन्हा सुरू करू शकता किंवा आत्ताच बाहेर पडू शकता.'
+                : 'Your current answers & timer remain autosaved locally on this device.'}
+            </p>
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowExitConfirmModal(false)}
+                className={`threeui-tideform-btn min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold ${isMr ? 'font-marathi' : ''}`}
+              >
+                {t.resumeTest}
+              </button>
+              <button
+                type="button"
+                data-testid="cbt-confirm-exit-btn"
+                onClick={onExitWithoutSubmit}
+                className={`threeui-keycap-crimson min-h-[40px] rounded-lg px-4 py-2 text-xs font-bold ${isMr ? 'font-marathi' : ''}`}
+              >
+                {isMr ? 'होय, बाहेर पडा' : 'Yes, Exit'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ReportQuestionModal
+        open={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        question={currentQuestion}
+        mockTestId={session.testId}
+        trackId={session.trackId}
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { ExamTrackId, McqQuestion } from '../types.js';
 import { allocateSubjectCounts } from './syllabusKnowledgeBase.js';
 import { buildFallbackQuestionsFromCounts } from './fallbackQuestionsCore.js';
+import { checkPyqSimilarity } from '../services/pyqAntiCopyService.js';
 
 export function buildFallbackQuestions(
   trackId: ExamTrackId,
@@ -12,5 +13,8 @@ export function buildFallbackQuestions(
   }
 ): McqQuestion[] {
   const counts = allocateSubjectCounts(trackId, questionCount);
-  return buildFallbackQuestionsFromCounts(trackId, testNumber, counts, options);
+  return buildFallbackQuestionsFromCounts(trackId, testNumber, counts, {
+    ...options,
+    excludePredicate: (q) => checkPyqSimilarity(q).isTooSimilar,
+  });
 }

@@ -554,7 +554,7 @@
     "tech_prelims": {
       "id": "tech_prelims",
       "category": "MPSC Mains",
-      "mains_hub": "group_c_mains",
+      "mains_hub": "tech_mains",
       "post_id": "technical_services",
       "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
       "paper_label": "Technical Prelims (Common)",
@@ -612,7 +612,7 @@
     "tech_mains_civil": {
       "id": "tech_mains_civil",
       "category": "MPSC Mains",
-      "mains_hub": "group_c_mains",
+      "mains_hub": "tech_mains",
       "post_id": "technical_services",
       "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
       "paper_label": "Mains: Civil Engineering",
@@ -670,7 +670,7 @@
     "tech_mains_mech_elec": {
       "id": "tech_mains_mech_elec",
       "category": "MPSC Mains",
-      "mains_hub": "group_c_mains",
+      "mains_hub": "tech_mains",
       "post_id": "technical_services",
       "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
       "paper_label": "Mains: Mechanical / Electrical",
@@ -728,7 +728,7 @@
     "tech_mains_agri": {
       "id": "tech_mains_agri",
       "category": "MPSC Mains",
-      "mains_hub": "group_c_mains",
+      "mains_hub": "tech_mains",
       "post_id": "technical_services",
       "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
       "paper_label": "Mains: Agriculture",
@@ -786,7 +786,7 @@
     "tech_mains_forest": {
       "id": "tech_mains_forest",
       "category": "MPSC Mains",
-      "mains_hub": "group_c_mains",
+      "mains_hub": "tech_mains",
       "post_id": "technical_services",
       "post_label": "MPSC Technical Services (Engg / Agri / Forest)",
       "paper_label": "Mains: Forest Services",
@@ -844,7 +844,7 @@
     "tech_mains_amvi": {
       "id": "tech_mains_amvi",
       "category": "MPSC Mains",
-      "mains_hub": "group_c_mains",
+      "mains_hub": "tech_mains",
       "post_id": "technical_services",
       "post_label": "MPSC Technical Services (AMVI / Engg / Agri / Forest)",
       "post_badge": "AMVI: 150 Qs | 300 Marks | 90 mins | +2.00 / -0.50",

@@ -6,17 +6,27 @@ import {
 } from '../data/syllabusKnowledgeBase.js';
 import type { ExamTrackId, MainsHubId } from '../types.js';
 
-const ALL_HUB_IDS: MainsHubId[] = ['group_c_mains', 'group_b_mains', 'rajya_seva_mains'];
-export const SUPPORTED_QUESTION_LENGTHS = [25, 50, 100, 150] as const;
+const ALL_HUB_IDS: MainsHubId[] = [
+  'group_c_mains',
+  'group_b_mains',
+  'rajya_seva_mains',
+  'tech_mains',
+];
+export const SUPPORTED_QUESTION_LENGTHS = [25, 50, 80, 100, 150] as const;
 
 export function getLengthsForTrack(trackId: ExamTrackId): number[] {
   const meta = EXAM_TRACKS[trackId];
-  return meta?.defaultQuestionCount === 150 ? [25, 50, 100, 150] : [25, 50, 100];
+  if (meta?.defaultQuestionCount === 150) return [25, 50, 100, 150];
+  if (meta?.defaultQuestionCount === 80) return [25, 50, 80];
+  return [25, 50, 100];
 }
 
 export function expandUnlockedLengthsFromPass(questionCount: number): number[] {
   if (questionCount >= 100) {
     return [25, 50, 100, 150];
+  }
+  if (questionCount === 80) {
+    return [25, 50, 80];
   }
   if (questionCount === 50) {
     return [50];
@@ -198,7 +208,7 @@ export async function getMainsHubUnlocksByLength(
     [userId, hubId]
   );
 
-  const map: Record<number, boolean> = { 25: false, 50: false, 100: false, 150: false };
+  const map: Record<number, boolean> = { 25: false, 50: false, 80: false, 100: false, 150: false };
   for (const r of rows) {
     map[r.question_count] = r.unlocked === 1;
   }

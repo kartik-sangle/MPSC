@@ -2,6 +2,7 @@ export type ExamTrackId =
   | 'group_c'
   | 'group_b'
   | 'rajya_seva'
+  | 'rajya_seva_csat'
   | 'gc_clerk_p1'
   | 'gc_clerk_p2'
   | 'gc_tax_p1'
@@ -27,7 +28,7 @@ export type ExamTrackId =
   | 'gb_sr_p1'
   | 'gb_sr_p2';
 
-export type MainsHubId = 'group_c_mains' | 'group_b_mains' | 'rajya_seva_mains';
+export type MainsHubId = 'group_c_mains' | 'group_b_mains' | 'rajya_seva_mains' | 'tech_mains';
 
 export type DescriptivePaperId =
   | 'Qualifying Marathi'
@@ -143,7 +144,7 @@ export interface MainsHubStatusItem {
   title: string;
   marathiTitle: string;
   subtitle: string;
-  requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva';
+  requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva' | 'tech_prelims';
   requiredPrelimsLabel: string;
   unlocked: boolean;
   unlockedByLength?: Record<number, boolean>;
@@ -224,6 +225,7 @@ export interface ExamQuestion {
   id: string;
   questionNumber: number;
   subject: string;
+  subSubject?: string;
   topic: string;
   questionType: string;
   question: BilingualText;
@@ -231,6 +233,12 @@ export interface ExamQuestion {
     en: [string, string, string, string];
     mr: [string, string, string, string];
   };
+  difficulty?: 'easy' | 'medium' | 'hard';
+  source?: string;
+  sourceFile?: string;
+  sourcePage?: string;
+  verificationStatus?: 'verified_syllabus' | 'needs_verification';
+  mathVerifiedByCode?: boolean;
   groundedWithSearch?: boolean;
 }
 
@@ -257,6 +265,16 @@ export interface SubjectBreakdownItem {
   accuracyPercentage: number;
   marksObtained: number;
   maxMarks: number;
+}
+
+export interface TopicBreakdownItem {
+  topic: string;
+  subject: string;
+  total: number;
+  correct: number;
+  incorrect: number;
+  unattempted: number;
+  accuracyPercentage: number;
 }
 
 export interface ReviewQuestion extends ExamQuestion {
@@ -298,6 +316,8 @@ export interface AttemptResult {
     passed: boolean;
     passingPercentage: number;
     subjectBreakdown: SubjectBreakdownItem[];
+    topicBreakdown?: TopicBreakdownItem[];
+    weakTopics?: TopicBreakdownItem[];
   };
   questions: ReviewQuestion[];
 }
@@ -389,12 +409,16 @@ export interface TrickCardItem {
   id: string;
   subjectId: TrickSubjectId;
   subject?: CustomTrickSubjectLabel;
+  topic?: BilingualText;
   title: BilingualText;
   tags: string[];
+  concept?: BilingualText;
   trick: BilingualText;
   example: BilingualText;
   howMpscAsks: BilingualText;
   trapAlert: BilingualText;
+  verificationStatus?: 'verified' | 'needs_review';
+  verificationNote?: BilingualText;
   source?: 'offline_bank' | 'gemini' | 'curated_fallback' | 'pdf_import';
   createdAt?: string;
 }

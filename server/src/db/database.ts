@@ -117,6 +117,14 @@ if (usePostgres) {
   pgPool = new Pool({
     connectionString: rawDbUrl,
     ssl: { rejectUnauthorized: false },
+    max: 6,
+    idleTimeoutMillis: 20000,
+    connectionTimeoutMillis: 15000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000,
+  });
+  pgPool.on('error', (err) => {
+    console.warn('[DB] Idle Postgres client reset (handled safely):', err.message);
   });
 } else {
   const dbPath = resolveSqlitePath();
@@ -127,12 +135,33 @@ if (usePostgres) {
   sqliteDb = new DatabaseSync(dbPath);
 }
 
+async function queryPgWithRetry<T extends Record<string, unknown>>(
+  sql: string,
+  params: unknown[]
+) {
+  const pgSql = convertPlaceholdersToPg(sql);
+  try {
+    return await pgPool!.query<T>(pgSql, params);
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    const msg = err instanceof Error ? err.message : '';
+    const isTransient =
+      code === 'ECONNRESET' ||
+      code === 'EPIPE' ||
+      code === '57P01' ||
+      msg.includes('ECONNRESET') ||
+      msg.includes('Connection terminated unexpectedly');
+    if (!isTransient) throw err;
+    return await pgPool!.query<T>(pgSql, params);
+  }
+}
+
 export async function dbAll<T = Record<string, unknown>>(
   sql: string,
   params: unknown[] = []
 ): Promise<T[]> {
   if (pgPool) {
-    const result = await pgPool.query(convertPlaceholdersToPg(sql), params);
+    const result = await queryPgWithRetry(sql, params);
     return result.rows as T[];
   }
   return sqliteDb!.prepare(sql).all(...(params as SQLInputValue[])) as T[];
@@ -143,7 +172,7 @@ export async function dbGet<T = Record<string, unknown>>(
   params: unknown[] = []
 ): Promise<T | undefined> {
   if (pgPool) {
-    const result = await pgPool.query(convertPlaceholdersToPg(sql), params);
+    const result = await queryPgWithRetry(sql, params);
     return (result.rows[0] as T | undefined) ?? undefined;
   }
   return (sqliteDb!.prepare(sql).get(...(params as SQLInputValue[])) as T | undefined) ?? undefined;
@@ -154,7 +183,7 @@ export async function dbRun(
   params: unknown[] = []
 ): Promise<{ changes: number }> {
   if (pgPool) {
-    const result = await pgPool.query(convertPlaceholdersToPg(sql), params);
+    const result = await queryPgWithRetry(sql, params);
     return { changes: result.rowCount ?? 0 };
   }
   const info = sqliteDb!.prepare(sql).run(...(params as SQLInputValue[]));
@@ -245,6 +274,7 @@ async function initSqliteSchema(): Promise<void> {
       track_id TEXT NOT NULL,
       test_number INTEGER NOT NULL,
       question_count INTEGER NOT NULL,
+      language TEXT NOT NULL DEFAULT 'mr',
       difficulty_tier INTEGER NOT NULL,
       duration_minutes INTEGER NOT NULL,
       source TEXT NOT NULL,
@@ -329,6 +359,67 @@ async function initSqliteSchema(): Promise<void> {
       source TEXT NOT NULL,
       created_at TEXT NOT NULL,
       UNIQUE(user_id, trick_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS question_bank (
+      id TEXT PRIMARY KEY,
+      track_id TEXT NOT NULL DEFAULT 'general',
+      subject TEXT NOT NULL,
+      sub_subject TEXT NOT NULL DEFAULT '',
+      topic TEXT NOT NULL,
+      difficulty TEXT NOT NULL DEFAULT 'medium',
+      question_type TEXT NOT NULL DEFAULT 'direct_factual',
+      question_en TEXT NOT NULL,
+      question_mr TEXT NOT NULL,
+      options_en_json TEXT NOT NULL,
+      options_mr_json TEXT NOT NULL,
+      correct_option_index INTEGER NOT NULL,
+      explanation_en TEXT NOT NULL,
+      explanation_mr TEXT NOT NULL,
+      source TEXT NOT NULL,
+      language TEXT NOT NULL DEFAULT 'mr',
+      source_file TEXT NOT NULL DEFAULT 'MPSC Syllabus',
+      source_page TEXT NOT NULL DEFAULT 'Blueprint',
+      verification_status TEXT NOT NULL DEFAULT 'verified_syllabus',
+      math_verified_by_code INTEGER NOT NULL DEFAULT 0,
+      reference_material_id INTEGER,
+      verified_by_second_ai INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_question_bank_filter
+      ON question_bank(is_active, subject, difficulty, topic);
+
+    CREATE TABLE IF NOT EXISTS reference_materials (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      topic TEXT NOT NULL DEFAULT '',
+      content TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS question_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      question_id TEXT NOT NULL,
+      mock_test_id TEXT,
+      attempt_id INTEGER,
+      track_id TEXT,
+      subject TEXT,
+      topic TEXT,
+      question_snapshot_json TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending',
+      admin_notes TEXT NOT NULL DEFAULT '',
+      reviewed_by_user_id INTEGER,
+      created_at TEXT NOT NULL,
+      reviewed_at TEXT,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
@@ -429,6 +520,7 @@ async function initPostgresSchema(): Promise<void> {
       track_id TEXT NOT NULL,
       test_number INTEGER NOT NULL,
       question_count INTEGER NOT NULL,
+      language TEXT NOT NULL DEFAULT 'mr',
       difficulty_tier INTEGER NOT NULL,
       duration_minutes INTEGER NOT NULL,
       source TEXT NOT NULL,
@@ -436,8 +528,12 @@ async function initPostgresSchema(): Promise<void> {
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
+    ALTER TABLE mock_tests ADD COLUMN IF NOT EXISTS language TEXT NOT NULL DEFAULT '';
+
     CREATE INDEX IF NOT EXISTS idx_mock_tests_lookup
       ON mock_tests(user_id, track_id, test_number, question_count);
+    CREATE INDEX IF NOT EXISTS idx_mock_tests_lookup_lang
+      ON mock_tests(user_id, track_id, test_number, question_count, language);
 
     CREATE TABLE IF NOT EXISTS test_attempts (
       id SERIAL PRIMARY KEY,
@@ -532,6 +628,72 @@ async function initPostgresSchema(): Promise<void> {
       trap_alert_mr TEXT NOT NULL,
       trap_alert_en TEXT NOT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS question_bank (
+      id TEXT PRIMARY KEY,
+      track_id TEXT NOT NULL DEFAULT 'general',
+      subject TEXT NOT NULL,
+      sub_subject TEXT NOT NULL DEFAULT '',
+      topic TEXT NOT NULL,
+      difficulty TEXT NOT NULL DEFAULT 'medium',
+      question_type TEXT NOT NULL DEFAULT 'direct_factual',
+      question_en TEXT NOT NULL,
+      question_mr TEXT NOT NULL,
+      options_en_json JSONB NOT NULL,
+      options_mr_json JSONB NOT NULL,
+      correct_option_index INTEGER NOT NULL,
+      explanation_en TEXT NOT NULL,
+      explanation_mr TEXT NOT NULL,
+      source TEXT NOT NULL,
+      language TEXT NOT NULL DEFAULT 'mr',
+      source_file TEXT NOT NULL DEFAULT 'MPSC Syllabus',
+      source_page TEXT NOT NULL DEFAULT 'Blueprint',
+      verification_status TEXT NOT NULL DEFAULT 'verified_syllabus',
+      math_verified_by_code INTEGER NOT NULL DEFAULT 0,
+      reference_material_id INTEGER,
+      verified_by_second_ai INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_question_bank_filter
+      ON question_bank(is_active, subject, difficulty, topic);
+
+    ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS language TEXT NOT NULL DEFAULT '';
+    ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS sub_subject TEXT NOT NULL DEFAULT '';
+    ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS source_file TEXT NOT NULL DEFAULT 'MPSC Syllabus';
+    ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS source_page TEXT NOT NULL DEFAULT 'Blueprint';
+    ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS verification_status TEXT NOT NULL DEFAULT 'verified_syllabus';
+    ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS math_verified_by_code INTEGER NOT NULL DEFAULT 0;
+
+    CREATE TABLE IF NOT EXISTS reference_materials (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      topic TEXT NOT NULL DEFAULT '',
+      content TEXT NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS question_reports (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      question_id TEXT NOT NULL,
+      mock_test_id TEXT,
+      attempt_id INTEGER,
+      track_id TEXT,
+      subject TEXT,
+      topic TEXT,
+      question_snapshot_json JSONB NOT NULL,
+      reason TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending',
+      admin_notes TEXT NOT NULL DEFAULT '',
+      reviewed_by_user_id INTEGER,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      reviewed_at TIMESTAMP
     );
 
     CREATE OR REPLACE VIEW attempts AS SELECT * FROM test_attempts;
@@ -715,6 +877,33 @@ export async function initDatabase(): Promise<void> {
       );
     }
     await initSqliteSchema();
+    const mtCols = sqliteDb!
+      .prepare('PRAGMA table_info(mock_tests)')
+      .all() as { name: string }[];
+    if (!new Set(mtCols.map((c) => c.name)).has('language')) {
+      sqliteDb!.exec("ALTER TABLE mock_tests ADD COLUMN language TEXT NOT NULL DEFAULT '';");
+    }
+    sqliteDb!.exec(
+      'CREATE INDEX IF NOT EXISTS idx_mock_tests_lookup_lang ON mock_tests(user_id, track_id, test_number, question_count, language);'
+    );
+
+    const qbCols = sqliteDb!
+      .prepare('PRAGMA table_info(question_bank)')
+      .all() as { name: string }[];
+    const colNames = new Set(qbCols.map((c) => c.name));
+    const missingCols: [string, string][] = [
+      ['language', "TEXT NOT NULL DEFAULT ''"],
+      ['sub_subject', "TEXT NOT NULL DEFAULT ''"],
+      ['source_file', "TEXT NOT NULL DEFAULT 'MPSC Syllabus'"],
+      ['source_page', "TEXT NOT NULL DEFAULT 'Blueprint'"],
+      ['verification_status', "TEXT NOT NULL DEFAULT 'verified_syllabus'"],
+      ['math_verified_by_code', 'INTEGER NOT NULL DEFAULT 0'],
+    ];
+    for (const [col, def] of missingCols) {
+      if (!colNames.has(col)) {
+        sqliteDb!.exec(`ALTER TABLE question_bank ADD COLUMN ${col} ${def};`);
+      }
+    }
     console.log('[DB] Using local SQLite database.');
   }
   await deduplicateUsers();

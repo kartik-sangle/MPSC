@@ -160,6 +160,10 @@ export interface I18nCopy {
     offlineBadge: string;
     searchPlaceholder: string;
     allSubjects: string;
+    allTopics: string;
+    needsReviewOnly: (n: number) => string;
+    verifiedBadge: string;
+    needsReviewBadge: string;
     bookmarkedOnly: string;
     aiPromptPlaceholder: string;
     aiGenerateBtn: string;
@@ -167,6 +171,7 @@ export interface I18nCopy {
     aiSubjectAuto: string;
     cachedPill: string;
     fallbackPill: string;
+    sectionConcept: string;
     sectionTrick: string;
     sectionExample: string;
     sectionHowAsks: string;
@@ -291,12 +296,12 @@ const MR: I18nCopy = {
     syncBtn: 'सिंक करा',
     syncingBtn: 'सिंक होत आहे...',
     bentoTricksTitle: 'ट्रिक्स व शॉर्टकट्स',
-    bentoTricksAction: 'PYQ सूत्रे पहा →',
+    bentoTricksAction: 'शॉर्टकट्स व सूत्रे →',
     bentoProgressLabel: (shortTitle) => `${shortTitle} प्रगती`,
   },
   cbt: {
-    curatedPyq: 'संकलित PYQ',
-    geminiAi: 'Gemini AI',
+    curatedPyq: 'सराव प्रश्नपत्रिका',
+    geminiAi: 'नवीन सराव संच',
     questionsWord: 'प्रश्न',
     palette: 'प्रश्न पॅलेट',
     submitExam: 'चाचणी सबमिट करा',
@@ -366,6 +371,10 @@ const MR: I18nCopy = {
     offlineBadge: 'ऑफलाईन बँक • ० API कोटा',
     searchPlaceholder: 'कीवर्ड शोधा (उदा. cube root, प्रयोग, Article, नद्या, RBI)...',
     allSubjects: 'सर्व विषय',
+    allTopics: 'सर्व घटक',
+    needsReviewOnly: (n) => `पडताळणी आवश्यक (${TO_DEVANAGARI_DIGITS(n)})`,
+    verifiedBadge: 'संदर्भ-पडताळित',
+    needsReviewBadge: 'पडताळणी आवश्यक',
     bookmarkedOnly: 'जतन केलेल्या (★)',
     aiPromptPlaceholder: 'कोणत्याही विषयावर नवीन ट्रिक बनवा (उदा. Syllogism, 73rd Amendment, Plant Taxonomy)...',
     aiGenerateBtn: 'AI ट्रिक तयार करा',
@@ -373,10 +382,11 @@ const MR: I18nCopy = {
     aiSubjectAuto: 'स्वयंचलित विषय',
     cachedPill: 'SQLite कॅशमधून त्वरित लोड',
     fallbackPill: 'संकलित साचा वापरला (कोटा मर्यादेमुळे)',
-    sectionTrick: 'शॉर्टकट / ट्रिक',
-    sectionExample: 'उदाहरण (पायरी-दर-पायरी)',
-    sectionHowAsks: 'MPSC प्रश्न कसा विचारते?',
-    sectionTrapAlert: 'टाळायचा सापळा (-०.२५ Alert)',
+    sectionConcept: 'संकल्पना (Short Concept)',
+    sectionTrick: 'स्मरणसूत्र / ट्रिक (Memory Trick)',
+    sectionExample: 'उदाहरण (One Example)',
+    sectionHowAsks: 'MPSC प्रश्न-पॅटर्न',
+    sectionTrapAlert: 'सामान्य चूक व सापळा (Common Mistake)',
     bookmarkAdd: 'बुकमार्क करा',
     bookmarkSaved: 'जतन केले',
     emptyTitle: 'जुळणाऱ्या ट्रिक्स सापडल्या नाहीत',
@@ -500,8 +510,8 @@ const EN: I18nCopy = {
     bentoProgressLabel: (shortTitle) => `${shortTitle} Progress`,
   },
   cbt: {
-    curatedPyq: 'Curated PYQ',
-    geminiAi: 'Gemini AI',
+    curatedPyq: 'Practice Paper',
+    geminiAi: 'Mock Test',
     questionsWord: 'Questions',
     palette: 'Palette',
     submitExam: 'Submit Exam',
@@ -571,6 +581,10 @@ const EN: I18nCopy = {
     offlineBadge: 'Offline Bank • 0 API Quota',
     searchPlaceholder: 'Search by keyword (e.g. cube root, प्रयोग, Article, नद्या, RBI)...',
     allSubjects: 'All Subjects',
+    allTopics: 'All Topics',
+    needsReviewOnly: (n) => `Needs Review (${n})`,
+    verifiedBadge: 'Fact-Checked',
+    needsReviewBadge: 'Needs Review',
     bookmarkedOnly: 'Bookmarked (★)',
     aiPromptPlaceholder: 'Generate Trick for Any Topic (e.g., Syllogism, 73rd Amendment, Plant Taxonomy)...',
     aiGenerateBtn: 'Generate AI Trick',
@@ -578,10 +592,11 @@ const EN: I18nCopy = {
     aiSubjectAuto: 'Auto-Detect Subject',
     cachedPill: 'Served instantly from SQLite cache',
     fallbackPill: 'Structured offline template used (quota limit)',
-    sectionTrick: 'The Trick / Formula / Mnemonic',
-    sectionExample: 'Worked Step-by-Step Example',
-    sectionHowAsks: 'How MPSC Frames Questions',
-    sectionTrapAlert: '-0.25 Trap Alert (Common Mistake)',
+    sectionConcept: 'Short Concept',
+    sectionTrick: 'Memory Trick',
+    sectionExample: 'One Worked Example',
+    sectionHowAsks: 'MPSC Exam Pattern',
+    sectionTrapAlert: 'Common Mistake (-0.25 Trap)',
     bookmarkAdd: 'Bookmark',
     bookmarkSaved: 'Saved',
     emptyTitle: 'No Matching Tricks Found',
@@ -607,7 +622,7 @@ const EN: I18nCopy = {
 export const I18N: Record<Language, I18nCopy> = { mr: MR, en: EN };
 
 export const PRELIMS_TRACK_COPY: Record<
-  'group_c' | 'group_b' | 'rajya_seva',
+  'group_c' | 'group_b' | 'rajya_seva' | 'rajya_seva_csat',
   {
     mr: { title: string; mobileTitle: string; subtitle: string };
     en: { title: string; mobileTitle: string; subtitle: string };
@@ -640,13 +655,25 @@ export const PRELIMS_TRACK_COPY: Record<
   rajya_seva: {
     mr: {
       title: 'MPSC राज्यसेवा पूर्व परीक्षा (सामान्य अध्ययन पेपर-१)',
-      mobileTitle: 'MPSC राज्यसेवा पूर्व (GS-1)',
+      mobileTitle: 'राज्यसेवा GS-१',
       subtitle: 'उपजिल्हाधिकारी, पोलीस उपअधीक्षक (DySP), तहसीलदार, गट-अ आणि गट-ब राजपत्रित पदे',
     },
     en: {
       title: 'MPSC Rajya Seva Prelims (General Studies Paper-1)',
-      mobileTitle: 'MPSC Rajya Seva Prelims',
+      mobileTitle: 'Rajya Seva GS-1',
       subtitle: 'Deputy Collector, DySP, Tahsildar, Class-I & Class-II Gazetted Posts',
+    },
+  },
+  rajya_seva_csat: {
+    mr: {
+      title: 'MPSC राज्यसेवा पूर्व परीक्षा (सीसॅट पेपर-२ • पात्रता)',
+      mobileTitle: 'राज्यसेवा CSAT-२',
+      subtitle: '८० प्रश्न | २०० गुण | १२० मि. | +२.५० / -०.६२५ | किमान ३३% (६६ गुण) पात्रता',
+    },
+    en: {
+      title: 'MPSC Rajya Seva Prelims (CSAT Paper-2 • Qualifying)',
+      mobileTitle: 'Rajya Seva CSAT-2',
+      subtitle: '80 Qs | 200 Marks | 120 mins | +2.50 / -0.625 | Qualifying 33% (66/200)',
     },
   },
 };
@@ -662,13 +689,13 @@ export const MAINS_HUB_COPY: Record<
     mr: {
       title: 'MPSC गट-क मुख्य परीक्षा हब',
       mobileTitle: 'गट-क मुख्य',
-      subtitle: '२० मे २०२६ योजना (४०० गुण, +२.०० / -०.५०): तलाठी, लिपिक-टंकलेखक, कर सहाय्यक, दुय्यम निरीक्षक, तांत्रिक सहाय्यक व AMVI',
+      subtitle: '२० मे २०२६ योजना (४०० गुण, +२.०० / -०.५०): तलाठी, लिपिक-टंकलेखक, कर सहाय्यक, दुय्यम निरीक्षक व तांत्रिक सहाय्यक',
       requiredPrelimsLabel: 'गट-क पूर्व परीक्षा',
     },
     en: {
       title: 'MPSC Group C Mains Hub',
       mobileTitle: 'Group C Mains',
-      subtitle: '20 May 2026 Scheme (400 Marks, +2.00 / -0.50): Talathi, Clerk-Typist, Tax Asst., Excise SI, Tech Asst. & AMVI',
+      subtitle: '20 May 2026 Scheme (400 Marks, +2.00 / -0.50): Talathi, Clerk-Typist, Tax Asst., Excise SI & Tech Asst.',
       requiredPrelimsLabel: 'Group C Prelims',
     },
   },
@@ -700,12 +727,26 @@ export const MAINS_HUB_COPY: Record<
       requiredPrelimsLabel: 'Rajya Seva Prelims',
     },
   },
+  tech_mains: {
+    mr: {
+      title: 'MPSC तांत्रिक सेवा व AMVI हब',
+      mobileTitle: 'तांत्रिक व AMVI',
+      subtitle: 'तांत्रिक पूर्व परीक्षा (सर्वसाधारण) → स्थापत्य, यांत्रिकी/विद्युत, कृषी, वन व AMVI मुख्य (३०० गुण)',
+      requiredPrelimsLabel: 'तांत्रिक पूर्व परीक्षा',
+    },
+    en: {
+      title: 'MPSC Technical Services & AMVI Hub',
+      mobileTitle: 'Technical & AMVI',
+      subtitle: 'Technical Prelims → Civil, Mech/Elec, Agri, Forest & AMVI Mains (300 Marks, +2.00 / -0.50)',
+      requiredPrelimsLabel: 'Technical Prelims',
+    },
+  },
 };
 
 export const TIER_DESCRIPTIONS_MR: Record<number, string> = {
-  1: '२०१८–२०२४ MPSC मागील प्रश्नपत्रिका व बालभारती इ. ६ ते १० पाठ्यपुस्तकांवर आधारित थेट प्रश्न.',
+  1: 'मूळ अभ्यासक्रम व बालभारती इ. ६ ते १० पाठ्यपुस्तकांवर आधारित थेट सराव प्रश्न.',
   2: 'राज्यघटनेची कलमे, महाराष्ट्राचा प्राकृतिक भूगोल आणि समाजसुधारक यांवरील पायाभूत प्रश्न.',
-  3: 'वारंवार विचारले जाणारे MPSC विषय आणि जवळच्या तारखा/व्यक्ती पर्यायांचा सराव.',
+  3: 'वारंवार विचारले जाणारे उच्च-महत्त्व विषय आणि जवळच्या तारखा/व्यक्ती पर्यायांचा सराव.',
   4: 'चलनविषयक साधने, मान्सून प्रणाली आणि संसदीय कार्यपद्धतीवरील संकल्पनात्मक प्रश्न.',
   5: 'आर्थिक पाहणी निर्देशांक, पंचायत राज समित्या आणि विज्ञान तत्त्वांची आंतर-विषय जोडणी.',
   6: '"अयोग्य विधान ओळखा" पद्धतीचे प्रश्न व कायदेशीर अपवादांवर आधारित पर्याय गाळणी.',
@@ -724,10 +765,11 @@ export const EXAM_TRACK_PATTERN_NOTE = (
   lang: Language
 ): string => {
   const totalMarks = qCount * marksPerQ;
+  const negFmt = Math.round(negPerQ * 1000) % 10 !== 0 ? negPerQ.toFixed(3) : negPerQ.toFixed(2);
   if (lang === 'mr') {
-    return `${TO_DEVANAGARI_DIGITS(qCount)} प्रश्न | ${TO_DEVANAGARI_DIGITS(totalMarks)} गुण | ${TO_DEVANAGARI_DIGITS(durationMins)} मिनिटे | +${marksPerQ.toFixed(2)} / -${negPerQ.toFixed(2)} | पात्रता ≥ ${TO_DEVANAGARI_DIGITS(passingPct)}%`;
+    return `${TO_DEVANAGARI_DIGITS(qCount)} प्रश्न | ${TO_DEVANAGARI_DIGITS(totalMarks)} गुण | ${TO_DEVANAGARI_DIGITS(durationMins)} मिनिटे | +${marksPerQ.toFixed(2)} / -${negFmt} | पात्रता ≥ ${TO_DEVANAGARI_DIGITS(passingPct)}%`;
   }
-  return `${qCount} Questions | ${totalMarks} Marks | ${durationMins} Minutes | +${marksPerQ.toFixed(2)} / -${negPerQ.toFixed(2)} Negative Marking | Pass ≥ ${passingPct}%`;
+  return `${qCount} Questions | ${totalMarks} Marks | ${durationMins} Minutes | +${marksPerQ.toFixed(2)} / -${negFmt} Negative Marking | Target ≥ ${passingPct}%`;
 };
 
 export function getPaperLabel(trackId: ExamTrackId, fallback: string, lang: Language): string {
@@ -754,13 +796,22 @@ export function getPaperLabel(trackId: ExamTrackId, fallback: string, lang: Lang
 const SUBJECT_MR_MAP: Record<string, string> = {
   History: 'इतिहास',
   Geography: 'भूगोल',
+  'Maharashtra Geography': 'महाराष्ट्र भूगोल',
   Polity: 'राज्यशास्त्र',
   Economics: 'अर्थशास्त्र',
   'General Science': 'विज्ञान',
   Science: 'विज्ञान',
+  Marathi: 'मराठी',
+  English: 'इंग्रजी',
   'Math & Reasoning': 'गणित/बुद्धिमत्ता',
+  'Maths & Reasoning': 'गणित/बुद्धिमत्ता',
   'Maths, Statistics & Reasoning': 'गणित/सांख्यिकी',
   'Intelligence Test & Quantitative Aptitude': 'बुद्धिमत्ता व अंकगणित',
+  'Logical Reasoning & Analytical Ability': 'तार्किक व विश्लेषणात्मक क्षमता',
+  Comprehension: 'आकलन उतारे',
+  'Reading Comprehension (Marathi & English)': 'मराठी व इंग्रजी उतारे',
+  'Decision Making & Problem Solving': 'निर्णय क्षमता व समस्या निराकरण',
+  'Interpersonal & Communication Skills': 'आंतरवैयक्तिक व संवाद कौशल्य',
   'Current Affairs': 'चालू घडामोडी',
   'ICT & Current Affairs': 'ICT व चालू घडामोडी',
   'ICT & Office Automation': 'ICT प्रणाली',

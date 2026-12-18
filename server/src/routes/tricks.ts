@@ -14,6 +14,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import {
   extractTricksFromPdfTextWithGemini,
   generateTrickWithGemini,
+  hasAnyAiProviderKey,
   resolveGeminiApiKey,
 } from '../services/geminiService.js';
 import {
@@ -295,16 +296,16 @@ tricksRouter.post(
       let cards: PdfTrickCardDraft[] = [];
       let source: 'gemini' | 'curated_fallback' = 'curated_fallback';
 
-      if (apiKey) {
+      if (hasAnyAiProviderKey(apiKey ?? undefined)) {
         try {
           cards = await extractTricksFromPdfTextWithGemini({
-            apiKey,
+            apiKey: apiKey ?? undefined,
             rawText: extractedText,
             subjectFilter,
           });
           source = 'gemini';
         } catch (geminiErr) {
-          console.warn('Gemini PDF trick extraction fallback triggered:', geminiErr);
+          console.warn('AI PDF trick extraction fallback triggered:', geminiErr);
         }
       }
 
@@ -478,10 +479,10 @@ tricksRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
     let source: 'gemini' | 'curated_fallback' = 'curated_fallback';
     let aiNotice: string | undefined;
 
-    if (resolvedKey.apiKey) {
+    if (hasAnyAiProviderKey(resolvedKey.apiKey ?? undefined)) {
       try {
         generatedTrick = await generateTrickWithGemini({
-          apiKey: resolvedKey.apiKey,
+          apiKey: resolvedKey.apiKey ?? undefined,
           topic: cleanTopic,
           subjectId: requestedSubject,
           trickId,

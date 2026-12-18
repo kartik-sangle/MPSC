@@ -3,8 +3,10 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookOpenCheck,
+  CheckCircle2,
   Database,
   FileUp,
+  Lightbulb,
   Loader2,
   Map as MapIcon,
   Search,
@@ -67,8 +69,10 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
   const isMr = language === 'mr';
 
   const [activeSubject, setActiveSubject] = useState<'all' | TrickSubjectId>('all');
+  const [activeTopic, setActiveTopic] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const [reviewOnly, setReviewOnly] = useState(false);
 
   const [bookmarkIds, setBookmarkIds] = useState<string[]>(() =>
     readLocalBookmarks(user?.id)
@@ -125,6 +129,29 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
 
   const bookmarkSet = useMemo(() => new Set(bookmarkIds), [bookmarkIds]);
 
+  const needsReviewCount = useMemo(
+    () =>
+      allTricks.filter(
+        (item) => item.verificationStatus === 'needs_review' || item.source === 'pdf_import'
+      ).length,
+    [allTricks]
+  );
+
+  const availableTopics = useMemo(() => {
+    const topicSet = new Map<string, { mr: string; en: string }>();
+    for (const item of allTricks) {
+      if (activeSubject !== 'all' && item.subjectId !== activeSubject) continue;
+      if (item.topic?.en) {
+        topicSet.set(item.topic.en, item.topic);
+      }
+    }
+    return Array.from(topicSet.values());
+  }, [allTricks, activeSubject]);
+
+  useEffect(() => {
+    setActiveTopic('all');
+  }, [activeSubject]);
+
   const subjectCounts = useMemo(() => {
     const counts = new Map<string, number>();
     counts.set('all', allTricks.length);
@@ -141,13 +168,27 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
       if (activeSubject !== 'all' && item.subjectId !== activeSubject) {
         return false;
       }
+      if (activeTopic !== 'all' && item.topic?.en !== activeTopic) {
+        return false;
+      }
       if (bookmarkedOnly && !bookmarkSet.has(item.id)) {
+        return false;
+      }
+      if (
+        reviewOnly &&
+        item.verificationStatus !== 'needs_review' &&
+        item.source !== 'pdf_import'
+      ) {
         return false;
       }
       if (!q) return true;
       const haystack = [
         item.title.mr,
         item.title.en,
+        item.topic?.mr ?? '',
+        item.topic?.en ?? '',
+        item.concept?.mr ?? '',
+        item.concept?.en ?? '',
         item.trick.mr,
         item.trick.en,
         item.example.mr,
@@ -162,7 +203,7 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [allTricks, activeSubject, bookmarkedOnly, bookmarkSet, searchQuery]);
+  }, [allTricks, activeSubject, activeTopic, bookmarkedOnly, reviewOnly, bookmarkSet, searchQuery]);
 
   const handleToggleBookmark = async (trickId: string) => {
     const currentlySaved = bookmarkSet.has(trickId);
@@ -468,6 +509,22 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
               ({isMr ? TO_DEVANAGARI_DIGITS(bookmarkIds.length) : bookmarkIds.length})
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setReviewOnly((prev) => !prev)}
+            data-testid="tricks-needs-review-filter-btn"
+            className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
+              isMr ? 'font-marathi leading-none' : ''
+            } ${
+              reviewOnly
+                ? 'border-[#C84B31] bg-[#C84B31] text-white'
+                : 'threeui-tideform-btn'
+            }`}
+          >
+            <AlertTriangle className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#FDBA74]" />
+            <span>{t.needsReviewOnly(needsReviewCount)}</span>
+          </button>
         </div>
 
         {/* Mobile 3x3 Square Bento Subject Filter Tiles (< 640px) */}
@@ -582,6 +639,48 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
             );
           })}
         </div>
+
+        {/* Topic Filter Pills (Organized by Subject + Topic) */}
+        {availableTopics.length > 0 && (
+          <div
+            data-testid="tricks-topic-filter-bar"
+            className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#E4DCCF]/70 pt-3 dark:border-[#333333]"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTopic('all')}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                isMr ? 'font-marathi' : ''
+              } ${
+                activeTopic === 'all'
+                  ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                  : 'border-[#E4DCCF] bg-white text-[#57534E] hover:border-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91]'
+              }`}
+            >
+              {t.allTopics}
+            </button>
+            {availableTopics.map((tp) => {
+              const active = activeTopic === tp.en;
+              return (
+                <button
+                  key={tp.en}
+                  type="button"
+                  data-testid={`tricks-topic-pill-${tp.en}`}
+                  onClick={() => setActiveTopic(tp.en)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    isMr ? 'font-marathi' : ''
+                  } ${
+                    active
+                      ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                      : 'border-[#E4DCCF] bg-white text-[#002B5B] hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA]'
+                  }`}
+                >
+                  {isMr ? tp.mr : tp.en}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Trick Cards Grid */}
@@ -628,6 +727,36 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
                             }`}
                           >
                             {isMr ? subj.mr : subj.en}
+                          </span>
+                        )}
+                        {card.topic && (
+                          <span
+                            className={`rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-semibold text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91] ${
+                              isMr ? 'font-marathi' : ''
+                            }`}
+                          >
+                            {isMr ? card.topic.mr : card.topic.en}
+                          </span>
+                        )}
+                        {card.verificationStatus === 'needs_review' ||
+                        card.source === 'pdf_import' ? (
+                          <span
+                            data-testid={`trick-needs-review-${card.id}`}
+                            className={`inline-flex items-center gap-1 rounded border border-[#D97706]/40 bg-[#D97706]/10 px-2 py-0.5 text-[10px] font-bold text-[#B45309] dark:border-[#F59E0B]/40 dark:bg-[#F59E0B]/15 dark:text-[#FCD34D] ${
+                              isMr ? 'font-marathi' : ''
+                            }`}
+                          >
+                            <AlertTriangle className="h-3 w-3" />
+                            {t.needsReviewBadge}
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[10px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] ${
+                              isMr ? 'font-marathi' : ''
+                            }`}
+                          >
+                            <CheckCircle2 className="h-3 w-3" />
+                            {t.verifiedBadge}
                           </span>
                         )}
                         {isCustom && (
@@ -690,9 +819,42 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
                     </div>
                   </div>
 
-                  {/* 4 Structured Trick Sections */}
+                  {/* Needs-Review Alert Note (when uncertain/dynamic) */}
+                  {card.verificationNote && (
+                    <div
+                      className={`mt-3 flex items-start gap-2 rounded-lg border border-[#D97706]/35 bg-[#D97706]/8 px-3 py-2 text-[11px] font-medium text-[#92400E] dark:border-[#F59E0B]/35 dark:bg-[#F59E0B]/12 dark:text-[#FDE68A] ${
+                        isMr ? 'font-marathi' : ''
+                      }`}
+                    >
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>{isMr ? card.verificationNote.mr : card.verificationNote.en}</span>
+                    </div>
+                  )}
+
+                  {/* 4 Structured Parts: Short Concept, Memory Trick, One Example, Common Mistake */}
                   <div className="mt-3.5 space-y-3 text-xs sm:text-[13px]">
-                    {/* 1. The Trick / Formula / Mnemonic */}
+                    {/* 1. Short Concept */}
+                    {card.concept && (
+                      <div className="rounded-lg border-l-4 border-[#1F6F50] bg-[#1F6F50]/[0.06] p-3 dark:border-[#346751] dark:bg-[#346751]/18">
+                        <div
+                          className={`flex items-center gap-1.5 text-xs font-bold text-[#1F6F50] dark:text-[#6EE7B7] ${
+                            isMr ? 'font-marathi' : ''
+                          }`}
+                        >
+                          <Lightbulb className="h-3.5 w-3.5" />
+                          <span>{t.sectionConcept}</span>
+                        </div>
+                        <p
+                          className={`mt-1.5 whitespace-pre-line leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] ${
+                            isMr ? 'font-marathi' : ''
+                          }`}
+                        >
+                          {isMr ? card.concept.mr : card.concept.en}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* 2. Memory Trick */}
                     <div className="rounded-lg border-l-4 border-[#002B5B] bg-[#002B5B]/[0.04] p-3 dark:border-[#ECDBBA] dark:bg-[#ECDBBA]/[0.06]">
                       <div
                         className={`flex items-center gap-1.5 text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
@@ -711,7 +873,7 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
                       </p>
                     </div>
 
-                    {/* 2. Worked Step-by-Step Example */}
+                    {/* 3. One Worked Example */}
                     <div className="rounded-lg border border-[#E4DCCF] bg-[#F9F5EB]/85 p-3 dark:border-[#333333] dark:bg-[#161616]/85">
                       <div
                         className={`flex items-center gap-1.5 text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
@@ -730,24 +892,16 @@ export function TricksHub({ onBack, onOpenMaps }: TricksHubProps) {
                       </p>
                     </div>
 
-                    {/* 3. How MPSC Frames Questions */}
-                    <div className="rounded-lg border-l-4 border-[#1F6F50] bg-[#1F6F50]/[0.07] p-3 dark:border-[#346751] dark:bg-[#346751]/20">
-                      <div
-                        className={`flex items-center gap-1.5 text-xs font-bold text-[#1F6F50] dark:text-[#6EE7B7] ${
-                          isMr ? 'font-marathi' : ''
-                        }`}
-                      >
-                        <Target className="h-3.5 w-3.5" />
-                        <span>{t.sectionHowAsks}</span>
+                    {/* Compact PYQ Pattern Footnote */}
+                    {card.howMpscAsks && (
+                      <div className="flex items-start gap-1.5 rounded-lg border border-[#E4DCCF]/70 bg-white/70 px-3 py-2 text-[11px] text-[#57534E] dark:border-[#333333] dark:bg-[#1B1B1B] dark:text-[#A89F91]">
+                        <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#002B5B] dark:text-[#ECDBBA]" />
+                        <span className={isMr ? 'font-marathi' : ''}>
+                          <strong className="text-[#002B5B] dark:text-[#ECDBBA]">{t.sectionHowAsks}: </strong>
+                          {isMr ? card.howMpscAsks.mr : card.howMpscAsks.en}
+                        </span>
                       </div>
-                      <p
-                        className={`mt-1.5 whitespace-pre-line leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] ${
-                          isMr ? 'font-marathi' : ''
-                        }`}
-                      >
-                        {isMr ? card.howMpscAsks.mr : card.howMpscAsks.en}
-                      </p>
-                    </div>
+                    )}
 
                     {/* 4. -0.25 Trap Alert */}
                     <div className="rounded-lg border-l-4 border-[#EA5455] bg-[#EA5455]/[0.08] p-3 dark:border-[#C84B31] dark:bg-[#C84B31]/18">

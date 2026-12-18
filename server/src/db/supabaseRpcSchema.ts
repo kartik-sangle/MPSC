@@ -14,7 +14,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       'users','otps','app_sessions','track_progress','mains_hub_unlocks',
       'track_length_progress','mains_hub_length_unlocks','mock_tests',
       'test_attempts','pyq_analyses','mains_evaluations','ai_trick_cache',
-      'user_custom_tricks','user_trick_bookmarks','custom_tricks'
+      'user_custom_tricks','user_trick_bookmarks','custom_tricks',
+      'question_bank','reference_materials','question_reports'
     ])
     LOOP
       EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
@@ -129,7 +130,7 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     END IF;
 
     INSERT INTO public.mains_hub_unlocks (user_id, hub_id, unlocked)
-    SELECT v_uid, h, 0 FROM unnest(ARRAY['group_c_mains','group_b_mains','rajya_seva_mains']) AS h
+    SELECT v_uid, h, 0 FROM unnest(ARRAY['group_c_mains','group_b_mains','rajya_seva_mains','tech_mains']) AS h
     ON CONFLICT (user_id, hub_id) DO NOTHING;
 
     v_token := encode(extensions.gen_random_bytes(32), 'hex');
@@ -471,6 +472,7 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
 
       v_affected := CASE
         WHEN p_question_count >= 100 THEN ARRAY[25, 50, 100, 150]
+        WHEN p_question_count = 80 THEN ARRAY[25, 50, 80]
         WHEN p_question_count = 50 THEN ARRAY[50]
         ELSE ARRAY[25]
       END;
@@ -492,6 +494,7 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       IF p_track_id = 'group_c' THEN v_hub_id := 'group_c_mains';
       ELSIF p_track_id = 'group_b' THEN v_hub_id := 'group_b_mains';
       ELSIF p_track_id = 'rajya_seva' THEN v_hub_id := 'rajya_seva_mains';
+      ELSIF p_track_id = 'tech_prelims' THEN v_hub_id := 'tech_mains';
       END IF;
 
       IF v_hub_id IS NOT NULL AND p_test_number >= 1 THEN

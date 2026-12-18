@@ -13,8 +13,20 @@ import { buildFallbackQuestions } from '../data/fallbackQuestions.ts';
 import { MPSC_NOTES_SEED_BANK } from '../data/mpscNotesQuestions.ts';
 import { customTrickRowToCard, parseRawPdfTextToTrickCards } from './pdfTrickParser.ts';
 import { allocateSubjectCounts, EXAM_TRACKS } from '../data/syllabusKnowledgeBase.ts';
-import { buildBatchedSlices, GEMINI_MODEL_CHAIN } from './geminiService.ts';
+import {
+  buildBatchedSlices,
+  GEMINI_MODEL_CHAIN,
+  retryMarathiValidationOnce,
+} from './geminiService.ts';
 import { expandUnlockedLengthsFromPass } from './unlockService.ts';
+import { checkPyqSimilarity } from './pyqAntiCopyService.ts';
+import { verifyMathReasoningQuestion } from './mathReasoningVerifier.ts';
+import {
+  isMostlyDevanagariText,
+  validateAndVerifyQuestionsWithSecondAi,
+  validateMcqStructure,
+  type ValidatableMcq,
+} from './questionValidator.ts';
 
 describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
   it('normalizes and enforces the strict 2-user mobile whitelist', () => {
@@ -84,8 +96,6 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
 
   it('batches Gemini generation into 1 call (25/50 Qs) or 2 calls (100 Qs) and uses fallback model chain', () => {
     assert.deepEqual([...GEMINI_MODEL_CHAIN], [
-      'gemini-2.5-flash',
-      'gemini-2.5-flash-lite',
       'gemini-3.5-flash-lite',
       'gemini-4-hydrogen',
     ]);
@@ -108,8 +118,105 @@ describe('2-User Whitelist & Anti-Cheat Unique Question Sets', () => {
   it('unlocks length-synced progression (25 -> 25, 50 -> 50, 100 -> all)', () => {
     assert.deepEqual(expandUnlockedLengthsFromPass(25), [25]);
     assert.deepEqual(expandUnlockedLengthsFromPass(50), [50]);
+    assert.deepEqual(expandUnlockedLengthsFromPass(80), [25, 50, 80]);
     assert.deepEqual(expandUnlockedLengthsFromPass(100), [25, 50, 100, 150]);
     assert.deepEqual(expandUnlockedLengthsFromPass(150), [25, 50, 100, 150]);
+  });
+
+  it('validates MCQ structure, preserves positional options, and discards 2nd-AI blind mismatches', async () => {
+    const validMcq: ValidatableMcq = {
+      id: 'v1',
+      questionNumber: 1,
+      subject: 'Polity',
+      topic: 'Fundamental Rights',
+      questionType: 'direct_factual',
+      question: {
+        en: 'Which Article abolishes untouchability in the Constitution of India?',
+        mr: 'भारतीय संविधानातील कोणत्या कलमान्वये अस्पृश्यता नष्ट करण्यात आली आहे?',
+      },
+      options: {
+        en: ['Article 15', 'Article 16', 'Article 17', 'Article 18'],
+        mr: ['कलम १५', 'कलम १६', 'कलम १७', 'कलम १८'],
+      },
+      correctOptionIndex: 2,
+      explanation: {
+        en: 'Article 17 abolishes untouchability and forbids its practice in any form.',
+        mr: 'कलम १७ अन्वये अस्पृश्यता नष्ट करण्यात आली असून तिचे आचरण कायद्याने दंडनीय आहे.',
+      },
+      difficulty: 'easy',
+      source: 'Constitution of India — Part III',
+    };
+
+    const dupOptMcq: ValidatableMcq = {
+      ...validMcq,
+      id: 'dup1',
+      options: {
+        en: ['Article 17', 'Article 17', 'Article 18', 'Article 19'],
+        mr: ['कलम १७', 'कलम १७', 'कलम १८', 'कलम १९'],
+      },
+    };
+    assert.equal(validateMcqStructure(validMcq).valid, true);
+    assert.equal(validateMcqStructure(dupOptMcq).valid, false);
+
+    const corruptedMarathiMcq: ValidatableMcq = {
+      ...validMcq,
+      id: 'corrupt1',
+      question: {
+        ...validMcq.question,
+        mr: 'शांततेने व विनाಶಸ್त्र कोणokताही व्यवसाय करण्याचा अधिकार',
+      },
+    };
+    assert.equal(
+      validateMcqStructure(corruptedMarathiMcq).valid,
+      false,
+      'Mixed-script Kannada/embedded Latin token bleed must be rejected'
+    );
+
+    const wrongAiMcq: ValidatableMcq = {
+      ...validMcq,
+      id: 'mismatch1',
+      question: {
+        en: 'Which Constitutional Article guarantees equality before law?',
+        mr: 'कायद्यासमोर समानतेची हमी संविधानाच्या कोणत्या कलमात दिली आहे?',
+      },
+      options: {
+        en: ['Article 12', 'Article 13', 'Article 14', 'Article 15'],
+        mr: ['कलम १२', 'कलम १३', 'कलम १४', 'कलम १५'],
+      },
+      correctOptionIndex: 0, // Intentionally wrong original key; blind solver should solve index 2 and mismatch
+    };
+
+    let sawCorrectKeyField = false;
+    const verification = await validateAndVerifyQuestionsWithSecondAi({
+      candidates: [validMcq, dupOptMcq, wrongAiMcq],
+      blindSolverFn: async (blindInput) => {
+        if ('correctOptionIndex' in blindInput || 'explanation' in blindInput) {
+          sawCorrectKeyField = true;
+        }
+        if (blindInput.id === 'v1') return { solvedIndex: 2 };
+        return { solvedIndex: 2 }; // Differs from wrongAiMcq.correctOptionIndex (0)
+      },
+    });
+
+    assert.equal(sawCorrectKeyField, false, 'Blind solver must never see answer key or explanation');
+    assert.equal(verification.approved.length, 1);
+    assert.equal(verification.approved[0].id, 'v1');
+    assert.equal(verification.approved[0].verifiedBySecondAi, true);
+    assert.equal(verification.discarded.length, 2);
+
+    // Positional option guard test: 'All of the above' must stay anchored at index 3
+    const positionalSample: ValidatableMcq = {
+      ...validMcq,
+      id: 'pos1',
+      options: {
+        en: ['Statement A', 'Statement B', 'Statement C', 'All of the above'],
+        mr: ['विधान अ', 'विधान ब', 'विधान क', 'वरीलपैकी सर्व'],
+      },
+      correctOptionIndex: 3,
+    };
+    const [unscrambled] = randomizeQuestionsAndOptions([positionalSample], 42);
+    assert.equal(unscrambled.options.en[3], 'All of the above');
+    assert.equal(unscrambled.correctOptionIndex, 3);
   });
 
   it('strictly normalizes dashed/spaced/0-prefixed/+91 phone formats and converts PG placeholders', () => {
@@ -185,5 +292,211 @@ MCQ ट्रॅप: ४४ वी घटनादुरुस्ती (१९�
     assert.equal(card.id, 'ct-7');
     assert.equal(card.subjectId, 'geography');
     assert.equal(card.source, 'pdf_import');
+  });
+
+  it('enforces official Combine Group B & C Prelims subject order and 100-question blueprint counts', () => {
+    for (const trackId of ['group_c', 'group_b'] as const) {
+      const track = EXAM_TRACKS[trackId];
+      const subjectsInOrder = track.subjects.map((s) => s.subject);
+      assert.deepEqual(subjectsInOrder, [
+        'History',
+        'Geography',
+        'Polity',
+        'Economics',
+        'General Science',
+        'Math & Reasoning',
+        'Current Affairs',
+      ]);
+      const counts = allocateSubjectCounts(trackId, 100);
+      assert.deepEqual(counts, {
+        History: 10,
+        Geography: 10,
+        Polity: 15,
+        Economics: 15,
+        'General Science': 15,
+        'Math & Reasoning': 20,
+        'Current Affairs': 15,
+      });
+    }
+  });
+
+  it('rejects PYQ copies, enforces Marathi option Devanagari script, verifies Maths formulas, and balances A-D answer key', async () => {
+    // 1. PYQ similarity guard should reject an actual historical PYQ stem + options
+    const samplePyq = MPSC_NOTES_SEED_BANK[0];
+    const pyqCopyCheck = checkPyqSimilarity({
+      questionEn: samplePyq.question.en,
+      questionMr: samplePyq.question.mr,
+      optionsEn: samplePyq.options.en,
+      optionsMr: samplePyq.options.mr,
+    });
+    assert.equal(pyqCopyCheck.isTooSimilar, true);
+
+    // 2. Language check rejects untranslated English prose inside options.mr
+    const badMarathiStruct = validateMcqStructure(
+      {
+        subject: 'Economics',
+        topic: 'Public Finance',
+        questionType: 'direct_factual',
+        question: {
+          en: 'Which deficit subtracts interest payments from fiscal deficit?',
+          mr: 'राजकोषीय तुटीतून व्याज देणी वजा केल्यास कोणती तूट मिळते?',
+        },
+        options: {
+          en: ['Primary Deficit', 'Revenue Deficit', 'Monetized Deficit', 'Effective Deficit'],
+          mr: [
+            'Primary Deficit in fiscal policy framework',
+            'महसुली तूट',
+            'चलनीकृत तूट',
+            'प्रभावी महसुली तूट',
+          ],
+        },
+        correctOptionIndex: 0,
+        explanation: {
+          en: 'Primary deficit equals fiscal deficit minus interest payments.',
+          mr: 'प्राथमिक तूट म्हणजेच राजकोषीय तूट वजा व्याज देणी होय.',
+        },
+        difficulty: 'easy',
+        source: 'Rayat Economics Fact Sheet',
+      },
+      'mr'
+    );
+    assert.equal(badMarathiStruct.valid, false);
+
+    // 3. Deterministic Math & Reasoning verifier catches wrong clock angle / SI answers
+    const badClock = verifyMathReasoningQuestion({
+      id: 'm1',
+      questionNumber: 1,
+      subject: 'Math & Reasoning',
+      topic: 'Clock',
+      questionType: 'direct_factual',
+      question: {
+        en: 'What is the angle between the hour hand and the minute hand of a clock at 4:20?',
+        mr: '४:२० वाजता तास व मिनिट काट्यातील कोन किती?',
+      },
+      options: {
+        en: ['0 degrees', '10 degrees', '20 degrees', '30 degrees'],
+        mr: ['० अंश', '१० अंश', '२० अंश', '३० अंश'],
+      },
+      correctOptionIndex: 2, // Wrong! 4:20 angle is 10 degrees (index 1)
+      explanation: {
+        en: 'Wrongly claims 20 degrees',
+        mr: 'चुकीचे उत्तर',
+      },
+      difficulty: 'medium',
+      source: 'Handwritten Maths Notes',
+    });
+    assert.equal(badClock.applicable, true);
+    assert.equal(badClock.verified, false);
+
+    // 4. Randomizer preserves subject section order and balances answer key A-D
+    const sample100 = buildFallbackQuestions('group_c', 1, 100, { seed: 555 });
+    assert.equal(sample100.length, 100);
+    const keyDist = [0, 0, 0, 0];
+    for (const q of sample100) {
+      keyDist[q.correctOptionIndex] += 1;
+    }
+    assert.ok(
+      keyDist.every((c) => c >= 15 && c <= 35),
+      `Expected balanced A-D distribution, got ${keyDist.join(',')}`
+    );
+    const subjectSeq = sample100.map((q) => q.subject);
+    assert.equal(subjectSeq[0], 'History');
+    assert.equal(subjectSeq[9], 'History');
+    assert.equal(subjectSeq[10], 'Geography');
+    assert.equal(subjectSeq[99], 'Current Affairs');
+  });
+
+  it('enforces Marathi Devanagari majority check, regenerates once on failure, and discards if still in English', async () => {
+    // 1. Mostly-English stem with just 1-2 Marathi words MUST be rejected
+    assert.equal(
+      isMostlyDevanagariText(
+        'Which article of the Constitution empowers the Governor to promulgate ordinances? राज्यशास्त्र',
+        'stem_or_exp'
+      ),
+      false
+    );
+    // Genuine Marathi stem with allowed standard acronym / proper noun bracket passes
+    assert.equal(
+      isMostlyDevanagariText(
+        'भारतीय रिझर्व्ह बँकेच्या (RBI) चलनविषयक धोरण समितीमध्ये (MPC) किती सदस्य असतात?',
+        'stem_or_exp'
+      ),
+      true
+    );
+    // Option check rejects English phrases while allowing acronyms & proper nouns
+    assert.equal(isMostlyDevanagariText('Both statements A and B are correct', 'option'), false);
+    assert.equal(isMostlyDevanagariText('फक्त अ आणि ब बरोबर', 'option'), true);
+    assert.equal(isMostlyDevanagariText('RBI', 'option'), true);
+
+    const englishStemInMr: ValidatableMcq = {
+      id: 'mr-retry-1',
+      questionNumber: 1,
+      subject: 'Polity',
+      topic: 'Governor',
+      questionType: 'direct_factual',
+      question: {
+        en: 'Under which Article can a Governor promulgate an Ordinance when the Legislature is not in session?',
+        mr: 'Under which Article can a Governor promulgate an Ordinance? अनुच्छेद',
+      },
+      options: {
+        en: ['Article 213', 'Article 123', 'Article 356', 'Article 161'],
+        mr: ['Article 213 only', 'Article 123 only', 'Article 356 only', 'Article 161 only'],
+      },
+      correctOptionIndex: 0,
+      explanation: {
+        en: 'Article 213 empowers the Governor to issue ordinances during recess of state legislature.',
+        mr: 'Article 213 gives ordinance power to the Governor.',
+      },
+      difficulty: 'medium',
+      source: 'Articles PDF',
+    };
+
+    const stubbornEnglishItem: ValidatableMcq = {
+      ...englishStemInMr,
+      id: 'mr-retry-2',
+      question: {
+        en: 'What is the maximum delay a State Legislative Council can cause on a Money Bill?',
+        mr: 'What is the maximum delay for a Money Bill? दिवस',
+      },
+    };
+
+    // Pass 1 rejects both as non-Devanagari Marathi
+    const pass1 = await validateAndVerifyQuestionsWithSecondAi({
+      candidates: [englishStemInMr, stubbornEnglishItem],
+      rejectPyqCopies: false,
+      targetLanguage: 'mr',
+    });
+    assert.equal(pass1.approved.length, 0);
+    assert.equal(pass1.discarded.length, 2);
+
+    // 1-time regeneration fixes mr-retry-1, leaves mr-retry-2 in English -> keeps only mr-retry-1!
+    const regenResult = await retryMarathiValidationOnce({
+      failedCandidates: [englishStemInMr, stubbornEnglishItem],
+      excludedStemSet: new Set<string>(),
+      rewriteBatchFn: async () =>
+        new Map([
+          [
+            'mr-retry-1',
+            {
+              questionMr: 'राज्य विधिमंडळाचे अधिवेशन सुरू नसताना राज्यपाल कोणत्या अनुच्छेदान्वये अध्यादेश काढू शकतात?',
+              optionsMr: ['अनुच्छेद २१३', 'अनुच्छेद १२३', 'अनुच्छेद ३५६', 'अनुच्छेद १६१'],
+              explanationMr: 'संविधानाच्या अनुच्छेद २१३ नुसार राज्यपालांना राज्य विधिमंडळाच्या सुट्टीत अध्यादेश काढण्याचा अधिकार आहे.',
+            },
+          ],
+          [
+            'mr-retry-2',
+            {
+              questionMr: 'Legislative Council can delay a Money Bill for maximum days? दिवस',
+              optionsMr: ['14 days only', '30 days only', '60 days only', '90 days only'],
+              explanationMr: 'Council has limited powers regarding Money Bills in states.',
+            },
+          ],
+        ]),
+    });
+
+    assert.equal(regenResult.recovered.length, 1);
+    assert.equal(regenResult.recovered[0].id, 'mr-retry-1');
+    assert.equal(regenResult.stillDiscarded.length, 1);
+    assert.equal(regenResult.stillDiscarded[0].id, 'mr-retry-2');
   });
 });

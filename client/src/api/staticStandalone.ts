@@ -283,7 +283,7 @@ const MAINS_HUB_META: Record<
     title: string;
     marathiTitle: string;
     subtitle: string;
-    requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva';
+    requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva' | 'tech_prelims';
     requiredPrelimsLabel: string;
   }
 > = {
@@ -314,12 +314,22 @@ const MAINS_HUB_META: Record<
     requiredPrelimsTrackId: 'rajya_seva',
     requiredPrelimsLabel: 'Rajya Seva Prelims',
   },
+  tech_mains: {
+    id: 'tech_mains',
+    title: 'MPSC Technical Services & AMVI Hub',
+    marathiTitle: 'MPSC तांत्रिक सेवा व AMVI हब',
+    subtitle:
+      'Technical Prelims (Open) → Civil, Mech/Elec, Agri, Forest & AMVI Mains (300 Marks, +2.00 / -0.50)',
+    requiredPrelimsTrackId: 'tech_prelims',
+    requiredPrelimsLabel: 'Technical Prelims',
+  },
 };
 
 const PRELIMS_TO_MAINS_HUB: Partial<Record<ExamTrackId, MainsHubId>> = {
   group_c: 'group_c_mains',
   group_b: 'group_b_mains',
   rajya_seva: 'rajya_seva_mains',
+  tech_prelims: 'tech_mains',
 };
 
 function allocateSubjectCountsClient(
@@ -352,14 +362,15 @@ function allocateSubjectCountsClient(
 
 function expandUnlockedLengthsClient(qCount: number): number[] {
   if (qCount >= 100) return [25, 50, 100, 150];
+  if (qCount === 80) return [25, 50, 80];
   if (qCount === 50) return [50];
   return [25];
 }
 
 function getTrackLengthChoicesClient(trackId: ExamTrackId): number[] {
-  return BASE_TRACK_META[trackId]?.defaultQuestionCount === 150
-    ? [25, 50, 100, 150]
-    : [25, 50, 100];
+  if (BASE_TRACK_META[trackId]?.defaultQuestionCount === 150) return [25, 50, 100, 150];
+  if (BASE_TRACK_META[trackId]?.defaultQuestionCount === 80) return [25, 50, 80];
+  return [25, 50, 100];
 }
 
 function getUnlockedByLengthClient(
@@ -415,6 +426,7 @@ function getMainsHubStatusesClient(state: StandaloneState, userId: number): Main
     group_c_mains: buildEntry('group_c_mains'),
     group_b_mains: buildEntry('group_b_mains'),
     rajya_seva_mains: buildEntry('rajya_seva_mains'),
+    tech_mains: buildEntry('tech_mains'),
   };
 }
 
@@ -431,6 +443,12 @@ function sanitizeQuestionsForExam(questions: McqQuestion[]): ExamQuestion[] {
     questionType: q.questionType,
     question: q.question,
     options: q.options,
+    source: q.source,
+    sourceFile: q.sourceFile,
+    sourcePage: q.sourcePage,
+    verificationStatus: q.verificationStatus,
+    mathVerifiedByCode: q.mathVerifiedByCode,
+    difficulty: q.difficulty,
     groundedWithSearch: Boolean(q.groundedWithSearch),
   }));
 }
@@ -703,6 +721,7 @@ export const staticApi = {
         group_c_mains: mainsHubStatus.group_c_mains.unlockedByLength ?? {},
         group_b_mains: mainsHubStatus.group_b_mains.unlockedByLength ?? {},
         rajya_seva_mains: mainsHubStatus.rajya_seva_mains.unlockedByLength ?? {},
+        tech_mains: mainsHubStatus.tech_mains.unlockedByLength ?? {},
       },
     };
   },
@@ -712,14 +731,16 @@ export const staticApi = {
     testNumber: number;
     questionCount: number;
     forceRegenerate?: boolean;
+    language?: 'en' | 'mr';
   }): Promise<ActiveTestSession> {
     if (supabaseCloud) return supabaseCloud.startTest(payload);
     const user = getCurrentStaticUser();
     const state = loadState();
     const meta = BASE_TRACK_META[payload.trackId];
+    const lang: 'en' | 'mr' = payload.language === 'en' ? 'en' : 'mr';
     if (!meta) throw new Error('Invalid exam track.');
 
-    if (meta.mainsHub) {
+    if (meta.mainsHub && payload.trackId !== 'tech_prelims') {
       const hubByLen = getMainsHubUnlocksByLengthClient(state, user.id, meta.mainsHub);
       if (!hubByLen[payload.questionCount]) {
         throw new Error(
@@ -736,12 +757,22 @@ export const staticApi = {
       );
     }
 
-    const cacheKey = `${user.id}:${payload.trackId}:${payload.testNumber}:${payload.questionCount}`;
+    const cacheKey = `${user.id}:${payload.trackId}:${payload.testNumber}:${payload.questionCount}:${lang}`;
     const existing = state.mockTests[cacheKey];
     const tierInfo =
       DIFFICULTY_TIERS.find((t) => t.tier === payload.testNumber) ?? DIFFICULTY_TIERS[0];
 
-    if (existing && !payload.forceRegenerate) {
+    const hasValidMarathiCache =
+      lang !== 'mr' ||
+      Boolean(
+        existing?.questions?.every(
+          (q) =>
+            /[\u0900-\u097F]{4,}/.test(q.question?.mr || '') &&
+            q.options?.mr?.every((o) => /[\u0900-\u097F]|^[\d%.\-\s/:]+$/.test(o || ''))
+        )
+      );
+
+    if (existing && !payload.forceRegenerate && hasValidMarathiCache) {
       return {
         testId: existing.id,
         trackId: existing.trackId,
@@ -1265,5 +1296,106 @@ export const staticApi = {
       savedTricks,
       insertedCount: savedTricks.length,
     };
+  },
+
+  async getReferenceMaterials() {
+    return { references: [] as { id: number; title: string; subject: string; topic: string; content: string; createdAt: string }[] };
+  },
+
+  async createReferenceMaterial(payload: { title: string; subject: string; topic?: string; content: string }) {
+    return {
+      reference: {
+        id: Date.now(),
+        title: payload.title,
+        subject: payload.subject,
+        topic: payload.topic || '',
+        content: payload.content,
+        createdAt: new Date().toISOString(),
+      },
+    };
+  },
+
+  async deleteReferenceMaterial(id: number) {
+    return { deleted: true, id };
+  },
+
+  async generateCustomTest(payload: {
+    trackId: ExamTrackId;
+    subject: string;
+    topic: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+    language: 'mr' | 'en';
+    count: number;
+  }): Promise<ActiveTestSession & { discardedBySecondAi?: number }> {
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const meta = BASE_TRACK_META[payload.trackId];
+    const seed = Math.abs((user.id * 997 + Date.now()) % 2147483647) || 1;
+    const questions = buildFallbackQuestionsFromCounts(
+      payload.trackId,
+      payload.difficulty === 'easy' ? 2 : payload.difficulty === 'medium' ? 5 : 8,
+      { [payload.subject]: payload.count },
+      { seed }
+    );
+    const testId = `custom-${Date.now()}`;
+    const durationMinutes = Math.max(5, Math.round((meta.defaultDurationMinutes * questions.length) / meta.defaultQuestionCount));
+    state.mockTests[`${user.id}:custom:${testId}`] = {
+      id: testId,
+      userId: user.id,
+      trackId: payload.trackId,
+      testNumber: 0,
+      questionCount: questions.length,
+      difficultyTier: 5,
+      durationMinutes,
+      source: 'curated_fallback',
+      questions,
+      createdAt: new Date().toISOString(),
+    };
+    saveState(state);
+    return {
+      testId,
+      trackId: payload.trackId,
+      trackTitle: `${meta.title} — ${payload.topic || payload.subject}`,
+      testNumber: 0,
+      difficultyTier: DIFFICULTY_TIERS[4],
+      questionCount: questions.length,
+      durationMinutes,
+      source: 'curated_fallback',
+      cached: false,
+      questions: questions.map((q) => ({
+        id: q.id,
+        questionNumber: q.questionNumber,
+        subject: q.subject,
+        topic: q.topic,
+        questionType: q.questionType,
+        question: q.question,
+        options: q.options,
+        difficulty: payload.difficulty,
+        source: 'MPSC Curated Bank',
+        groundedWithSearch: false,
+      })),
+    };
+  },
+
+  async reportQuestion(_payload: Record<string, unknown>) {
+    return {
+      report: {
+        id: Date.now(),
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+      },
+    };
+  },
+
+  async getAdminReports(_status?: string) {
+    return { reports: [] };
+  },
+
+  async reviewAdminReport(reportId: number, payload: { action: string }) {
+    return { reportId, status: payload.action === 'dismiss' ? 'dismissed' : 'fixed' };
+  },
+
+  async getAdminQuestionBank(_subject?: string) {
+    return { questions: [] };
   },
 };

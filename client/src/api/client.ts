@@ -11,6 +11,7 @@ import type {
   MainsHubStatusMap,
   PdfTrickCardDraft,
   PyqAnalysisRecord,
+  ReviewQuestion,
   TrickCardItem,
   TrickSubjectId,
   User,
@@ -214,6 +215,7 @@ export const api = {
     testNumber: number;
     questionCount: number;
     forceRegenerate?: boolean;
+    language?: 'en' | 'mr';
   }) {
     if (shouldUseStaticStandalone()) return staticApi.startTest(payload);
     return request<ActiveTestSession>('/api/tests/start', {
@@ -360,5 +362,155 @@ export const api = {
       `/api/tricks/${encodeURIComponent(trickId)}`,
       { method: 'DELETE' }
     );
+  },
+
+  // Custom Practice & Reference Grounding
+  getReferenceMaterials() {
+    if (shouldUseStaticStandalone()) return staticApi.getReferenceMaterials();
+    return request<{
+      references: {
+        id: number;
+        title: string;
+        subject: string;
+        topic: string;
+        content: string;
+        createdAt: string;
+      }[];
+    }>('/api/questions/references');
+  },
+
+  createReferenceMaterial(payload: {
+    title: string;
+    subject: string;
+    topic?: string;
+    content: string;
+  }) {
+    if (shouldUseStaticStandalone()) return staticApi.createReferenceMaterial(payload);
+    return request<{
+      reference: {
+        id: number;
+        title: string;
+        subject: string;
+        topic: string;
+        content: string;
+        createdAt: string;
+      };
+    }>('/api/questions/references', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteReferenceMaterial(id: number) {
+    if (shouldUseStaticStandalone()) return staticApi.deleteReferenceMaterial(id);
+    return request<{ deleted: boolean; id: number }>(`/api/questions/references/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  generateCustomTest(payload: {
+    trackId: ExamTrackId;
+    subject: string;
+    topic: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+    language: 'mr' | 'en';
+    count: number;
+    referenceMaterialId?: number;
+    referenceTitle?: string;
+    referenceContent?: string;
+    freshOnly?: boolean;
+  }) {
+    if (shouldUseStaticStandalone()) return staticApi.generateCustomTest(payload);
+    return request<ActiveTestSession & { discardedBySecondAi?: number }>(
+      '/api/questions/custom-generate',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // Question Reports & Admin Review
+  reportQuestion(payload: {
+    questionId: string;
+    mockTestId?: string | null;
+    attemptId?: number | null;
+    trackId?: string | null;
+    subject?: string | null;
+    topic?: string | null;
+    questionSnapshot: Record<string, unknown>;
+    reason: string;
+    details?: string;
+  }) {
+    if (shouldUseStaticStandalone()) return staticApi.reportQuestion(payload);
+    return request<{ report: { id: number; status: string; createdAt: string } }>(
+      '/api/questions/report',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  getAdminReports(status?: string) {
+    if (shouldUseStaticStandalone()) return staticApi.getAdminReports(status);
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    return request<{
+      reports: {
+        id: number;
+        userId: number;
+        reporterName: string;
+        reporterPhone: string;
+        questionId: string;
+        mockTestId: string | null;
+        attemptId: number | null;
+        trackId: string | null;
+        subject: string | null;
+        topic: string | null;
+        questionSnapshot: ReviewQuestion & { difficulty?: string; source?: string };
+        reason: string;
+        details: string;
+        status: 'pending' | 'fixed' | 'dismissed';
+        adminNotes: string;
+        createdAt: string;
+        reviewedAt: string | null;
+      }[];
+    }>(`/api/admin/reports${qs}`);
+  },
+
+  reviewAdminReport(
+    reportId: number,
+    payload: {
+      action: 'fix' | 'dismiss' | 'deactivate_question';
+      adminNotes?: string;
+      updatedFields?: {
+        question?: { en: string; mr: string };
+        options?: { en: [string, string, string, string]; mr: [string, string, string, string] };
+        correctOptionIndex?: 0 | 1 | 2 | 3;
+        explanation?: { en: string; mr: string };
+        topic?: string;
+        source?: string;
+      };
+    }
+  ) {
+    if (shouldUseStaticStandalone()) return staticApi.reviewAdminReport(reportId, payload);
+    return request<{ reportId: number; status: string }>(`/api/admin/reports/${reportId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getAdminQuestionBank(subject?: string) {
+    if (shouldUseStaticStandalone()) return staticApi.getAdminQuestionBank(subject);
+    const qs = subject && subject !== 'all' ? `?subject=${encodeURIComponent(subject)}` : '';
+    return request<{
+      questions: (ReviewQuestion & {
+        difficulty?: string;
+        source?: string;
+        verifiedBySecondAi?: boolean;
+        isActive?: boolean;
+        createdAt?: string;
+      })[];
+    }>(`/api/admin/question-bank${qs}`);
   },
 };

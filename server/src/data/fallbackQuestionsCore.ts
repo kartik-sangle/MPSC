@@ -1,6 +1,6 @@
 import type { ExamTrackId, McqQuestion, QuestionArchetype } from '../types.js';
+import { ORIGINAL_SYLLABUS_SEED_BANK } from './originalSyllabusSeedBank.js';
 import { EXTRA_SEED_BANK } from './extraFallbackQuestions.js';
-import { MPSC_NOTES_SEED_BANK } from './mpscNotesQuestions.js';
 import {
   createSeededRng,
   randomizeQuestionsAndOptions,
@@ -15,6 +15,7 @@ type SeedQuestion = Omit<McqQuestion, 'id' | 'questionNumber' | 'questionType'> 
     | 'multi_statement'
     | 'pair_matching';
   difficultyBand: 'easy' | 'medium' | 'hard';
+  aliases?: string[];
 };
 
 const SEED_BANK: SeedQuestion[] = [
@@ -555,7 +556,7 @@ const SEED_BANK: SeedQuestion[] = [
     },
     correctOptionIndex: 3,
     explanation: {
-      en: 'All three statements are classic MPSC PYQ facts: 1st FYP used Harrod-Domar (agriculture focus), 2nd FYP used Mahalanobis (rapid industrialization), and the Janata Govt introduced the Rolling Plan (1978–80, Gunnar Myrdal concept).',
+      en: 'All three statements are core MPSC Economy syllabus facts: 1st FYP used Harrod-Domar (agriculture focus), 2nd FYP used Mahalanobis (rapid industrialization), and the Janata Govt introduced the Rolling Plan (1978–80, Gunnar Myrdal concept).',
       mr: 'तिन्ही विधाने बरोबर आहेत: पहिली योजना हॅरोड-डोमर (कृषी), दुसरी महालनोबिस (अवजड उद्योग) आणि १९७८–८० दरम्यान सरकती योजना (गुन्नार मिर्डाल संकल्पना) लागू करण्यात आली.',
     },
   },
@@ -1145,7 +1146,7 @@ const SEED_BANK: SeedQuestion[] = [
     questionType: 'direct_factual',
     difficultyBand: 'easy',
     question: {
-      en: 'In October 2024, the Union Cabinet approved "Classical Language" (अभिजात भाषा) status for Marathi along with which other languages?',
+      en: 'In October 2024, the Union Cabinet approved "Classical Language" (Abhijat Bhasha) status for Marathi along with which other languages?',
       mr: 'ऑक्टोबर २०२४ मध्ये केंद्रीय मंत्रिमंडळाने मराठी भाषेला "अभिजात भाषा" दर्जा देताना इतर कोणत्या भाषांनाही हा दर्जा मंजूर केला?',
     },
     options: {
@@ -1386,6 +1387,12 @@ export function buildFallbackQuestionsFromCounts(
   options?: {
     excludedStems?: Set<string>;
     seed?: number;
+    excludePredicate?: (q: {
+      questionEn: string;
+      questionMr: string;
+      optionsEn: string[];
+      optionsMr: string[];
+    }) => boolean;
   }
 ): McqQuestion[] {
   const subjects = Object.keys(counts);
@@ -1393,11 +1400,27 @@ export function buildFallbackQuestionsFromCounts(
   const seed = options?.seed ?? testNumber * 1337;
   const rng = createSeededRng(seed);
 
-  const combinedBank: (SeedQuestion & { aliases?: string[] })[] = [
-    ...MPSC_NOTES_SEED_BANK,
+  const rawCombined: SeedQuestion[] = [
+    ...ORIGINAL_SYLLABUS_SEED_BANK,
     ...SEED_BANK,
     ...EXTRA_SEED_BANK,
   ];
+  const combinedBank: SeedQuestion[] = options?.excludePredicate
+    ? rawCombined.filter(
+        (q) =>
+          !options.excludePredicate!({
+            questionEn: q.question.en,
+            questionMr: q.question.mr,
+            optionsEn: q.options.en,
+            optionsMr: q.options.mr,
+          })
+      )
+    : rawCombined;
+
+  const safeCombinedBank =
+    combinedBank.length > 0
+      ? combinedBank
+      : [...ORIGINAL_SYLLABUS_SEED_BANK, ...SEED_BANK, ...EXTRA_SEED_BANK];
 
   // Bias selection order based on testNumber difficulty curve
   const targetBand =
@@ -1412,14 +1435,14 @@ export function buildFallbackQuestionsFromCounts(
     if (needed === 0) continue;
 
     const acceptedSubjects = new Set(SUBJECT_FALLBACK_ALIASES[subject] ?? [subject]);
-    let pool = combinedBank.filter(
+    let pool = safeCombinedBank.filter(
       (q) =>
         acceptedSubjects.has(q.subject) ||
         q.aliases?.some((alias) => alias === subject || acceptedSubjects.has(alias))
     );
 
     if (pool.length === 0) {
-      pool = combinedBank;
+      pool = safeCombinedBank;
     }
 
     // Strictly prioritize questions NOT already shown (to peer or this user on prior attempt)
@@ -1430,18 +1453,16 @@ export function buildFallbackQuestionsFromCounts(
       (q) => excludedStems.has(q.question.en.trim()) && !usedInThisPaper.has(q.question.en.trim())
     );
 
-    // Sort unseen questions first (tier-matched first, then other bands), and only use seenFallback if unseen pool runs dry
-    const orderedUnseen = [
-      ...shuffleArrayWithRng(unexcluded.filter((q) => q.difficultyBand === targetBand), rng),
-      ...shuffleArrayWithRng(unexcluded.filter((q) => q.difficultyBand !== targetBand), rng),
+    // Prioritize original syllabus bank items, then tier-matched difficulty
+    const originalFirst = (items: SeedQuestion[]) => [
+      ...shuffleArrayWithRng(items.filter((q) => q.sourceFile && q.difficultyBand === targetBand), rng),
+      ...shuffleArrayWithRng(items.filter((q) => q.sourceFile && q.difficultyBand !== targetBand), rng),
+      ...shuffleArrayWithRng(items.filter((q) => !q.sourceFile && q.difficultyBand === targetBand), rng),
+      ...shuffleArrayWithRng(items.filter((q) => !q.sourceFile && q.difficultyBand !== targetBand), rng),
     ];
-    const orderedSeen =
-      orderedUnseen.length >= needed
-        ? []
-        : [
-            ...shuffleArrayWithRng(seenFallback.filter((q) => q.difficultyBand === targetBand), rng),
-            ...shuffleArrayWithRng(seenFallback.filter((q) => q.difficultyBand !== targetBand), rng),
-          ];
+
+    const orderedUnseen = originalFirst(unexcluded);
+    const orderedSeen = orderedUnseen.length >= needed ? [] : originalFirst(seenFallback);
     const ordered = [...orderedUnseen, ...orderedSeen];
 
     for (let i = 0; i < needed; i++) {
@@ -1451,16 +1472,26 @@ export function buildFallbackQuestionsFromCounts(
         id: `${trackId}-t${testNumber}-u${seed}-q${qNum}`,
         questionNumber: qNum,
         subject,
+        subSubject: candidate.subSubject,
         topic: candidate.topic,
         questionType: normalizeArchetype(candidate.questionType),
         question: candidate.question,
         options: candidate.options,
         correctOptionIndex: candidate.correctOptionIndex,
         explanation: candidate.explanation,
+        difficulty: candidate.difficultyBand,
+        source: candidate.source ?? 'MPSC Official Syllabus Blueprint',
+        sourceFile: candidate.sourceFile ?? 'MPSC Official Syllabus Blueprint',
+        sourcePage: candidate.sourcePage ?? 'Curated Practice Bank',
+        verificationStatus: candidate.verificationStatus ?? 'verified_syllabus',
+        mathVerifiedByCode: candidate.mathVerifiedByCode,
       });
       qNum += 1;
     }
   }
 
-  return randomizeQuestionsAndOptions(assembled, seed);
+  return randomizeQuestionsAndOptions(assembled, seed, {
+    subjectOrder: subjects,
+    balanceAnswerKey: true,
+  });
 }

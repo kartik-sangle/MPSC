@@ -1,5 +1,12 @@
 import { EXAM_TRACKS } from '../data/syllabusKnowledgeBase.js';
-import type { ExamTrackId, MarkingRule, McqQuestion, ScoreResult, SubjectBreakdownItem } from '../types.js';
+import type {
+  ExamTrackId,
+  MarkingRule,
+  McqQuestion,
+  ScoreResult,
+  SubjectBreakdownItem,
+  TopicBreakdownItem,
+} from '../types.js';
 
 export function getMarkingRule(trackId: ExamTrackId): MarkingRule {
   const track = EXAM_TRACKS[trackId];
@@ -26,20 +33,28 @@ export function getDurationMinutes(trackId: ExamTrackId, questionCount: number):
   return Math.max(5, scaled);
 }
 
+function roundScore(value: number): number {
+  return Math.round((value + Number.EPSILON) * 1000) / 1000;
+}
+
 function roundToTwo(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function isValidOptionIndex(val: unknown): val is 0 | 1 | 2 | 3 {
+  return val === 0 || val === 1 || val === 2 || val === 3;
 }
 
 /**
  * Official MPSC 2026 Marking System Calculator
  * Formula: Final Score = (Correct * Marks_Per_Q) - (Incorrect * Penalty_Per_Q)
  * Unattempted questions carry 0 marks.
- * Retains exact decimal fractions (.25 / .50 / .75) without integer rounding.
- * MPSC 2026 Prelims & Mains tracks use 1/4th negative marking and >= 40% passing threshold.
+ * Retains exact decimal fractions (.25 / .50 / .625 / .75) without integer rounding.
+ * Negative marking is 1/4th across all Prelims & Mains tracks.
  */
 export function evaluateAttempt(
   trackId: ExamTrackId,
-  questions: Pick<McqQuestion, 'id' | 'subject' | 'correctOptionIndex'>[],
+  questions: (Pick<McqQuestion, 'id' | 'subject' | 'correctOptionIndex'> & { topic?: string })[],
   answersByQuestionId: Record<string, number | null | undefined>
 ): ScoreResult {
   if (questions.length === 0) {
@@ -55,9 +70,14 @@ export function evaluateAttempt(
     string,
     { total: number; correct: number; incorrect: number; unattempted: number }
   >();
+  const topicStats = new Map<
+    string,
+    { subject: string; topic: string; total: number; correct: number; incorrect: number; unattempted: number }
+  >();
 
   for (const question of questions) {
-    const selected = answersByQuestionId[question.id];
+    const rawSelected = answersByQuestionId[question.id];
+    const selected = isValidOptionIndex(rawSelected) ? rawSelected : null;
     const current = subjectStats.get(question.subject) ?? {
       total: 0,
       correct: 0,
@@ -66,24 +86,40 @@ export function evaluateAttempt(
     };
     current.total += 1;
 
-    if (selected === null || selected === undefined) {
+    const topicName = (question.topic || question.subject).trim();
+    const topicKey = `${question.subject}::${topicName}`;
+    const tStats = topicStats.get(topicKey) ?? {
+      subject: question.subject,
+      topic: topicName,
+      total: 0,
+      correct: 0,
+      incorrect: 0,
+      unattempted: 0,
+    };
+    tStats.total += 1;
+
+    if (selected === null) {
       totalUnattempted += 1;
       current.unattempted += 1;
+      tStats.unattempted += 1;
     } else if (selected === question.correctOptionIndex) {
       totalCorrect += 1;
       current.correct += 1;
+      tStats.correct += 1;
     } else {
       totalIncorrect += 1;
       current.incorrect += 1;
+      tStats.incorrect += 1;
     }
 
     subjectStats.set(question.subject, current);
+    topicStats.set(topicKey, tStats);
   }
 
-  const positiveMarks = roundToTwo(totalCorrect * rule.marksPerCorrect);
-  const negativeMarks = roundToTwo(totalIncorrect * rule.negativeMarksPerIncorrect);
-  const finalScore = roundToTwo(positiveMarks - negativeMarks);
-  const maxScore = roundToTwo(questions.length * rule.marksPerCorrect);
+  const positiveMarks = roundScore(totalCorrect * rule.marksPerCorrect);
+  const negativeMarks = roundScore(totalIncorrect * rule.negativeMarksPerIncorrect);
+  const finalScore = roundScore(positiveMarks - negativeMarks);
+  const maxScore = roundScore(questions.length * rule.marksPerCorrect);
 
   const scorePercentage = maxScore > 0 ? roundToTwo((finalScore / maxScore) * 100) : 0;
   const attemptedCount = totalCorrect + totalIncorrect;
@@ -94,10 +130,10 @@ export function evaluateAttempt(
   const subjectBreakdown: SubjectBreakdownItem[] = Array.from(subjectStats.entries()).map(
     ([subject, stats]) => {
       const subjectAttempted = stats.correct + stats.incorrect;
-      const marksObtained = roundToTwo(
+      const marksObtained = roundScore(
         stats.correct * rule.marksPerCorrect - stats.incorrect * rule.negativeMarksPerIncorrect
       );
-      const maxMarks = roundToTwo(stats.total * rule.marksPerCorrect);
+      const subjectMax = roundScore(stats.total * rule.marksPerCorrect);
       return {
         subject,
         total: stats.total,
@@ -107,10 +143,32 @@ export function evaluateAttempt(
         accuracyPercentage:
           subjectAttempted > 0 ? roundToTwo((stats.correct / subjectAttempted) * 100) : 0,
         marksObtained,
-        maxMarks,
+        maxMarks: subjectMax,
       };
     }
   );
+
+  const topicBreakdown: TopicBreakdownItem[] = Array.from(topicStats.values())
+    .map((ts) => {
+      const att = ts.correct + ts.incorrect;
+      return {
+        subject: ts.subject,
+        topic: ts.topic,
+        total: ts.total,
+        correct: ts.correct,
+        incorrect: ts.incorrect,
+        unattempted: ts.unattempted,
+        accuracyPercentage: att > 0 ? roundToTwo((ts.correct / att) * 100) : 0,
+      };
+    })
+    .sort((a, b) => {
+      if (b.incorrect !== a.incorrect) return b.incorrect - a.incorrect;
+      return a.accuracyPercentage - b.accuracyPercentage;
+    });
+
+  const weakTopics = topicBreakdown
+    .filter((t) => t.incorrect > 0 || (t.total > t.unattempted && t.accuracyPercentage < 60))
+    .slice(0, 6);
 
   return {
     trackId,
@@ -129,5 +187,7 @@ export function evaluateAttempt(
     passed,
     passingPercentage: rule.passingPercentage,
     subjectBreakdown,
+    topicBreakdown,
+    weakTopics,
   };
 }

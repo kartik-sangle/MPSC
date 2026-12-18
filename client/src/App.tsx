@@ -10,11 +10,14 @@ import { BottomNav, type MobileNavTab } from './components/BottomNav';
 import { AuthPage } from './components/AuthPage';
 import { Dashboard } from './components/Dashboard';
 import { ExamCBT } from './components/ExamCBT';
+import { ExamInstructions } from './components/ExamInstructions';
 import { ResultScreen } from './components/ResultScreen';
 import { PyqAnalyzerModal } from './components/PyqAnalyzerModal';
 import { ProgressChartsModal } from './components/ProgressChartsModal';
 import { TricksHub } from './components/TricksHub';
 import { MaharashtraMapsHub } from './components/MaharashtraMapsHub';
+import { CustomPracticeBuilder } from './components/CustomPracticeBuilder';
+import { AdminReportsPage } from './components/AdminReportsPage';
 import { PrivacyShield } from './components/PrivacyShield';
 import type {
   ActiveTestSession,
@@ -33,8 +36,9 @@ function MainApp() {
   const [descriptiveTrack, setDescriptiveTrack] = useState<DescriptiveTrackMeta | null>(null);
   const [mainsHubStatus, setMainsHubStatus] = useState<MainsHubStatusMap | null>(null);
   const [selectedTrackId, setSelectedTrackId] = useState<ExamTrackId>('group_c');
-  const [questionCount, setQuestionCount] = useState<25 | 50 | 100 | 150>(100);
+  const [questionCount, setQuestionCount] = useState<25 | 50 | 80 | 100 | 150>(100);
 
+  const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
   const [activeTest, setActiveTest] = useState<ActiveTestSession | null>(null);
   const [activeResult, setActiveResult] = useState<AttemptResult | null>(null);
 
@@ -42,6 +46,8 @@ function MainApp() {
   const [chartsOpen, setChartsOpen] = useState(false);
   const [tricksOpen, setTricksOpen] = useState(false);
   const [mapsOpen, setMapsOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
 
   const [startingTestKey, setStartingTestKey] = useState<string | null>(null);
   const [syncingProgress, setSyncingProgress] = useState(false);
@@ -71,6 +77,7 @@ function MainApp() {
       setTracks([]);
       setDescriptiveTrack(null);
       setMainsHubStatus(null);
+      setPendingSession(null);
       setActiveTest(null);
       setActiveResult(null);
     }
@@ -105,9 +112,11 @@ function MainApp() {
         testNumber,
         questionCount,
         forceRegenerate,
+        language,
       });
       setActiveResult(null);
-      setActiveTest(session);
+      setActiveTest(null);
+      setPendingSession(session);
     } catch (err) {
       setDashboardError(err instanceof Error ? err.message : 'Could not start mock test.');
     } finally {
@@ -150,6 +159,28 @@ function MainApp() {
     );
   }
 
+  // Instructions page before CBT starts (shows pattern, -0.25 negative marking, and configurable duration)
+  if (user && pendingSession) {
+    const matchingTrack = tracks.find((t) => t.id === pendingSession.trackId);
+    return (
+      <>
+        <PrivacyShield />
+        <ExamInstructions
+          session={pendingSession}
+          track={matchingTrack}
+          onCancel={() => setPendingSession(null)}
+          onStartExam={(customDurationMinutes) => {
+            setActiveTest({
+              ...pendingSession,
+              durationMinutes: customDurationMinutes,
+            });
+            setPendingSession(null);
+          }}
+        />
+      </>
+    );
+  }
+
   // CBT Mode runs full-screen distraction-free without WebGL backdrop or top navbar
   if (user && activeTest) {
     return (
@@ -165,7 +196,7 @@ function MainApp() {
   }
 
   return (
-    <div className="relative min-h-screen text-[#002B5B] dark:text-[#ECDBBA]">
+    <div className="relative min-h-screen overflow-x-clip text-[#002B5B] dark:text-[#ECDBBA]">
       <PrivacyShield />
       {/* Fixed ThreeUI Cloud Field Portal Backdrop */}
       <div
@@ -192,22 +223,33 @@ function MainApp() {
       <Navbar
         tricksOpen={tricksOpen}
         mapsOpen={mapsOpen}
+        adminOpen={adminOpen}
         onOpenTricks={() => {
           setActiveResult(null);
           setMapsOpen(false);
+          setAdminOpen(false);
           setTricksOpen(true);
         }}
         onOpenMaps={() => {
           setActiveResult(null);
           setTricksOpen(false);
+          setAdminOpen(false);
           setMapsOpen(true);
         }}
         onOpenCharts={() => setChartsOpen(true)}
+        onOpenAdmin={() => {
+          setActiveResult(null);
+          setTricksOpen(false);
+          setMapsOpen(false);
+          setAdminOpen(true);
+        }}
         onGoHome={() => {
+          setPendingSession(null);
           setActiveTest(null);
           setActiveResult(null);
           setTricksOpen(false);
           setMapsOpen(false);
+          setAdminOpen(false);
         }}
       />
 
@@ -221,6 +263,8 @@ function MainApp() {
             void refreshDashboardData();
           }}
         />
+      ) : adminOpen ? (
+        <AdminReportsPage onBack={() => setAdminOpen(false)} />
       ) : mapsOpen ? (
         <MaharashtraMapsHub onBack={() => setMapsOpen(false)} />
       ) : tricksOpen ? (
@@ -231,6 +275,35 @@ function MainApp() {
             setMapsOpen(true);
           }}
         />
+      ) : tracks.length === 0 ? (
+        <main
+          data-testid="dashboard-loading-fallback"
+          className="mx-auto max-w-2xl px-4 py-12 text-center"
+        >
+          <div className="paper-card rounded-2xl p-6">
+            {dashboardError ? (
+              <>
+                <p className="font-marathi text-sm font-semibold text-[#EA5455] dark:text-[#FCA5A5]">
+                  {dashboardError}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDashboardError(null);
+                    void refreshDashboardData();
+                  }}
+                  className="threeui-keycap-primary mt-4 min-h-[42px] rounded-xl px-5 py-2 text-xs font-bold"
+                >
+                  {language === 'mr' ? 'पुन्हा प्रयत्न करा' : 'Retry Loading Dashboard'}
+                </button>
+              </>
+            ) : (
+              <p className="font-marathi text-sm font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
+                {I18N[language].brand.loading}
+              </p>
+            )}
+          </div>
+        </main>
       ) : (
         <Dashboard
           tracks={tracks}
@@ -252,6 +325,7 @@ function MainApp() {
             setMapsOpen(true);
           }}
           onOpenCharts={() => setChartsOpen(true)}
+          onOpenCustomBuilder={() => setCustomOpen(true)}
           onSyncProgress={() => {
             void refreshDashboardData();
           }}
@@ -308,18 +382,34 @@ function MainApp() {
 
       {user && tracks.length > 0 && (
         <>
-          <PyqAnalyzerModal
-            open={pyqOpen}
-            tracks={tracks}
-            initialTrackId={selectedTrackId}
-            onClose={() => setPyqOpen(false)}
-          />
-          <ProgressChartsModal
-            open={chartsOpen}
-            tracks={tracks}
-            initialTrackId={selectedTrackId}
-            onClose={() => setChartsOpen(false)}
-          />
+          {pyqOpen && (
+            <PyqAnalyzerModal
+              open={true}
+              tracks={tracks}
+              initialTrackId={selectedTrackId}
+              onClose={() => setPyqOpen(false)}
+            />
+          )}
+          {chartsOpen && (
+            <ProgressChartsModal
+              open={true}
+              tracks={tracks}
+              initialTrackId={selectedTrackId}
+              onClose={() => setChartsOpen(false)}
+            />
+          )}
+          {customOpen && (
+            <CustomPracticeBuilder
+              open={true}
+              onClose={() => setCustomOpen(false)}
+              tracks={tracks}
+              defaultTrackId={selectedTrackId}
+              onSessionReady={(session) => {
+                setActiveResult(null);
+                setActiveTest(session);
+              }}
+            />
+          )}
         </>
       )}
     </div>

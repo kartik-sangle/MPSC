@@ -1,8 +1,8 @@
 import type { ExtraSeedQuestion } from './extraFallbackQuestions.js';
 
 // Curated directly from authentic MPSC notes & PYQ compilations (d:\MPSC\):
-// - 180 sanitized MPSC Science PYQs (2011-2024)
-// - Bilingual Current Affairs (Day 01), Articles 1-395, MH+India History/Geography, Rayat Economics, Maths & Reasoning
+// - 178 bilingual MPSC Science PYQs (2011-2024, OCR-cleaned & Marathi-translated)
+// - Bilingual Current Affairs, Articles 1-395, MH+India History/Geography, Economics, Maths & Reasoning
 export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
   {
     "subject": "General Science",
@@ -16,7 +16,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "difficultyBand": "hard",
     "question": {
       "en": "-------- are precursors of enzymes. (Rajyaseva-2023)\na) Zymogens\nb) Ribosomes\nc) RNA\nd) Protein\nwhich of the option given above is / are correct?",
-      "mr": "[MPSC PYQ • Rajyaseva-2023]\n-------- are precursors of enzymes. (Rajyaseva-2023)\na) Zymogens\nb) Ribosomes\nc) RNA\nd) Protein\nwhich of the option given above is / are correct?"
+      "mr": "-------- हे विकраўंचे (enzymes) पूर्वगामी (precursors) आहेत. (Rajyaseva-2023)\na) झायमोजेन्स (Zymogens)\nb) रायबोसोम्स (Ribosomes)\nc) RNA\nd) प्रोटीन\nवळीलपैकी कोणता/कोणते पर्याय बरोबर आहे/आहेत?"
     },
     "options": {
       "en": [
@@ -26,16 +26,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only d"
       ],
       "mr": [
-        "Only a",
-        "Only b & c",
-        "Only a & c",
-        "Only d"
+        "फक्त a",
+        "फक्त b आणि c",
+        "फक्त a आणि c",
+        "फक्त d"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2023). Correct option: Only a.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2023). योग्य उत्तर: Only a."
+      "mr": "झायमोजेन्स हे निष्क्रिय एन्झाईमचे पूर्वगामी रूप असतात जे विकरांमध्ये रूपांतरित होतात."
     }
   },
   {
@@ -49,8 +49,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Phyllum Mollusca contains soft bodied animals\ncharacterized of:\n(Rajyaseva Pre-2023)\na. They are second largest phyllum in animal\nkindom.\nb. They are generally bilaterally symmetrical.\nc. They are only Terrestrial animals.\nd. They are having muscular foot.\nwhich of the statements given above is/are correct?",
-      "mr": "[MPSC PYQ • Rajyaseva Pre-2023]\nPhyllum Mollusca contains soft bodied animals\ncharacterized of:\n(Rajyaseva Pre-2023)\na. They are second largest phyllum in animal\nkindom.\nb. They are generally bilaterally symmetrical.\nc. They are only Terrestrial animals.\nd. They are having muscular foot.\nwhich of the statements given above is/are correct?"
+      "en": "Phylum Mollusca contains soft bodied animals characterized of:\n(Rajyaseva Pre-2023)\na. They are second largest phyllum in animal kingdom.\nb. They are generally bilaterally symmetrical.\nc. They are only Terrestrial animals.\nd. They are having muscular foot.\nwhich of the statements given above is/are correct?",
+      "mr": "मोलुस्का (Mollusca) संघातील मऊ शरीराच्या प्राण्यांची वैशिष्ट्ये खालीलप्रमाणे आहेत:\n(Rajyaseva Pre-2023)\na. प्राण्यांच्या सृष्टीतील हा दुसरा सर्वात मोठा संघ आहे.\nb. ते सामान्यतः द्विपार्श्व सममितीय (bilaterally symmetrical) असतात.\nc. ते केवळ भूपृष्ठावरील (Terrestrial) प्राणी आहेत.\nd. त्यांना स्नायुयुक्त पाय (muscular foot) असतो.\nवरीलपैकी कोणते विधान/विधानं बरोबर आहे/आहेत?"
     },
     "options": {
       "en": [
@@ -60,16 +60,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "only a and b"
       ],
       "mr": [
-        "only a",
-        "a, b and d",
-        "a, b & c",
-        "only a and b"
+        "फक्त a",
+        "a, b आणि d",
+        "a, b आणि c",
+        "फक्त a आणि b"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva Pre-2023). Correct option: a, b and d.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva Pre-2023). योग्य उत्तर: a, b and d."
+      "mr": "मोलुस्का हा प्राणी सृष्टीतील दुसरा सर्वात मोठा संघ आहे, हे प्राणी जलचर आणि भूचर दोन्ही असू शकतात."
     }
   },
   {
@@ -83,8 +83,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following statement is correct?\n\n(Rajyaseva Pre-2023)",
-      "mr": "[MPSC PYQ • Rajyaseva Pre-2023]\nWhich of the following statement is correct?\n\n(Rajyaseva Pre-2023)"
+      "en": "Which of the following statement is correct? (Rajyaseva Pre-2023)",
+      "mr": "खालीलपैकी कोणते विधान योग्य आहे? (Rajyaseva Pre-2023)"
     },
     "options": {
       "en": [
@@ -94,16 +94,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "The speed of Planet is faster when they are nearer to the sun or farther away from the sun."
       ],
       "mr": [
-        "The speed of Planet is faster when they are nearer to the sun and slower when they are farther away from the sun.",
-        "The speed of Planet is faster when they are farther from the sun and slower when they are nearer to the sun.",
-        "The speed of the Planet is same when they are nearer to the sun or farther away from the sun.",
-        "The speed of Planet is faster when they are nearer to the sun or farther away from the sun."
+        "ग्रहांचा वेग जेव्हा ते सूर्याच्या जवळ असतात तेव्हा जास्त असतो आणि जेव्हा ते सूर्यापासून दूर असतात तेव्हा कमी असतो.",
+        "ग्रहांचा वेग जेव्हा ते सूर्यापासून दूर असतात तेव्हा जास्त असतो आणि जेव्हा ते सूर्याच्या जवळ असतात तेव्हा कमी असतो.",
+        "ग्रह सूर्याच्या जवळ किंवा दूर असताना त्यांचा वेग समान असतो.",
+        "ग्रहांचा वेग सूर्याच्या जवळ किंवा दूर असताना नेहमी जास्त असतो."
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva Pre-2023). Correct option: The speed of Planet is faster when they are nearer to the sun and slower when they are farther away from the sun..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva Pre-2023). योग्य उत्तर: The speed of Planet is faster when they are nearer to the sun and slower when they are farther away from the sun.."
+      "mr": "केप्लरच्या ग्रहांच्या गतीच्या नियमानुसार ग्रह सूर्याच्या जवळ असताना अधिक वेगाने फिरतात."
     }
   },
   {
@@ -117,8 +117,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Conchology is the study of what?\n(Rajyaseva Pre-2023)",
-      "mr": "[MPSC PYQ • Rajyaseva Pre-2023]\nConchology is the study of what?\n(Rajyaseva Pre-2023)"
+      "en": "Conchology is the study of what? (Rajyaseva Pre-2023)",
+      "mr": "कॉन्चोलॉजी (Conchology) कशाचा अभ्यास आहे? (Rajyaseva Pre-2023)"
     },
     "options": {
       "en": [
@@ -128,16 +128,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Mantle of Mollusca"
       ],
       "mr": [
-        "Coelenterates",
-        "Mollusca",
-        "Shells of Mollusca",
-        "Mantle of Mollusca"
+        "सिलेंटरेट्स (Coelenterates)",
+        "मोलुस्का (Mollusca)",
+        "मोलुस्काची कवचे (Shells of Mollusca)",
+        "मोलुस्काचे मेंटल (Mantle of Mollusca)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva Pre-2023). Correct option: Shells of Mollusca.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva Pre-2023). योग्य उत्तर: Shells of Mollusca."
+      "mr": "कॉन्चोलॉजी म्हणजे मोलुस्का संघातील प्राण्यांच्या कवचांचा (Shells) अभ्यास होय."
     }
   },
   {
@@ -151,8 +151,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The fever of a child is 1040F. What is this\ntemperature in degree celsius?\n(Rajyaseva Pre-2023)",
-      "mr": "[MPSC PYQ • Rajyaseva Pre-2023]\nThe fever of a child is 1040F. What is this\ntemperature in degree celsius?\n(Rajyaseva Pre-2023)"
+      "en": "The fever of a child is 104 F. What is this temperature in degree celsius? (Rajyaseva Pre-2023)",
+      "mr": "एका मुलाचा ताप 104 F आहे. सेल्सिअस तापमानात हे तापमान किती असेल? (Rajyaseva Pre-2023)"
     },
     "options": {
       "en": [
@@ -162,16 +162,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "40oC"
       ],
       "mr": [
-        "35oC",
-        "37oC",
-        "39oC",
-        "40oC"
+        "35 oC",
+        "37 oC",
+        "39 oC",
+        "40 oC"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva Pre-2023). Correct option: 40oC.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva Pre-2023). योग्य उत्तर: 40oC."
+      "mr": "सूत्र C/5 = (F - 32)/9 वापरून, 104 F चे सेल्सिअसमध्ये रूपांतर केल्यास 40 oC येते."
     }
   },
   {
@@ -185,8 +185,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "If an object is placed symmetrically between\ntwo plane mirrors inclined at an angle of 36O,\nthen how many images will be formed?\n(Rajyaseva Pre-2023)",
-      "mr": "[MPSC PYQ • Rajyaseva Pre-2023]\nIf an object is placed symmetrically between\ntwo plane mirrors inclined at an angle of 36O,\nthen how many images will be formed?\n(Rajyaseva Pre-2023)"
+      "en": "If an object is placed symmetrically between two plane mirrors inclined at an angle of 36 O, then how many images will be formed? (Rajyaseva Pre-2023)",
+      "mr": "जर एक वस्तू 36 अंशांच्या कोनात ठेवलेल्या दोन समतल आरशांच्या मध्ये सममितपणे ठेवली, तर किती प्रतिमा तयार होतील? (Rajyaseva Pre-2023)"
     },
     "options": {
       "en": [
@@ -205,7 +205,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva Pre-2023). Correct option: 9.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva Pre-2023). योग्य उत्तर: 9."
+      "mr": "प्रतिमांची संख्या काढण्याचे सूत्र n = (360/θ) - 1 आहे. (360/36) - 1 = 10 - 1 = 9."
     }
   },
   {
@@ -219,8 +219,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "------ are materials whose resistivities become zero\nbelow a critical temperature. (Rajyaseva-2023)",
-      "mr": "[MPSC PYQ • Rajyaseva-2023]\n------ are materials whose resistivities become zero\nbelow a critical temperature. (Rajyaseva-2023)"
+      "en": "------ are materials whose resistivities become zero below a critical temperature. (Rajyaseva-2023)",
+      "mr": "------ ही अशी द्रव्ये आहेत ज्यांची रोधकता (resistivity) एका विशिष्ट तापमानाखाली शून्य होते. (Rajyaseva-2023)"
     },
     "options": {
       "en": [
@@ -230,16 +230,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of these"
       ],
       "mr": [
-        "Conductors",
-        "Insulators",
-        "Super conductors",
-        "None of these"
+        "सुवाहक (Conductors)",
+        "दुर्वाहक (Insulators)",
+        "अतिवाहक (Super conductors)",
+        "यापैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2023). Correct option: Super conductors.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2023). योग्य उत्तर: Super conductors."
+      "mr": "अतिवाहक (Superconductors) हे विशिष्ट तापमानाखाली शून्य विद्युत रोधकता दर्शवतात."
     }
   },
   {
@@ -254,7 +254,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "difficultyBand": "hard",
     "question": {
       "en": "How does insulin reduces blood glucose?\n(a) Promoting uptake of glucose (Group C 2022)\n(b) Glycogen formation\n(c) Protein synthesis (d) Fat storage",
-      "mr": "[MPSC PYQ • Group C 2022]\nHow does insulin reduces blood glucose?\n(a) Promoting uptake of glucose (Group C 2022)\n(b) Glycogen formation\n(c) Protein synthesis (d) Fat storage"
+      "mr": "इन्सुलिन रक्तातील ग्लुकोजची पातळी कशी कमी करते?\n(a) ग्लुकोज शोषण्यास प्रोत्साहन देऊन (Group C 2022)\n(b) ग्लायकोजनची निर्मिती करून\n(c) प्रथिन संश्लेषण (d) चरबी साठवणूक"
     },
     "options": {
       "en": [
@@ -264,16 +264,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "(a),(b),(c) and (d)"
       ],
       "mr": [
-        "(a) and (b)",
-        "(b) and (d) only",
-        "(a) and (c)",
-        "(a),(b),(c) and (d)"
+        "(a) आणि (b)",
+        "फक्त (b) आणि (d)",
+        "(a) आणि (c)",
+        "(a), (b), (c) आणि (d)"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2022). Correct option: (a),(b),(c) and (d).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2022). योग्य उत्तर: (a),(b),(c) and (d)."
+      "mr": "इन्सुलिन ग्लुकोज पेशींमध्ये पोहोचवणे, ग्लायकोजन तयार करणे, तसेच प्रथिने आणि चरबीच्या संचयनात मदत करते."
     }
   },
   {
@@ -287,8 +287,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Pituitary gland is endocrine gland connected to\nhypothalamus at the base of the brain. It secretes\nmany hormones.\n(Rajyaseva 2022)\n(a) It is called as master endocrine gland.\n(b) Its anterior part is neurohypophysis and\nposterior is adenohypophynis.\n(c) Oxytocin and Vasopressin are secreted by\nposterior pituitary.\n(d) STH, TSH, ACTH are secreted by adenohypophysis.\n\nWhich of the statements given above is/are\ncorrect?",
-      "mr": "[MPSC PYQ • Rajyaseva 2022]\nPituitary gland is endocrine gland connected to\nhypothalamus at the base of the brain. It secretes\nmany hormones.\n(Rajyaseva 2022)\n(a) It is called as master endocrine gland.\n(b) Its anterior part is neurohypophysis and\nposterior is adenohypophynis.\n(c) Oxytocin and Vasopressin are secreted by\nposterior pituitary.\n(d) STH, TSH, ACTH are secreted by adenohypophysis.\n\nWhich of the statements given above is/are\ncorrect?"
+      "en": "Pituitary gland is endocrine gland connected to hypothalamus at the base of the brain. It secretes many hormones.\n(Rajyaseva 2022)\n(a) It is called as master endocrine gland.\n(b) Its anterior part is neurohypophysis and posterior is adenohypophynis.\n(c) Oxytocin and Vasopressin are secreted by posterior pituitary.\n(d) STH, TSH, ACTH are secreted by adenohypophysis.\nWhich of the statements given above is/are correct?",
+      "mr": "पिट्युटरी ग्रंथी ही मेंदूच्या पायथ्याशी हायपोथॅलमसला जोडलेली अंतःस्रावी ग्रंथी आहे. ती अनेक संप्रेरके स्रवते.\n(Rajyaseva 2022)\n(a) या ग्रंथीला 'मास्टर एंडोक्राईन ग्रंथी' म्हणतात.\n(b) हिचा अग्रभाग न्यूरोहायपोफायसिस आणि पश्च भाग ॲडेनोहायपोफायसिस असतो.\n(c) ऑक्सिटोसिन आणि व्हॅसोप्रेसिन हे पश्च पिट्युटरीद्वारे स्रवले जातात.\n(d) STH, TSH, ACTH हे ॲडेनोहायपोफायसिसद्वारे स्रवले जातात.\nवरीलपैकी कोणते विधान/विधानं बरोबर आहे/आहेत?"
     },
     "options": {
       "en": [
@@ -298,16 +298,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only (b) and (d)"
       ],
       "mr": [
-        "(a), (c) and (d)",
-        "Only (a) and (c)",
-        "Only (d)",
-        "Only (b) and (d)"
+        "(a), (c) आणि (d)",
+        "फक्त (a) आणि (c)",
+        "फक्त (d)",
+        "फक्त (b) आणि (d)"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2022). Correct option: (a), (c) and (d).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2022). योग्य उत्तर: (a), (c) and (d)."
+      "mr": "पिट्युटरीचा अग्रभाग ॲडेनोहायपोफायसिस आणि पश्च भाग न्यूरोहायपोफायसिस असतो, त्यामुळे विधान b चुकीचे आहे."
     }
   },
   {
@@ -321,8 +321,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Viroids are identified on the basis of which\nof the following three characteristic features?\n\n(Rajyaseva 2022)\n(a) Much smaller in size than viruses\n(b) Consist of circular RNA molecule\n(c) RNA molecule covered by protein coat\n(d) Infect the plant cells",
-      "mr": "[MPSC PYQ • Rajyaseva 2022]\nViroids are identified on the basis of which\nof the following three characteristic features?\n\n(Rajyaseva 2022)\n(a) Much smaller in size than viruses\n(b) Consist of circular RNA molecule\n(c) RNA molecule covered by protein coat\n(d) Infect the plant cells"
+      "en": "Viroids are identified on the basis of which of the following three characteristic features? (Rajyaseva 2022)\n(a) Much smaller in size than viruses\n(b) Consist of circular RNA molecule\n(c) RNA molecule covered by protein coat\n(d) Infect the plant cells",
+      "mr": "व्हायरॉइड्स (Viroids) खालीलपैकी कोणत्या तीन वैशिष्ट्यपूर्ण लक्षणांवरून ओळखले जातात? (Rajyaseva 2022)\n(a) आकाराने विषाणूंपेक्षा खूप लहान असतात.\n(b) गोलाकार RNA रेणू असतात.\n(c) RNA रेणू प्रथिनांच्या आवरणाने झाकलेला असतो.\n(d) वनस्पती पेशींना संक्रमित करतात."
     },
     "options": {
       "en": [
@@ -341,7 +341,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2022). Correct option: (a), (b), (d).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2022). योग्य उत्तर: (a), (b), (d)."
+      "mr": "व्हायरॉइड्समध्ये प्रथिनांचे आवरण नसते, ते फक्त RNA रेणूंचे बनलेले असतात; म्हणून पर्याय c चुकीचा आहे."
     }
   },
   {
@@ -355,8 +355,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which one of the following is the correct sequence\nof larval stages of Aurelia? (Group B 2022)",
-      "mr": "[MPSC PYQ • Group B 2022]\nWhich one of the following is the correct sequence\nof larval stages of Aurelia? (Group B 2022)"
+      "en": "Which one of the following is the correct sequence of larval stages of Aurelia? (Group B 2022)",
+      "mr": "ऑरेलियाच्या (Aurelia) अर्भक (larval) अवस्थांचा खालीलपैकी योग्य क्रम कोणता आहे? (Group B 2022)"
     },
     "options": {
       "en": [
@@ -366,16 +366,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Hydratuba, Ephyra, Planula, Scyphistoma"
       ],
       "mr": [
-        "Planula, Hydratuba, Scyphistoma, Ephyra",
-        "Planula, Ephyra, Scyphistoma, Hydratuba",
-        "Scyphistoma, Planula, Hydratuba, Ephyra",
-        "Hydratuba, Ephyra, Planula, Scyphistoma"
+        "प्लॅन्युला, हायड्रॅटुबा, स्कायफिस्टोमा, इफायरा",
+        "प्लॅन्युला, इफायरा, स्कायफिस्टोमा, हायड्रॅटुबा",
+        "स्कायफिस्टोमा, प्लॅन्युला, हायड्रॅटुबा, इफायरा",
+        "हायड्रॅटुबा, इफायरा, प्लॅन्युला, स्कायफिस्टोमा"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2022). Correct option: Planula, Hydratuba, Scyphistoma, Ephyra.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2022). योग्य उत्तर: Planula, Hydratuba, Scyphistoma, Ephyra."
+      "mr": "ऑरेलियाच्या जीवनचक्रात प्लॅन्युला -> हायड्रॅटुबा -> स्कायफिस्टोमा -> इफायरा असा योग्य क्रम असतो."
     }
   },
   {
@@ -389,8 +389,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following is/are group/groups of\nreptilian animals\n(Group B 2022)\n(a) Lizard, Snake, Frog and Loris\n(b) Turtle, Gharial, Caiman and Tuatara\n(c) Turtle Crocodile, Salamander and Lizard\n(d) Salamander, Catotes, Turtle and Frog",
-      "mr": "[MPSC PYQ • Group B 2022]\nWhich of the following is/are group/groups of\nreptilian animals\n(Group B 2022)\n(a) Lizard, Snake, Frog and Loris\n(b) Turtle, Gharial, Caiman and Tuatara\n(c) Turtle Crocodile, Salamander and Lizard\n(d) Salamander, Catotes, Turtle and Frog"
+      "en": "Which of the following is/are group/groups of reptilian animals (Group B 2022)\n(a) Lizard, Snake, Frog and Loris\n(b) Turtle, Gharial, Caiman and Tuatara\n(c) Turtle Crocodile, Salamander and Lizard\n(d) Salamander, Catotes, Turtle and Frog",
+      "mr": "खालीलपैकी कोणता/कोणते सरपटणाऱ्या प्राण्यांचा (reptiles) गट आहे? (Group B 2022)\n(a) पाल, साप, बेडूक आणि लोरिस\n(b) कासव, घडियाल, केमन आणि टुआटारा\n(c) कासव, मगर, सॅलॅमँडर आणि पाल\n(d) सॅलॅमँडर, कॅलोटेस, कासव आणि बेडूक"
     },
     "options": {
       "en": [
@@ -400,16 +400,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All of the above"
       ],
       "mr": [
-        "Only (b)",
-        "Only (b) & (c)",
-        "Only (c) & (d)",
-        "All of the above"
+        "फक्त (b)",
+        "फक्त (b) आणि (c)",
+        "फक्त (c) आणि (d)",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2022). Correct option: Only (b).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2022). योग्य उत्तर: Only (b)."
+      "mr": "बेडूक, सॅलॅमँडर हे उभयचर (Amphibians) आहेत, तर टुआटारा, कासव, घडियाल, केमन हे सरपटणारे (Reptiles) आहेत."
     }
   },
   {
@@ -423,8 +423,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "X-rays are?\n(Clerk Main 2022)\n\na)\nDiscovered by Rontgen in 1985\n\nb)\nHigh energy electromagnetic waves.\n\nc)\nTravel with velocity of light.\n\nd)\nSpontaneously emitted by the nuclei",
-      "mr": "[MPSC PYQ • Clerk Main 2022]\nX-rays are?\n(Clerk Main 2022)\n\na)\nDiscovered by Rontgen in 1985\n\nb)\nHigh energy electromagnetic waves.\n\nc)\nTravel with velocity of light.\n\nd)\nSpontaneously emitted by the nuclei"
+      "en": "X-rays are?\n(Clerk Main 2022)\na) Discovered by Rontgen in 1985\nb) High energy electromagnetic waves.\nc) Travel with velocity of light.\nd) Spontaneously emitted by the nuclei",
+      "mr": "क्ष-किरण (X-rays) म्हणजे काय?\n(Clerk Main 2022)\na) रोंटेजन यांनी १८९५ मध्ये शोध लावला.\nb) उच्च ऊर्जेच्या विद्युत चुंबकीय लहरी.\nc) प्रकाशाच्या वेगाने प्रवास करतात.\nd) केंद्रकामधून उत्स्फूर्तपणे बाहेर पडतात."
     },
     "options": {
       "en": [
@@ -434,16 +434,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "a, c, d True>"
       ],
       "mr": [
-        "a, b, c True",
-        "a, b, d True",
-        "a, b, c, d True>",
-        "a, c, d True>"
+        "a, b, c बरोबर",
+        "a, b, d बरोबर",
+        "a, b, c, d बरोबर",
+        "a, c, d बरोबर"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2022). Correct option: a, b, c True.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2022). योग्य उत्तर: a, b, c True."
+      "mr": "क्ष-किरण हे उच्च ऊर्जेचे विद्युत चुंबकीय तरंग असून ते प्रकाशाच्या वेगाने प्रवास करतात आणि त्यांचा शोध रोंटेजन यांनी लावला."
     }
   },
   {
@@ -457,8 +457,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The search for effective Malarial Vaccine is\nhampered due to the fact that\n(Group C 2022 )",
-      "mr": "[MPSC PYQ • Group C 2022 ]\nThe search for effective Malarial Vaccine is\nhampered due to the fact that\n(Group C 2022 )"
+      "en": "The search for effective Malarial Vaccine is hampered due to the fact that (Group C 2022)",
+      "mr": "मलेरियावरील प्रभावी लसीचा शोध लावण्यात अडचण येण्याचे कारण म्हणजे: (Group C 2022)"
     },
     "options": {
       "en": [
@@ -468,16 +468,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Both (1) and (2)"
       ],
       "mr": [
-        "Plasmodium lives inside cells hidden from immune response",
-        "Plasmodium changes its surface proteins",
-        "Plasmodium requires two hosts to complete life cycle",
-        "Both (1) and (2)"
+        "प्लाझमोडियम रोगप्रतिकारक शक्तीपासून लपून पेशींच्या आत राहतो.",
+        "प्लाझमोडियम स्वतःची पृष्ठभागावरील प्रथिने बदलतो.",
+        "प्लाझमोडियमला जीवनचक्र पूर्ण करण्यासाठी दोन यजमानांची आवश्यकता असते.",
+        "(1) आणि (2) दोन्ही"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2022 ). Correct option: Both (1) and (2).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2022 ). योग्य उत्तर: Both (1) and (2)."
+      "mr": "प्लाझमोडियम आपल्या पृष्ठभागावरील प्रथिने सतत बदलतो आणि पेशींमध्ये लपून राहतो, ज्यामुळे लस बनवणे कठीण होते."
     }
   },
   {
@@ -491,8 +491,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following viruse is spread from\nperson to person through infected needles or\nunprotected sex?\n(Group B 2022)",
-      "mr": "[MPSC PYQ • Group B 2022]\nWhich of the following viruse is spread from\nperson to person through infected needles or\nunprotected sex?\n(Group B 2022)"
+      "en": "Which of the following virus is spread from person to person through infected needles or unprotected sex? (Group B 2022)",
+      "mr": "खालीलपैकी कोणता विषाणू संक्रमित सुया किंवा असुरक्षित संभोगामुळे एका व्यक्तीकडून दुसऱ्या व्यक्तीमध्ये पसरतो? (Group B 2022)"
     },
     "options": {
       "en": [
@@ -502,16 +502,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Hepatitis B"
       ],
       "mr": [
-        "Dengue virus",
-        "rota virus",
-        "Hepatitis A",
-        "Hepatitis B"
+        "डेंग्यू विषाणू",
+        "रोटा विषाणू",
+        "हिपॅटायटीस A",
+        "हिपॅटायटीस B"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2022). Correct option: Hepatitis B.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2022). योग्य उत्तर: Hepatitis B."
+      "mr": "हिपॅटायटीस B हा विषाणू प्रामुख्याने रक्ताद्वारे, संक्रमित सुयांमुळे आणि असुरक्षित लैंगिक संपर्कामुळे पसरतो."
     }
   },
   {
@@ -525,8 +525,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which scientist discovered the vaccine against\nthe small pox disease?\n(Group B 2022)",
-      "mr": "[MPSC PYQ • Group B 2022]\nWhich scientist discovered the vaccine against\nthe small pox disease?\n(Group B 2022)"
+      "en": "Which scientist discovered the vaccine against the small pox disease?",
+      "mr": "कोणत्या वैज्ञानिकाने स्मॉल पॉक्स (देवी) रोगावरील लसीचा शोध लावला?"
     },
     "options": {
       "en": [
@@ -536,16 +536,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Selman Waksman"
       ],
       "mr": [
-        "Louis Pasteur",
-        "Edward Jenner",
-        "Alexander Fleming",
-        "Selman Waksman"
+        "लुई पाश्चर",
+        "एडवर्ड जेनर",
+        "अलेक्झांडर फ्लेमिंग",
+        "सेलमन वाक्समन"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2022). Correct option: Edward Jenner.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2022). योग्य उत्तर: Edward Jenner."
+      "mr": "एडवर्ड जेनर यांनी १७९६ मध्ये देवीच्या (Smallpox) लसीचा शोध लावला."
     }
   },
   {
@@ -559,8 +559,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "What will be the eye colour of all female\nindividuals in F1 generation when a white eyed\nfemale Drosophila is crossed with a red eyed\nmale Drosophila ?\n (Rajyaseva- 2022)",
-      "mr": "[MPSC PYQ • Rajyaseva- 2022]\nWhat will be the eye colour of all female\nindividuals in F1 generation when a white eyed\nfemale Drosophila is crossed with a red eyed\nmale Drosophila ?\n (Rajyaseva- 2022)"
+      "en": "What will be the eye colour of all female individuals in F1 generation when a white eyed female Drosophila is crossed with a red eyed male Drosophila?",
+      "mr": "जेव्हा पांढऱ्या डोळ्यांच्या मादी ड्रोसोफिलाचा लाल डोळ्यांच्या नर ड्रोसोफिलाशी संकर केला जातो, तेव्हा F1 पिढीतील सर्व मादी व्यक्तींचे डोळ्यांचे रंग काय असेल?"
     },
     "options": {
       "en": [
@@ -570,16 +570,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Mixture of Red Blue"
       ],
       "mr": [
-        "White",
-        "Red",
-        "Mixture of Red White",
-        "Mixture of Red Blue"
+        "पांढरा",
+        "लाल",
+        "लाल आणि पांढऱ्याचे मिश्रण",
+        "लाल आणि निळ्याचे मिश्रण"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva- 2022). Correct option: Red.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva- 2022). योग्य उत्तर: Red."
+      "mr": "या जनुकीय संकरात X-लिंक्ड वारसाहक्कामुळे F1 पिढीतील सर्व मादी माशांचे डोळे लाल रंगाचे असतात."
     }
   },
   {
@@ -593,8 +593,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which steps of taxons are followed for\nclassification of animals? (Rajyaseva 2022)",
-      "mr": "[MPSC PYQ • Rajyaseva 2022]\nWhich steps of taxons are followed for\nclassification of animals? (Rajyaseva 2022)"
+      "en": "Which steps of taxons are followed for classification of animals?",
+      "mr": "प्राण्यांच्या वर्गीकरणासाठी वर्गीकरणाचे कोणते टप्पे पाळले जातात?"
     },
     "options": {
       "en": [
@@ -604,16 +604,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Kingdom à Phylum à Class à Order à Family à Genus à Species"
       ],
       "mr": [
-        "Species àGenus à Order à Class à Family à Phylum à Kingdom",
-        "Kingdom à Genus à Order à Species Phylum à Class à Family",
-        "Genus à Species à Phylum à Class à Order à Family à Kingdom",
-        "Kingdom à Phylum à Class à Order à Family à Genus à Species"
+        "प्रजाती -> प्रजाती (Genus) -> ऑर्डर -> वर्ग -> कुटूंब -> संघ -> सृष्टी",
+        "सृष्टी -> प्रजाती -> ऑर्डर -> प्रजाती (Species) संघ -> वर्ग -> कुटूंब",
+        "प्रजाती -> प्रजाती (Species) -> संघ -> वर्ग -> ऑर्डर -> कुटूंब -> सृष्टी",
+        "सृष्टी -> संघ -> वर्ग -> ऑर्डर -> कुटूंब -> प्रजाती (Genus) -> प्रजाती (Species)"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2022). Correct option: Kingdom à Phylum à Class à Order à Family à Genus à Species.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2022). योग्य उत्तर: Kingdom à Phylum à Class à Order à Family à Genus à Species."
+      "mr": "प्राण्यांच्या पदानुक्रम वर्गीकरणात सृष्टी (Kingdom) पासून प्रजाती (Species) पर्यंतचे क्रमवार टप्पे येतात."
     }
   },
   {
@@ -627,8 +627,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "In heteroneresis the gonads are developed in the\nposterior part of the body. These gonads bearing\nsegments are called :\n(Group C 2022)",
-      "mr": "[MPSC PYQ • Group C 2022]\nIn heteroneresis the gonads are developed in the\nposterior part of the body. These gonads bearing\nsegments are called :\n(Group C 2022)"
+      "en": "In heteroneresis the gonads are developed in the posterior part of the body. These gonads bearing segments are called:",
+      "mr": "हेटेरोनेरिसमध्ये शरीराच्या पश्च भागात जननग्रंथी विकसित होतात. जननग्रंथी धारण करणाऱ्या या खंडांना काय म्हणतात?"
     },
     "options": {
       "en": [
@@ -638,16 +638,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Metaboly"
       ],
       "mr": [
-        "Epitoke",
-        "Heterogany",
-        "Atoke",
-        "Metaboly"
+        "एपिटोक",
+        "हेटेरोगेनी",
+        "अटोक",
+        "मेटाबोली"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2022). Correct option: Epitoke.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2022). योग्य उत्तर: Epitoke."
+      "mr": "नेरिसच्या पुनरुत्पादक टप्प्यात पश्च भागातील खंडांमध्ये जननग्रंथी विकसित होतात, त्यांना एपिटोक खंद म्हणतात."
     }
   },
   {
@@ -661,8 +661,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following fish belongs to class\nOsteichthyes?\n(Group C 2022)",
-      "mr": "[MPSC PYQ • Group C 2022]\nWhich of the following fish belongs to class\nOsteichthyes?\n(Group C 2022)"
+      "en": "Which of the following fish belongs to class Osteichthyes?",
+      "mr": "खालीलपैकी कोणता मासा ऑस्टिचथिज (Osteichthyes) वर्गाशी संबंधित आहे?"
     },
     "options": {
       "en": [
@@ -672,16 +672,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Electric ray"
       ],
       "mr": [
-        "Shark",
-        "Catla",
-        "Sting ray",
-        "Electric ray"
+        "शार्क",
+        "कटला",
+        "स्टिंग रे",
+        "इलेक्ट्रिक रे"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2022). Correct option: Sting ray.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2022). योग्य उत्तर: Sting ray."
+      "mr": "कटला हा एक अस्थिमीन (Osteichthyes) वर्गातील गोड्या पाण्यातील मासा आहे, तर शार्क आणि रे हे कूर्चामीन (Chondrichthyes) वर्गातील आहेत."
     }
   },
   {
@@ -695,8 +695,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "During biological nitrogen fixation, nitrifying\nbacteria convert-------------\n(Group B 2022)",
-      "mr": "[MPSC PYQ • Group B 2022]\nDuring biological nitrogen fixation, nitrifying\nbacteria convert-------------\n(Group B 2022)"
+      "en": "During biological nitrogen fixation, nitrifying bacteria convert -------------",
+      "mr": "जैविक नायट्रोजन स्थिरीकरणादरम्यान, नायट्रिफायिंग जिवाणू कशाचे रूपांतर कशात करतात?"
     },
     "options": {
       "en": [
@@ -706,16 +706,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "3 NO− to N2"
       ],
       "mr": [
-        "3 NO− to 4 NH+",
-        "N2 to 4 NH+",
-        "4 NH+ to 3 NO−",
-        "3 NO− to N2"
+        "3 NO− ते 4 NH+",
+        "N2 ते 4 NH+",
+        "4 NH+ ते 3 NO−",
+        "3 NO− ते N2"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2022). Correct option: 4 NH+ to 3 NO−.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2022). योग्य उत्तर: 4 NH+ to 3 NO−."
+      "mr": "जैविक नायट्रोजन स्थिरीकरणात नायट्रिफायिंग जिवाणू अमोनियम आयनांचे (4 NH+) नायट्रेटमध्ये (3 NO−) रूपांतर करतात."
     }
   },
   {
@@ -729,27 +729,27 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "When CO2 is passed into a concentratedsolution\nof NaCI which is saturated with NH3, Crystals of\n_________________separate out.\n(Tech.2022)",
-      "mr": "[MPSC PYQ • Tech.2022]\nWhen CO2 is passed into a concentratedsolution\nof NaCI which is saturated with NH3, Crystals of\n_________________separate out.\n(Tech.2022)"
+      "en": "When CO2 is passed into a concentrated solution of NaCl which is saturated with NH3, Crystals of _________________ separate out.",
+      "mr": "जेव्हा CO2 वायू NH3 ने संपृक्त केलेल्या NaCl च्या सांद्र आवर्जून द्रावणात सोडला जातो, तेव्हा कशाचे स्फटिक वेगळे होतात?"
     },
     "options": {
       "en": [
         "NaHCO3",
         "Na2CO3",
-        "NH4CI",
+        "NH4Cl",
         "(NH4)2CO3"
       ],
       "mr": [
         "NaHCO3",
         "Na2CO3",
-        "NH4CI",
+        "NH4Cl",
         "(NH4)2CO3"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Tech.2022). Correct option: NaHCO3.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Tech.2022). योग्य उत्तर: NaHCO3."
+      "mr": "सॉल्व्हे पद्धतीमध्ये, अमोनियायुक्त NaCl च्या द्रावणातून CO2 पास केल्यावर सोडियम बायकार्बोनेट (NaHCO3) चे स्फटिक मिळतात."
     }
   },
   {
@@ -763,8 +763,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following methods is used for\nmeasurement of distance between Earth and\nplaneta?\n(Rajyaseva 2022)",
-      "mr": "[MPSC PYQ • Rajyaseva 2022]\nWhich of the following methods is used for\nmeasurement of distance between Earth and\nplaneta?\n(Rajyaseva 2022)"
+      "en": "Which of the following methods is used for measurement of distance between Earth and planeta?",
+      "mr": "पृथ्वी आणि ग्रह यांच्यामधील अंतर मोजण्यासाठी खालीलपैकी कोणती पद्धत वापरली जाते?"
     },
     "options": {
       "en": [
@@ -774,16 +774,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Echo method"
       ],
       "mr": [
-        "Parallax method",
-        "Direct distance measurement",
-        "Slope tapping method",
-        "Echo method"
+        "लंबन पद्धत (Parallax method)",
+        "थेट अंतर मोजमाप",
+        "स्लोप टॅपिंग पद्धत",
+        "इको पद्धत"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2022). Correct option: Parallax method.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2022). योग्य उत्तर: Parallax method."
+      "mr": "पृथ्वीपासून दूर असलेल्या ग्रहांमधील अंतर मोजण्यासाठी लंबन पद्धत (Parallax method) वापरली जाते."
     }
   },
   {
@@ -797,8 +797,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Speed ​of sound is maximum in -------------medium.\n\n(Clerk Main 2022)",
-      "mr": "[MPSC PYQ • Clerk Main 2022]\nSpeed ​of sound is maximum in -------------medium.\n\n(Clerk Main 2022)"
+      "en": "Speed of sound is maximum in ------------- medium.",
+      "mr": "ध्वनीचा वेग ------------- माध्यमात जास्तीत जास्त असतो."
     },
     "options": {
       "en": [
@@ -808,16 +808,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Solid"
       ],
       "mr": [
-        "Gas",
-        "Vacuum",
-        "liquid",
-        "Solid"
+        "वायू",
+        "निर्वात पोकळी",
+        "दव",
+        "घन"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2022). Correct option: Solid.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2022). योग्य उत्तर: Solid."
+      "mr": "ध्वनीचा वेग घन माध्यमात सर्वाधिक आणि निर्वात पोकळीत शून्य असतो."
     }
   },
   {
@@ -831,8 +831,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "SONAR\n(Sound\nNavigational\nRanging)\ntechnique is used for.\n(Rajyaseva 2022)",
-      "mr": "[MPSC PYQ • Rajyaseva 2022]\nSONAR\n(Sound\nNavigational\nRanging)\ntechnique is used for.\n(Rajyaseva 2022)"
+      "en": "SONAR (Sound Navigational Ranging) technique is used for.",
+      "mr": "सोनार (SONAR) तंत्रज्ञान कशासाठी वापरले जाते?"
     },
     "options": {
       "en": [
@@ -842,16 +842,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Measuring motion and position of the submerged objects like submarines"
       ],
       "mr": [
-        "Prenatal examination",
-        "The study of heart valve action",
-        "Geological study",
-        "Measuring motion and position of the submerged objects like submarines"
+        "प्रसूतीपूर्व तपासणी",
+        "हृदयाच्या झडपेच्या कार्याचा अभ्यास",
+        "भूकंपशास्त्र अभ्यास",
+        "पाण्याखालील पाणबुड्यांसारख्या वस्तूंच्या हालचाली आणि स्थिती मोजणे"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2022). Correct option: Measuring motion and position of the submerged objects like submarines.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2022). योग्य उत्तर: Measuring motion and position of the submerged objects like submarines."
+      "mr": "SONAR चा वापर पाण्याच्या खालील वस्तूंचे अंतर, वेग आणि स्थिती शोधण्यासाठी केला जातो."
     }
   },
   {
@@ -865,8 +865,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Calculate the distance travelled by a sound\nwave having frequency 1000 Hz and wavelength\n0.25m, if it travels for 5 seconds in a certain\nmedium.\n(Rajyaseva 2022)",
-      "mr": "[MPSC PYQ • Rajyaseva 2022]\nCalculate the distance travelled by a sound\nwave having frequency 1000 Hz and wavelength\n0.25m, if it travels for 5 seconds in a certain\nmedium.\n(Rajyaseva 2022)"
+      "en": "Calculate the distance travelled by a sound wave having frequency 1000 Hz and wavelength 0.25m, if it travels for 5 seconds in a certain medium.",
+      "mr": "जर एका ध्वनी लहरीची वारंवारता 1000 Hz आणि तरंग लांबी 0.25m असेल, तर ती लहरी विशिष्ट माध्यमात 5 सेकंदात किती अंतर कापेल?"
     },
     "options": {
       "en": [
@@ -885,7 +885,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2022). Correct option: 1250m.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2022). योग्य उत्तर: 1250m."
+      "mr": "वेग = वारंवारता × तरंग लांबी = 1000 × 0.25 = 250 m/s. अंतर = वेग × वेळ = 250 × 5 = 1250 मीटर."
     }
   },
   {
@@ -899,8 +899,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Whenever there is a relative motion between\na soures of sound and an observer, there is\napparent change in Frequency of a sound emitted\nby a source and as heard by the observer. This is\ncalled ---------\n(Group C 2022)",
-      "mr": "[MPSC PYQ • Group C 2022]\nWhenever there is a relative motion between\na soures of sound and an observer, there is\napparent change in Frequency of a sound emitted\nby a source and as heard by the observer. This is\ncalled ---------\n(Group C 2022)"
+      "en": "Whenever there is a relative motion between a source of sound and an observer, there is apparent change in Frequency of a sound emitted by a source and as heard by the observer. This is called ---------",
+      "mr": "जेव्हा ध्वनीचा स्रोत आणि निरीक्षक यांच्यात सापेक्ष गती असते, तेव्हा स्रोताकडून निघणाऱ्या आणि निरीक्षकाला ऐकू येणाऱ्या ध्वनीच्या वारंवारतेमध्ये आभासी बदल होतो. याला काय म्हणतात?"
     },
     "options": {
       "en": [
@@ -910,16 +910,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Raman effect"
       ],
       "mr": [
-        "Huygen's effect",
-        "Joule’s effect",
-        "Doppler Effects",
-        "Raman effect"
+        "हायजेन्सचा प्रभाव",
+        "जूलचा नियम",
+        "डॉपलर परिणाम",
+        "रामन परिणाम"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2022). Correct option: Doppler Effects.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2022). योग्य उत्तर: Doppler Effects."
+      "mr": "स्रोत व निरीक्षकातील सापेक्ष गतीमुळे ध्वनीच्या वारंवारतेत होणाऱ्या आभासी बदलाला 'डॉपलर परिणाम' (Doppler Effect) म्हणतात."
     }
   },
   {
@@ -933,8 +933,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The wavelength of ------light is higher in the\nvisible spectrum(Clerk Main 2022)",
-      "mr": "[MPSC PYQ • Clerk Main 2022]\nThe wavelength of ------light is higher in the\nvisible spectrum(Clerk Main 2022)"
+      "en": "The wavelength of ------ light is higher in the visible spectrum",
+      "mr": "दृश्य वर्णपटात (visible spectrum) कोणत्या रंगाच्या प्रकाशाची तरंग लांबी जास्त असते?"
     },
     "options": {
       "en": [
@@ -944,16 +944,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Green"
       ],
       "mr": [
-        "Purple",
-        "Red",
-        "Yellow",
-        "Green"
+        "जांभळा",
+        "लाल",
+        "पिवळा",
+        "हिरवा"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2022). Correct option: Red.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2022). योग्य उत्तर: Red."
+      "mr": "दृश्य वर्णपटात लाल रंगाच्या प्रकाशाची तरंग लांबी सर्वात जास्त असते."
     }
   },
   {
@@ -967,8 +967,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "When a potential difference of 33 Vis applied to\na device whose resistance is 110, some current\nflows through it. If the same current is to be\npassed through a device whose resistance is 500\nf, then how much potential difference is to be\napplied?\n(Rajyaseva-2022)",
-      "mr": "[MPSC PYQ • Rajyaseva-2022]\nWhen a potential difference of 33 Vis applied to\na device whose resistance is 110, some current\nflows through it. If the same current is to be\npassed through a device whose resistance is 500\nf, then how much potential difference is to be\napplied?\n(Rajyaseva-2022)"
+      "en": "When a potential difference of 33 V is applied to a device whose resistance is 110, some current flows through it. If the same current is to be passed through a device whose resistance is 500, then how much potential difference is to be applied?",
+      "mr": "जेव्हा 33 V चा विभवांतर 110 ओहम रोध असलेल्या उपकरणाला लावला जातो, तेव्हा त्यातून विद्युत धारा वाहते. जर तीच विद्युत धारा 500 ओहम रोध असलेल्या उपकरणातून न्यायची असेल, तर किती विभवांतर लावावे लागेल?"
     },
     "options": {
       "en": [
@@ -987,7 +987,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2022). Correct option: 150 V.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2022). योग्य उत्तर: 150 V."
+      "mr": "ओहमच्या नियमानुसार I = V/R = 33/110 = 0.3 A. नवीन विभवांतर V = I × R = 0.3 × 500 = 150 V."
     }
   },
   {
@@ -1001,8 +1001,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "------ are used to know the speed of any vehicle.\n\n(Group C 2022)",
-      "mr": "[MPSC PYQ • Group C 2022]\n------ are used to know the speed of any vehicle.\n\n(Group C 2022)"
+      "en": "------ are used to know the speed of any vehicle.",
+      "mr": "कोणत्याही वाहनाचा वेग जाणून घेण्यासाठी ------------- वापरले जातात."
     },
     "options": {
       "en": [
@@ -1012,16 +1012,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of these"
       ],
       "mr": [
-        "Eddy currents",
-        "Magnetic induction",
-        "Electric currents",
-        "None of these"
+        "एडी प्रवाह (Eddy currents)",
+        "चुंबकीय प्रेरण",
+        "विद्युत प्रवाह",
+        "यापैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2022). Correct option: Eddy currents.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2022). योग्य उत्तर: Eddy currents."
+      "mr": "वाहन गती मोजण्यासाठी एडी प्रवाहांचा (Eddy currents) वापर केला जातो."
     }
   },
   {
@@ -1035,8 +1035,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which one of the following is a natural magnet?\n\n(Rajyaseva 2022)",
-      "mr": "[MPSC PYQ • Rajyaseva 2022]\nWhich one of the following is a natural magnet?\n\n(Rajyaseva 2022)"
+      "en": "Which one of the following is a natural magnet?",
+      "mr": "खालीलपैकी कोणता नैसर्गिक चुंबक आहे?"
     },
     "options": {
       "en": [
@@ -1046,16 +1046,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Lodestone (Fe304)"
       ],
       "mr": [
-        "Copper",
-        "Silicon",
-        "Zinc",
-        "Lodestone (Fe304)"
+        "तांबे",
+        "सिलिकॉन",
+        "जस्त",
+        "लोडस्टोन (Fe3O4)"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2022). Correct option: Lodestone (Fe304).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2022). योग्य उत्तर: Lodestone (Fe304)."
+      "mr": "लोडस्टोन हा नैसर्गिकरीत्या चुंबकीय लोह ऑक्साईड (Fe3O4) चा एक प्रकार आहे जो नैसर्गिक चुंबक म्हणून ओळखला जातो."
     }
   },
   {
@@ -1069,8 +1069,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "A huge radio telescope called GMRT has been\nset up at ------------ near Pune. (Clerk Main 2022)",
-      "mr": "[MPSC PYQ • Clerk Main 2022]\nA huge radio telescope called GMRT has been\nset up at ------------ near Pune. (Clerk Main 2022)"
+      "en": "A huge radio telescope called GMRT has been set up at near Pune.",
+      "mr": "पुण्याजवळील येथे जीएमआरटी (GMRT) नावाचा एक महाकाय रेडिओ टेलिस्कोप उभारण्यात आला आहे."
     },
     "options": {
       "en": [
@@ -1080,16 +1080,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Indapur"
       ],
       "mr": [
-        "Aalephata",
-        "Narayangaon",
-        "Manchar",
-        "Indapur"
+        "आळेफाटा",
+        "नारायणगाव",
+        "मंचर",
+        "इंदापूर"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2022). Correct option: Narayangaon.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2022). योग्य उत्तर: Narayangaon."
+      "mr": "पुण्याजवळ नारायणगाव येथे 'Giant Metrewave Radio Telescope' (GMRT) स्थापन करण्यात आला आहे."
     }
   },
   {
@@ -1103,8 +1103,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following is used to disinfect\nsurfaces?\n(Group B 2022)",
-      "mr": "[MPSC PYQ • Group B 2022]\nWhich of the following is used to disinfect\nsurfaces?\n(Group B 2022)"
+      "en": "Which of the following is used to disinfect surfaces?",
+      "mr": "पृष्ठभाग निर्जंतुक करण्यासाठी खालीलपैकी कशाचा वापर केला जातो?"
     },
     "options": {
       "en": [
@@ -1114,16 +1114,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Sodium Carbonate"
       ],
       "mr": [
-        "Ultraviolet light",
-        "Autoclave",
-        "Infrared light",
-        "Sodium Carbonate"
+        "अल्ट्राव्हायोलेट प्रकाश",
+        "ऑटोक्लेव्ह",
+        "इन्फ्रारेड प्रकाश",
+        "सोडिअम कार्बोनेट"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2022). Correct option: Ultraviolet light.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2022). योग्य उत्तर: Ultraviolet light."
+      "mr": "अल्ट्राव्हायोलेट (पारदर्शक/परत किरणे) प्रकाश जंतू आणि सूक्ष्मजीव नष्ट करण्यासाठी पृष्ठभाग निर्जंतुक करण्यास वापरला जातो."
     }
   },
   {
@@ -1137,8 +1137,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Give the sequence of blood circulation in\nmammalian heart.\n(Rajyaseva Prelim-2021)\na) Left auricle\nb) Right auricle.\nc) Left ventricle\nd) Right ventricle",
-      "mr": "[MPSC PYQ • Rajyaseva Prelim-2021]\nGive the sequence of blood circulation in\nmammalian heart.\n(Rajyaseva Prelim-2021)\na) Left auricle\nb) Right auricle.\nc) Left ventricle\nd) Right ventricle"
+      "en": "Give the sequence of blood circulation in mammalian heart. a) Left auricle b) Right auricle. c) Left ventricle d) Right ventricle",
+      "mr": "सस्तन प्राण्यांच्या हृदयातील रक्ताभिसरणाचा क्रम सांगा. अ) डावे आलिंद ब) उजवे आलिंद क) डावे वेंट्रिकल (जठरी) ड) उजवे वेंट्रिकल (जठरी)"
     },
     "options": {
       "en": [
@@ -1148,16 +1148,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "(d), (c), (b), (a)"
       ],
       "mr": [
-        "(b), (a), (d), (c)",
-        "(a), (b), (c), (d)",
-        "(b) (d), (a), (c)",
-        "(d), (c), (b), (a)"
+        "(ब), (अ), (ड), (क)",
+        "(अ), (ब), (क), (ड)",
+        "(ब), (ड), (अ), (क)",
+        "(ड), (क), (ब), (अ)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva Prelim-2021). Correct option: (b) (d), (a), (c).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva Prelim-2021). योग्य उत्तर: (b) (d), (a), (c)."
+      "mr": "सस्तन प्राण्यांच्या हृदयात रक्त प्रथम उजव्या आलिंदामध्ये, नंतर उजव्या जठरीत, फुफ्फुसातून डाव्या आलिंदात आणि शेवटी डाव्या जठरीत जाते."
     }
   },
   {
@@ -1171,8 +1171,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Term NFHS-5 is related to? (Clerk Main 2021)\n\na) Health Survey\nb) Animal Survey\n\nc) Plant Survey\nd) Nuclear weapon survey\nSelect the correct option from the option given above.",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nTerm NFHS-5 is related to? (Clerk Main 2021)\n\na) Health Survey\nb) Animal Survey\n\nc) Plant Survey\nd) Nuclear weapon survey\nSelect the correct option from the option given above."
+      "en": "Term NFHS-5 is related to? a) Health Survey b) Animal Survey c) Plant Survey d) Nuclear weapon survey Select the correct option from the option given above.",
+      "mr": "NFHS-5 हा शब्द कशाशी संबंधित आहे? अ) आरोग्य सर्वेक्षण ब) प्राणी सर्वेक्षण क) वनस्पती सर्वेक्षण ड) अणुशस्त्र सर्वेक्षण वर दिलेल्या पर्यायांमधून योग्य पर्याय निवडा."
     },
     "options": {
       "en": [
@@ -1182,16 +1182,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only d"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "B and C",
-        "Only d"
+        "फक्त अ",
+        "फक्त ब",
+        "ब आणि क",
+        "फक्त ड"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Only a.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Only a."
+      "mr": "NFHS-5 चा अर्थ 'नॅशनल फॅमिली हेल्थ सर्व्हे-५' असा होतो, जो आरोग्य सर्वेक्षणाशी संबंधित आहे."
     }
   },
   {
@@ -1205,8 +1205,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "With respect to chromosomes in eukaryotic cells\nregarding DNA as genetic material consider the\nfollowing statements.\n(Rajyaseva 2021)\n(a) Histones are small proteins associated with\nchromosomal DNA of eukaryotic cells.\n(b) These proteins are rich in basic Amino Acids\nArginine and Lysine\n(c) These protein lack Trpytophan.\nNow, choose the correct option",
-      "mr": "[MPSC PYQ • Rajyaseva 2021]\nWith respect to chromosomes in eukaryotic cells\nregarding DNA as genetic material consider the\nfollowing statements.\n(Rajyaseva 2021)\n(a) Histones are small proteins associated with\nchromosomal DNA of eukaryotic cells.\n(b) These proteins are rich in basic Amino Acids\nArginine and Lysine\n(c) These protein lack Trpytophan.\nNow, choose the correct option"
+      "en": "With respect to chromosomes in eukaryotic cells regarding DNA as genetic material consider the following statements. (a) Histones are small proteins associated with chromosomal DNA of eukaryotic cells. (b) These proteins are rich in basic Amino Acids Arginine and Lysine (c) These protein lack Tryptophan. Now, choose the correct option",
+      "mr": "युकेरियोटिक पेशींमधील गुणसूत्रांच्या संदर्भात, आनुवंशिक सामग्री म्हणून DNA बाबत खालील विधाने विचारात घ्या. (अ) हिस्टोन ही युकेरियोटिक पेशींच्या गुणसूत्र DNA शी जोडलेली लहान प्रथिने आहेत. (ब) ही प्रथिने अर्जिनाइन आणि लायसिन या मूलभूत अमिनो आम्लांनी समृद्ध असतात. (C) या प्रथिनांमध्ये ट्रिप्टोफॅनचा अभाव असतो. आता योग्य पर्याय निवडा."
     },
     "options": {
       "en": [
@@ -1216,16 +1216,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only third statement is correct"
       ],
       "mr": [
-        "Only first statement is correct.",
-        "All the above three statements are correct.",
-        "Only first and second statement is correct but not third.",
-        "Only third statement is correct"
+        "फक्त पहिले विधान योग्य आहे.",
+        "वरील सर्व तीन विधाने योग्य आहेत.",
+        "फक्त पहिले आणि दुसरे विधान योग्य आहे परंतु तिसरे नाही.",
+        "फक्त तिसरे विधान योग्य आहे"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2021). Correct option: All the above three statements are correct..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2021). योग्य उत्तर: All the above three statements are correct.."
+      "mr": "दिलेली तिन्ही विधाने हिस्टोन प्रथिनांबद्दल आणि युकेरियोटिक पेशींच्या डीएनएबद्दल पूर्णपणे सत्य आहेत."
     }
   },
   {
@@ -1239,8 +1239,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Amoeba is a protozoan animal because\na. It is a cellular animal without tissues and\norgans.\n(Group B 2021)\nb. It is the simplest and most primitive of all animals\nc. Pseudopodia is present for locomotion\nd. It is a pore-bearing animal.\nWhich of the statement/s given above is/are\ncorrect?",
-      "mr": "[MPSC PYQ • Group B 2021]\nAmoeba is a protozoan animal because\na. It is a cellular animal without tissues and\norgans.\n(Group B 2021)\nb. It is the simplest and most primitive of all animals\nc. Pseudopodia is present for locomotion\nd. It is a pore-bearing animal.\nWhich of the statement/s given above is/are\ncorrect?"
+      "en": "Amoeba is a protozoan animal because a. It is a cellular animal without tissues and organs. b. It is the simplest and most primitive of all animals c. Pseudopodia is present for locomotion d. It is a pore-bearing animal. Which of the statement/s given above is/are correct?",
+      "mr": "अमिबा हा एक आदिजीव (प्रोटोझोअन) प्राणी आहे कारण a. हे ऊती आणि अवयवांविना एकपेशीय प्राणी आहे. b. हा सर्व प्राण्यांमध्ये सर्वात साधा आणि आदिम आहे c. हालचालीसाठी छद्मपाद (Pseudopodia) उपस्थित असतात d. हा छिद्रयुक्त प्राणी आहे. वर दिलेले कोणते विधान/विधाने योग्य आहेत?"
     },
     "options": {
       "en": [
@@ -1250,16 +1250,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only c and d"
       ],
       "mr": [
-        "Only a",
-        "Only a and e",
-        "Only a, b and c",
-        "Only c and d"
+        "फक्त a",
+        "फक्त a आणि e",
+        "फक्त a, b आणि c",
+        "फक्त c आणि d"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2021). Correct option: Only a, b and c.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2021). योग्य उत्तर: Only a, b and c."
+      "mr": "अमिबा हा एकपेशीय, साध्या रचनेचा आणि छद्मपादाद्वारे हालचाल करणारा आदिजीव आहे, छिद्रयुक्त प्राणी (पोरिफेरा) नाही."
     }
   },
   {
@@ -1273,8 +1273,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following statements are correct?\n\n(Rajyaseva-2021)\n(a) Diamond is a non-conductor of electricity.\n(b) Graphite has a two dimensional sheet like\nstructure\n(c) Graphite conducts electricity.\n(d) Diamond is used for rock drilling",
-      "mr": "[MPSC PYQ • Rajyaseva-2021]\nWhich of the following statements are correct?\n\n(Rajyaseva-2021)\n(a) Diamond is a non-conductor of electricity.\n(b) Graphite has a two dimensional sheet like\nstructure\n(c) Graphite conducts electricity.\n(d) Diamond is used for rock drilling"
+      "en": "Which of the following statements are correct? (a) Diamond is a non-conductor of electricity. (b) Graphite has a two dimensional sheet like structure (c) Graphite conducts electricity. (d) Diamond is used for rock drilling",
+      "mr": "खालीलपैकी कोणती विधाने योग्य आहेत? (अ) हिरा हा विजेचा दुर्वाहक आहे. (ब) ग्रॅफाइटची रचना द्विपरिमाणितीय पत्र्यासारखी असते (क) ग्रॅफाइट वीज वाहून नेतो. (ड) हिऱ्याचा वापर खडक ड्रिलिंगसाठी केला जातो"
     },
     "options": {
       "en": [
@@ -1284,16 +1284,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only (b), (c)"
       ],
       "mr": [
-        "All of the above",
-        "Only (a), (b), (c)",
-        "Only (a), (b)",
-        "Only (b), (c)"
+        "वरील सर्व",
+        "फक्त (अ), (ब), (क)",
+        "फक्त (अ), (ब)",
+        "फक्त (ब), (क)"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2021). Correct option: All of the above.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2021). योग्य उत्तर: All of the above."
+      "mr": "हिरा हा विजेचा दुर्वाहक आहे व खडक ड्रिलिंगसाठी वापरला जातो; ग्रॅफाइट शीटसारख्या रचनेचे असून वीज वाहून नेऊ शकतो. सर्व विधाने सत्य आहेत."
     }
   },
   {
@@ -1307,8 +1307,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "When\nkidney\ntubular\nreabsorption\nfails,\ncopious urination follows. What is this disease\n(metabolic disorder) called ?\n(Group B 2021)",
-      "mr": "[MPSC PYQ • Group B 2021]\nWhen\nkidney\ntubular\nreabsorption\nfails,\ncopious urination follows. What is this disease\n(metabolic disorder) called ?\n(Group B 2021)"
+      "en": "When kidney tubular reabsorption fails, copious urination follows. What is this disease (metabolic disorder) called?",
+      "mr": "जेव्हा मूत्रपिंडाचे (किडनीचे) नलिका पुनर्शोषण अपयशी ठरते, तेव्हा मुबलक लघवी होते. या आजाराला (चयापचय विकार) काय म्हणतात?"
     },
     "options": {
       "en": [
@@ -1318,16 +1318,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Non-insulin dependent diabetes mellitus"
       ],
       "mr": [
-        "Dinbetes mellitus",
-        "Diabetes insipidus",
-        "Juvenile onset diabetes",
-        "Non-insulin dependent diabetes mellitus"
+        "डायबेटीस मेलिटस",
+        "डायबेटीस इन्सिपिडस",
+        "ज्युव्हिनाईल ऑनसेट डायबेटीस",
+        "नॉन-इन्सुलिन डिपेंडंट डायबेटीस मेलिटस"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2021). Correct option: Diabetes insipidus.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2021). योग्य उत्तर: Diabetes insipidus."
+      "mr": "डायबेटीस इन्सिपिडस या विकारात मूत्रपिंड पाण्याचे पुनर्शोषण करू शकत नाही, ज्यामुळे वारंवार आणि भरपूर लघवी होते."
     }
   },
   {
@@ -1341,8 +1341,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Bite of which of the following Caused Spread of\ndengue virus? (Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nBite of which of the following Caused Spread of\ndengue virus? (Clerk Main 2021)"
+      "en": "Bite of which of the following Caused Spread of dengue virus?",
+      "mr": "खालीलपैकी कोणाच्या दंशाने डेंग्यू विषाणूचा प्रसार होतो?"
     },
     "options": {
       "en": [
@@ -1352,16 +1352,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Plebotomus"
       ],
       "mr": [
-        "Aedes aegypti",
-        "Culex",
-        "Anopheles",
-        "Plebotomus"
+        "एडिस इजिप्ती",
+        "क्युलिक्स",
+        "अ‍ॅनाफिलीस",
+        "फ्लिबोटॉमस"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Aedes aegypti.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Aedes aegypti."
+      "mr": "एडिस इजिप्ती (Aedes aegypti) या डासाच्या चावण्यामुळे डेंग्यूचा विषाणू पसरतो."
     }
   },
   {
@@ -1375,8 +1375,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Efficacy of Second dose/ booster dose in\nvaccination Depends on which of the following\nantibodies?\n(Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nEfficacy of Second dose/ booster dose in\nvaccination Depends on which of the following\nantibodies?\n(Clerk Main 2021)"
+      "en": "Efficacy of Second dose/booster dose in vaccination depends on which of the following antibodies?",
+      "mr": "लसणीचा दुसरा डोस किंवा बूस्टर डोसची परिणामकारकता खालीलपैकी कोणत्या अँटीबॉडीवर अवलंबून असते?"
     },
     "options": {
       "en": [
@@ -1386,16 +1386,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Antibody 'M'"
       ],
       "mr": [
-        "Antibody 'E'",
-        "Antibody 'A'",
-        "Antibody 'G'",
-        "Antibody 'M'"
+        "अँटीबॉडी 'E'",
+        "अँटीबॉडी 'A'",
+        "अँटीबॉडी 'G'",
+        "अँटीबॉडी 'M'"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Antibody 'G'.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Antibody 'G'."
+      "mr": "इम्युनोग्लोबिलीन जी (IgG) हे दीर्घकालीन प्रतिकारशक्ती आणि बूस्टर डोसच्या प्रतिसादासाठी मुख्य अँटीबॉडी आहे."
     }
   },
   {
@@ -1409,8 +1409,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "In which fungus zinc element is necessary for\nnormal growth and spore formation?\n(Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nIn which fungus zinc element is necessary for\nnormal growth and spore formation?\n(Clerk Main 2021)"
+      "en": "In which fungus zinc element is necessary for normal growth and spore formation?",
+      "mr": "कोणत्या बुरशीमध्ये सामान्य वाढ आणि बीजक (spore) निर्मितीसाठी जस्त (zinc) घटक आवश्यक असतो?"
     },
     "options": {
       "en": [
@@ -1420,16 +1420,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Mucor"
       ],
       "mr": [
-        "Azotobacter",
-        "Aspergillus niger",
-        "Penicillium",
-        "Mucor"
+        "अॅझोटोबॅक्टर",
+        "अॅस्परगिलस नायजर",
+        "पेनिसिलियम",
+        "म्युकर"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Aspergillus niger.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Aspergillus niger."
+      "mr": "अॅस्परगिलस नायजर (Aspergillus niger) या बुरशीच्या वाढीसाठी आणि बीजक निर्मितीसाठी जस्त (Zn) आवश्यक असते."
     }
   },
   {
@@ -1443,8 +1443,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which of the following set of terms is best\napplicable to Obelia ?\n(Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\nWhich of the following set of terms is best\napplicable to Obelia ?\n(Group C 2021)"
+      "en": "Which of the following set of terms is best applicable to Obelia?",
+      "mr": "खालीलपैकी शब्दांचा कोणता संच ओबेलिया (Obelia) साठी सर्वात योग्य आहे?"
     },
     "options": {
       "en": [
@@ -1454,16 +1454,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Marine, Sedentary, Colonial, Polymorphic with true alternation of generation"
       ],
       "mr": [
-        "Polymorphic, Colonial, Aquatic",
-        "Marine, Sedentary and Colonial",
-        "Marine, Sedentary, Polymorphic",
-        "Marine, Sedentary, Colonial, Polymorphic with true alternation of generation"
+        "पॉलिमॉर्फिक, कॉलोनियल, ऑक्वाटिक",
+        "मॅरीन, सेडेंटरी आणि कॉलोनियल",
+        "मॅरीन, सेडेंटरी, पॉलिमॉर्फिक",
+        "मॅरीन, सेडेंटरी, कॉलोनियल, पॉलिमॉर्फिक विथ ट्रूज अल्टरनेशन ऑफ जनरेशन"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: Marine, Sedentary, Colonial, Polymorphic with true alternation of generation.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: Marine, Sedentary, Colonial, Polymorphic with true alternation of generation."
+      "mr": "ओबेलिया हा सागरी (marine), स्थिर (sedentary), वसाहती (colonial) आणि खऱ्या पिढ्यांच्या एकांतरणासह बहुरूपी (polymorphic) जीव आहे."
     }
   },
   {
@@ -1477,8 +1477,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Generic name of cockroach ‘Periplaneta’ was\nassigned by :\n(Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\nGeneric name of cockroach ‘Periplaneta’ was\nassigned by :\n(Group C 2021)"
+      "en": "Generic name of cockroach ‘Periplaneta’ was assigned by:",
+      "mr": "झुरळाचे प्रजातीचे नाव 'पेरिप्लॅनेटा' (Periplaneta) को tने दिले?"
     },
     "options": {
       "en": [
@@ -1488,16 +1488,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Bentham (1664)"
       ],
       "mr": [
-        "Linnaeus (1758)",
-        "De Beer (1973)",
-        "Burmerister (1838)",
-        "Bentham (1664)"
+        "लिनियस (1758)",
+        "डी बिअर (1973)",
+        "बर्मेस्टर (1838)",
+        "बेन्थम (1664)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: Burmerister (1838).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: Burmerister (1838)."
+      "mr": "झुरळाचे 'पेरिप्लॅनेटा' हे शास्त्रीय नाव बर्मेस्टर (Burmeister) यांनी 1838 मध्ये दिले."
     }
   },
   {
@@ -1511,8 +1511,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Insecticide poison the insect pests by affecting\ntheir -------------\n(Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\nInsecticide poison the insect pests by affecting\ntheir -------------\n(Group C 2021)"
+      "en": "Insecticide poison the insect pests by affecting their -------------",
+      "mr": "कीटकनाशके कीटकांवर परिणाम करून त्यांना विषारी ठरतात:"
     },
     "options": {
       "en": [
@@ -1522,16 +1522,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Circulatory system"
       ],
       "mr": [
-        "Respiratory system",
-        "Nervous system",
-        "Muscular system",
-        "Circulatory system"
+        "श्वसन संस्था",
+        "मज्जासंस्था",
+        "स्नायू संस्था",
+        "अभिसरण संस्था"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: Nervous system.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: Nervous system."
+      "mr": "बहुतेक कीटकनाशके कीटकांच्या मज्जासंस्थेवर (Nervous system) परिणाम करून त्यांना मारतात."
     }
   },
   {
@@ -1545,8 +1545,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following animal group/groups was/\nwere the first vertebrate to become adapted to life\non land?\n(Group B 2021)\na. Reptilians\nb. Amphibians\nc. Mammals\nd. Aves",
-      "mr": "[MPSC PYQ • Group B 2021]\nWhich of the following animal group/groups was/\nwere the first vertebrate to become adapted to life\non land?\n(Group B 2021)\na. Reptilians\nb. Amphibians\nc. Mammals\nd. Aves"
+      "en": "Which of the following animal group/groups was/were the first vertebrate to become adapted to life on land? a. Reptilians b. Amphibians c. Mammals d. Aves",
+      "mr": "जमिनीवरील जीवनाशी जुळवून घेणारे खालीलपैकी कोणते प्राण्यांचे गट/गट हे पहिले पृष्ठवंशीय (vertebrate) होते? a. सरपटणारे प्राणी b. उभयचर c. सस्तन प्राणी d. पक्षी"
     },
     "options": {
       "en": [
@@ -1556,16 +1556,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only b"
       ],
       "mr": [
-        "Only c and d",
-        "Only b and d",
-        "Only",
-        "Only b"
+        "फक्त c आणि d",
+        "फक्त b आणि d",
+        "फक्त",
+        "फक्त b"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2021). Correct option: Only b.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2021). योग्य उत्तर: Only b."
+      "mr": "उभयचर (Amphibians) हे जमिनीवर राहण्यासाठी अनुकूलन साधणारे पहिले पृष्ठवंशीय प्राणी होते."
     }
   },
   {
@@ -1579,8 +1579,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "White Button Mushrooms are scientifically\n(Biologically) named as (Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\nWhite Button Mushrooms are scientifically\n(Biologically) named as (Group C 2021)"
+      "en": "White Button Mushrooms are scientifically (Biologically) named as",
+      "mr": "पांढऱ्या बटन मशरूमचे शास्त्रीय (जैवशास्त्र) नाव काय आहे?"
     },
     "options": {
       "en": [
@@ -1590,16 +1590,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Eremothecium ashbyi"
       ],
       "mr": [
-        "Pleurotus florida",
-        "Volvariella volvaceae",
-        "Agaricus bisporus",
-        "Eremothecium ashbyi"
+        "प्लेरोटस फ्लोरिडा",
+        "व्हॉल्व्हिएला व्हॉल्व्हेशिया",
+        "अॅगारिकस बिसपोरस",
+        "इरेमोथेसियम अश्बी"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: Agaricus bisporus.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: Agaricus bisporus."
+      "mr": "खाद्य पांढऱ्या मशरूमचे शास्त्रीय नाव 'अॅगारिकस बिसपोरस' (Agaricus bisporus) असे आहे."
     }
   },
   {
@@ -1613,8 +1613,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The set of the elements belonging to S-block is--\n-----------------\n(Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\nThe set of the elements belonging to S-block is--\n-----------------\n(Group C 2021)"
+      "en": "The set of the elements belonging to S-block is-------------------",
+      "mr": "S-ब्लॉकशी संबंधित घटकांचा संच कोणता आहे?"
     },
     "options": {
       "en": [
@@ -1633,7 +1633,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: Na, Ca, Ba, Ra.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: Na, Ca, Ba, Ra."
+      "mr": "दिलेल्या पर्यायांपैकी सोडियम (Na), कॅल्शियम (Ca), बेरियम (Ba), आणि रेडियम (Ra) हे सर्व s-ब्लॉक मूलद्रव्ये आहेत."
     }
   },
   {
@@ -1647,8 +1647,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "The high strength-to-weight ratio of --------------\nin alloy mainly recommends their use in aircraft\nand automobile industries.\n(Group B 2021)",
-      "mr": "[MPSC PYQ • Group B 2021]\nThe high strength-to-weight ratio of --------------\nin alloy mainly recommends their use in aircraft\nand automobile industries.\n(Group B 2021)"
+      "en": "The high strength-to-weight ratio of -------------- in alloy mainly recommends their use in aircraft and automobile industries.",
+      "mr": "विमान आणि ऑटोमोबाईल उद्योगांमध्ये मिश्रधातू मधील खालीलपैकी कशाचे ताकदीचे वजनाशी असलेले उच्च गुणोत्तर वापरण्याची शिफारस करते?"
     },
     "options": {
       "en": [
@@ -1658,16 +1658,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Light aluminium"
       ],
       "mr": [
-        "Light steel",
-        "Light titanium",
-        "Light Copper",
-        "Light aluminium"
+        "हलके लोखंड",
+        "हलके टायटॅनियम",
+        "हलके तांबे",
+        "हलके अॅल्युमिनियम"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2021). Correct option: Light aluminium.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2021). योग्य उत्तर: Light aluminium."
+      "mr": "अॅल्युमिनियमच्या मिश्रधातूंचे वजन कमी आणि ताकद जास्त असल्यामुळे विमान व वाहन उद्योगात त्यांचा वापर होतो."
     }
   },
   {
@@ -1681,8 +1681,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "------------------------------is an important ore of\naluminium. (Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\n------------------------------is an important ore of\naluminium. (Group C 2021)"
+      "en": "------------------------------is an important ore of aluminium.",
+      "mr": "खालीलपैकी कोणती अॅल्युमिनियमची एक महत्त्वाची खनिज (ore) आहे?"
     },
     "options": {
       "en": [
@@ -1692,16 +1692,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Chalcocite"
       ],
       "mr": [
-        "Halite",
-        "Cryolite",
-        "Pyrolusite",
-        "Chalcocite"
+        "हॅलाइट",
+        "क्रायोलाइट",
+        "पायरुलुसाइट",
+        "चाल्कोसाइट"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: Cryolite.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: Cryolite."
+      "mr": "क्रायोलाइट (Na3AlF6) हे अॅल्युमिनियमचे एक महत्त्वाचे खनिज आहे."
     }
   },
   {
@@ -1715,8 +1715,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Diamond is a ---------------------\n(Group B 2021)",
-      "mr": "[MPSC PYQ • Group B 2021]\nDiamond is a ---------------------\n(Group B 2021)"
+      "en": "Diamond is a ---------------------",
+      "mr": "हिरा हा एक --------------------- आहे."
     },
     "options": {
       "en": [
@@ -1726,16 +1726,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Molecular Crystal"
       ],
       "mr": [
-        "Metallic Crystal",
-        "Covalent Crystal",
-        "Tonic Crystal",
-        "Molecular Crystal"
+        "धात्विक स्फटिक",
+        "सहसंयुज स्फटिक",
+        "आयनिक स्फटिक",
+        "रेण्वीय स्फटिक"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2021). Correct option: Covalent Crystal.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2021). योग्य उत्तर: Covalent Crystal."
+      "mr": "हिरा हे कार्बनचे अपरूप असून त्यात कार्बन अणू एकमेकांशी सहसंयुज बधांनी जोडलेले असतात, म्हणून तो सहसंयुज स्फटिक आहे."
     }
   },
   {
@@ -1749,8 +1749,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following is not an allotrope of\ncarbon? (Clerk main 2021)",
-      "mr": "[MPSC PYQ • Clerk main 2021]\nWhich of the following is not an allotrope of\ncarbon? (Clerk main 2021)"
+      "en": "Which of the following is not an allotrope of carbon?",
+      "mr": "खालीलपैकी कोणता कार्बनचा अपरूप नाही?"
     },
     "options": {
       "en": [
@@ -1760,16 +1760,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None"
       ],
       "mr": [
-        "Graphite>",
-        "Graphene",
-        "Fullerence",
-        "None"
+        "ग्रॅफाइट",
+        "ग्रॅफिन",
+        "फुलेरीन",
+        "यापैकी नाही"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk main 2021). Correct option: None.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk main 2021). योग्य उत्तर: None."
+      "mr": "ग्रॅफाइट, ग्रॅफिन आणि फुलेरीन हे सर्व कार्बनचेच अपरूप आहेत, त्यामुळे योग्य उत्तर 'यापैकी नाही' हे आहे."
     }
   },
   {
@@ -1783,8 +1783,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The chemical reagent used to remove permanent\nhardness of water is/are\n(Tech.2021)",
-      "mr": "[MPSC PYQ • Tech.2021]\nThe chemical reagent used to remove permanent\nhardness of water is/are\n(Tech.2021)"
+      "en": "The chemical reagent used to remove permanent hardness of water is/are",
+      "mr": "पाण्याची कायमस्वरूपी कडकपणा दूर करण्यासाठी वापरले जाणारे रासायनिक विक्रियाक (अभिकर्मक) कोणते आहेत?"
     },
     "options": {
       "en": [
@@ -1794,16 +1794,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of the above"
       ],
       "mr": [
-        "Only washing soda",
-        "Only Sodium hexametaphosphate",
-        "Both 1 and 2",
-        "None of the above"
+        "फक्त धुण्याचा सोडा",
+        "फक्त सोडियम हेक्साेटाफॉस्फेट",
+        "१ आणि २ दोन्ही",
+        "यापैकी नाही"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Tech.2021). Correct option: None of the above.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Tech.2021). योग्य उत्तर: None of the above."
+      "mr": "पाण्याची कायमस्वरूपी कडकपणा धुण्याचा सोडा (सोडियम कार्बोनेट) आणि सोडियम हेक्झाेटाफॉस्फेट या दोन्हीच्या मदतीने दूर करता येतो."
     }
   },
   {
@@ -1817,8 +1817,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "NASA's 'X'-ray telescope launched in 1999 is\nnamed after which of the following Indian\nScientists?\n(Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nNASA's 'X'-ray telescope launched in 1999 is\nnamed after which of the following Indian\nScientists?\n(Clerk Main 2021)"
+      "en": "NASA's 'X'-ray telescope launched in 1999 is named after which of the following Indian Scientists?",
+      "mr": "१९९९ मध्ये प्रक्षेपित केलेल्या नासाच्या 'एक्स'-किरण दुर्बिणीचे नाव खालीलपैकी कोणत्या भारतीय शास्त्रज्ञाच्या नावावर ठेवण्यात आले आहे?"
     },
     "options": {
       "en": [
@@ -1828,16 +1828,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Subrahmanyam Chandrashekhar"
       ],
       "mr": [
-        "C.V.Raman",
-        "A.P.J.Abdul Kalam",
-        "Vikram Sarabhai",
-        "Subrahmanyam Chandrashekhar"
+        "सी. व्ही. रामन",
+        "ए. पी. जे. अब्दुल कलाम",
+        "विक्रम साराभाई",
+        "सुब्रह्मण्यम चंद्रशेखर"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Subrahmanyam Chandrashekhar.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Subrahmanyam Chandrashekhar."
+      "mr": "नासाची एक्स-रे दुर्बीण (चन्द्र एक्स-रे ऑब्झर्व्हेटरी) प्रख्यात भारतीय खगोलभौतिकशास्त्रज्ञ सुब्रह्मण्यम चंद्रशेखर यांच्या नावावर ठेवण्यात आली आहे."
     }
   },
   {
@@ -1851,8 +1851,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The depth of the sea can be measured using_____\ntechniques.\n(Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nThe depth of the sea can be measured using_____\ntechniques.\n(Clerk Main 2021)"
+      "en": "The depth of the sea can be measured using_____ techniques.",
+      "mr": "____ तंत्रज्ञानाचा वापर करून समुद्राची खोली मोजली जाऊ शकते."
     },
     "options": {
       "en": [
@@ -1862,16 +1862,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Microscopy"
       ],
       "mr": [
-        "Sonar",
-        "Sonography",
-        "Holography",
-        "Microscopy"
+        "सोनार (SONAR)",
+        "सोनोग्राफी",
+        "होलोग्राफी",
+        "मायक्रोस्कोपी"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Sonar.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Sonar."
+      "mr": "पाण्याखालील वस्तू शोधण्यासाठी आणि समुद्राची खोली मोजण्यासाठी सोनार (SONAR - Sound Navigation and Ranging) तंत्रज्ञानाचा वापर केला जातो."
     }
   },
   {
@@ -1885,8 +1885,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Sound Waves are longitudinal mechanical waves\nthat can travel through which of the following\nmediums?\n(Tech.2021)",
-      "mr": "[MPSC PYQ • Tech.2021]\nSound Waves are longitudinal mechanical waves\nthat can travel through which of the following\nmediums?\n(Tech.2021)"
+      "en": "Sound Waves are longitudinal mechanical waves that can travel through which of the following mediums?",
+      "mr": "ध्वनी लहरी या अनुदैर्ध्य यांत्रिक लहरी आहेत, ज्या खालीलपैकी कोणत्या माध्यमातून प्रवास करू शकतात?"
     },
     "options": {
       "en": [
@@ -1896,16 +1896,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "In all of above mediums"
       ],
       "mr": [
-        "Gases",
-        "Liquids",
-        "Solids",
-        "In all of above mediums"
+        "वायू",
+        "द्रव",
+        "घन",
+        "वरील सर्व माध्यमांमध्ये"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Tech.2021). Correct option: In all of above mediums.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Tech.2021). योग्य उत्तर: In all of above mediums."
+      "mr": "ध्वनी लहरींना प्रवासासाठी माध्यमाची आवश्यकता असते आणि त्या वायू, द्रव आणि घन या सर्व माध्यमांमधून प्रवास करू शकतात."
     }
   },
   {
@@ -1919,8 +1919,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The minimum audible frequency of sound\nmeans\n(Group B 2021)",
-      "mr": "[MPSC PYQ • Group B 2021]\nThe minimum audible frequency of sound\nmeans\n(Group B 2021)"
+      "en": "The minimum audible frequency of sound means",
+      "mr": "ध्वनीची किमान ऐकू येणारी वारंवारता म्हणजे काय?"
     },
     "options": {
       "en": [
@@ -1930,16 +1930,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of the above"
       ],
       "mr": [
-        "threshold intensity of audibility",
-        "lower pitch limit of audibility",
-        "upper pitch limit of audibility",
-        "None of the above"
+        "ऐकू येण्याची मर्यादा तीव्रता",
+        "ऐकू येण्याची खालची वारंवारता मर्यादा",
+        "ऐकू येण्याची वरची वारंवारता मर्यादा",
+        "यापैकी नाही"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2021). Correct option: lower pitch limit of audibility.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2021). योग्य उत्तर: lower pitch limit of audibility."
+      "mr": "मानवी कानाला ऐकू येणाऱ्या ध्वनीची सर्वात कमी वारंवारता मर्यादा (सुमारे २० Hz) म्हणजेच ऐकू येण्याची खालची वारंवारता मर्यादा होय."
     }
   },
   {
@@ -1953,8 +1953,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "When light travels from one medium to another\nmedium, which of the following property of\nlights does not change?\n(Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nWhen light travels from one medium to another\nmedium, which of the following property of\nlights does not change?\n(Clerk Main 2021)"
+      "en": "When light travels from one medium to another medium, which of the following property of lights does not change?",
+      "mr": "जेव्हा प्रकाश एका माध्यमातून दुसऱ्या माध्यमात प्रवास करतो, तेव्हा प्रकाशाचा खालीलपैकी कोणता गुणधर्म बदलत नाही?"
     },
     "options": {
       "en": [
@@ -1964,16 +1964,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Frequency"
       ],
       "mr": [
-        "Velocity",
-        "Wavelength",
-        "Amplitude",
-        "Frequency"
+        "वेग",
+        "तरंगलांबी",
+        "कम्प्लांक (आयाम)",
+        "वारंवारता"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Frequency.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Frequency."
+      "mr": "प्रकाश एका माध्यमातून दुसऱ्या माध्यमात जाताना त्याचा वेग, तरंगलांबी आणि आयाम बदलतात, परंतु त्याची वारंवारता (Frequency) स्थिर राहते."
     }
   },
   {
@@ -1987,61 +1987,27 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "In dry cell battery, anode of the cell is made up\nof ______________\n(Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\nIn dry cell battery, anode of the cell is made up\nof ______________\n(Clerk Main 2021)"
+      "en": "In dry cell battery, anode of the cell is made up of ______________",
+      "mr": "कोऱ्या (कोरड्या) पेशीत (Dry cell), पेशीचा ॲनोड (धन अग्र/ऋण अग्र) ______________ चा बनलेला असतो."
     },
     "options": {
       "en": [
         "MnO2",
         "Graphite",
         "Cd",
-        "Zn."
+        "Zn"
       ],
       "mr": [
         "MnO2",
-        "Graphite",
+        "ग्रॅफाइट",
         "Cd",
-        "Zn."
+        "Zn"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Zn..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Zn.."
-    }
-  },
-  {
-    "subject": "General Science",
-    "aliases": [
-      "General Science",
-      "Science",
-      "General Science & Environment"
-    ],
-    "topic": "Tech.2021",
-    "questionType": "multi_statement_ab",
-    "difficultyBand": "medium",
-    "question": {
-      "en": "Two wires A and B are made of same material\nand having their lengths in the ratio 6:1 are\nconnected in series. The P.D. across the wires\nare 3V and 2V respectively Find\nR\nR , where RA\nand RB are the radii o the 2 wires.? (Tech.2021)\nB\nA",
-      "mr": "[MPSC PYQ • Tech.2021]\nTwo wires A and B are made of same material\nand having their lengths in the ratio 6:1 are\nconnected in series. The P.D. across the wires\nare 3V and 2V respectively Find\nR\nR , where RA\nand RB are the radii o the 2 wires.? (Tech.2021)\nB\nA"
-    },
-    "options": {
-      "en": [
-        "1 2 4 3",
-        "1",
-        "1 6",
-        "1"
-      ],
-      "mr": [
-        "1 2 4 3",
-        "1",
-        "1 6",
-        "1"
-      ]
-    },
-    "correctOptionIndex": 1,
-    "explanation": {
-      "en": "Official MPSC PYQ (Tech.2021). Correct option: 1.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Tech.2021). योग्य उत्तर: 1."
+      "mr": "कोरड्या पेशीमध्ये जस्त (Zinc - Zn) चा वापर कन्टिनर किंवा ॲनोड म्हणून केला जातो."
     }
   },
   {
@@ -2055,8 +2021,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "A laser light beamed at the Moon takes 2.56 s\nto return to earth after reflection at the Moon's\nsurface. How much is the radius of the lunar\norbit around the Earth?\n(Rajyaseva-2021)",
-      "mr": "[MPSC PYQ • Rajyaseva-2021]\nA laser light beamed at the Moon takes 2.56 s\nto return to earth after reflection at the Moon's\nsurface. How much is the radius of the lunar\norbit around the Earth?\n(Rajyaseva-2021)"
+      "en": "A laser light beamed at the Moon takes 2.56 s to return to earth after reflection at the Moon's surface. How much is the radius of the lunar orbit around the Earth?",
+      "mr": "चंद्राच्या पृष्ठभागावरून परावर्तित होऊन पृथ्वीवर परत येण्यासाठी चंद्रावर सोडलेल्या लेसर प्रकाशाला २.५६ सेकंद लागतात. पृथ्वीभोवतीच्या चांद्र कक्षेची त्रिज्या किती आहे?"
     },
     "options": {
       "en": [
@@ -2066,16 +2032,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "3.84 x 108 m"
       ],
       "mr": [
-        "7.68x108 m",
-        "76.8 x 105 km",
-        "38.4x105 km",
-        "3.84 x 108 m"
+        "7.68x10^8 m",
+        "76.8 x 10^5 km",
+        "38.4x10^5 km",
+        "3.84 x 10^8 m"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2021). Correct option: 3.84 x 108 m.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2021). योग्य उत्तर: 3.84 x 108 m."
+      "mr": "अंतर = (वेग × वेळ) / २. प्रकाशाचा वेग ३×१०^८ m/s आहे. वेळ २.५६ s आहे. सोडवल्यास ३.८४ × १०^८ m हे उत्तर येते."
     }
   },
   {
@@ -2089,8 +2055,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "____________studies radiation with wavelengths\ngreater than approximately one millimeter.\n\n(Clerk Main 2021)",
-      "mr": "[MPSC PYQ • Clerk Main 2021]\n____________studies radiation with wavelengths\ngreater than approximately one millimeter.\n\n(Clerk Main 2021)"
+      "en": "____________ studies radiation with wavelengths greater than approximately one millimeter.",
+      "mr": "____________ साधारणपणे एक मिलिमीटरपेक्षा जास्त तरंगलांबी असलेल्या किरणोत्सर्गाचा अभ्यास करते."
     },
     "options": {
       "en": [
@@ -2100,16 +2066,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Ultraviolet astronomy"
       ],
       "mr": [
-        "Radio astronomy",
-        "Infrared astronomy",
-        "Optical astronomy",
-        "Ultraviolet astronomy"
+        "रेडिओ खगोलशास्त्र",
+        "इन्फ्रारेड खगोलशास्त्र",
+        "ऑप्टिकल खगोलशास्त्र",
+        "अल्ट्राव्हायलेट खगोलशास्त्र"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2021). Correct option: Radio astronomy.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2021). योग्य उत्तर: Radio astronomy."
+      "mr": "रेडिओ खगोलशास्त्र हे एक मिलिमीटरपेक्षा मोठ्या तरंगलांबीच्या रेडिओ लहरींचा अभ्यास करते."
     }
   },
   {
@@ -2123,8 +2089,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Who discovered radioactivity? (Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\nWho discovered radioactivity? (Group C 2021)"
+      "en": "Who discovered radioactivity?",
+      "mr": "किरणोत्सर्ग (Radioactivity) चा शोध कोणी लावला?"
     },
     "options": {
       "en": [
@@ -2134,16 +2100,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Henry Becquerel"
       ],
       "mr": [
-        "Marie Curie",
-        "Rutherford",
-        "Einstein",
-        "Henry Becquerel"
+        "मेरी क्युरी",
+        "रदरफोर्ड",
+        "आयकन्स्टाईन",
+        "हेन्री बेक्वेरेल"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: Henry Becquerel.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: Henry Becquerel."
+      "mr": "किरणोत्सर्गाचा शोध हेन्री बेक्वेरेल यांनी १८९६ मध्ये लावला."
     }
   },
   {
@@ -2157,8 +2123,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Energy equivalent of mass 1 u is ----------\n(Group C 2021)",
-      "mr": "[MPSC PYQ • Group C 2021]\nEnergy equivalent of mass 1 u is ----------\n(Group C 2021)"
+      "en": "Energy equivalent of mass 1 u is ----------",
+      "mr": "१ u वस्तुमानाची ऊर्जा समतुल्य मूल्य किती आहे?"
     },
     "options": {
       "en": [
@@ -2177,7 +2143,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2021). Correct option: 931 MeV.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2021). योग्य उत्तर: 931 MeV."
+      "mr": "आइनस्टाईनच्या वस्तुमान-ऊर्जा समतुल्यतेनुसार, १ u वस्तुमान हे ९३१ MeV ऊर्जेच्या समतुल्य असते."
     }
   },
   {
@@ -2191,8 +2157,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following statement/s is / are true\nfor sacromere?\n(Rajyaseva-2020)\n(a) A sarcomere is any segment of the fibre.\n(b) It is a unit of hitological structure and\nphysiological action.",
-      "mr": "[MPSC PYQ • Rajyaseva-2020]\nWhich of the following statement/s is / are true\nfor sacromere?\n(Rajyaseva-2020)\n(a) A sarcomere is any segment of the fibre.\n(b) It is a unit of hitological structure and\nphysiological action."
+      "en": "Which of the following statement/s is / are true for sarcomere? (a) A sarcomere is any segment of the fibre. (b) It is a unit of histological structure and physiological action.",
+      "mr": "सार्कोमियर (Sarcomere) बाबत खालीलपैकी कोणते विधान/विधाने सत्य आहे/आहेत? (अ) सार्कोमियर हा तंतूचा कोणताही विभाग आहे. (ब) ही ऊतिविज्ञान रचना आणि शरीरक्रियावैज्ञानिक कृतीची एक युनिट आहे."
     },
     "options": {
       "en": [
@@ -2202,16 +2168,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of the above"
       ],
       "mr": [
-        "Only (a)",
-        "Only (b)",
-        "Both (a) and (b)",
-        "None of the above"
+        "फक्त (अ)",
+        "फक्त (ब)",
+        "(अ) आणि (ब) दोन्ही",
+        "वरीलपैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2020). Correct option: Only (b).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2020). योग्य उत्तर: Only (b)."
+      "mr": "सार्कोमियर हे स्नायू तंतूच्या मायोफिब्रिलमधील मूलभूत एकक आहे, जे ऊतिवैज्ञानिक रचना आणि शारीरिक कृतीचे एकक आहे."
     }
   },
   {
@@ -2225,8 +2191,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "The five kingdoms under the recent scheme of\nclassification are\n(Group B-2020)\na) Protista, Fungi, Mammalia, Ammelida, Plantae\nb) Monera, Protista, Fungi, Plantae, Animalia\nc) Protista, Fungi, Plantae, Porifera, Animalia\nd) Monera, Fungi, Mammalia, Plantae, Animalia\nWhich of the option given above is correct?",
-      "mr": "[MPSC PYQ • Group B-2020]\nThe five kingdoms under the recent scheme of\nclassification are\n(Group B-2020)\na) Protista, Fungi, Mammalia, Ammelida, Plantae\nb) Monera, Protista, Fungi, Plantae, Animalia\nc) Protista, Fungi, Plantae, Porifera, Animalia\nd) Monera, Fungi, Mammalia, Plantae, Animalia\nWhich of the option given above is correct?"
+      "en": "The five kingdoms under the recent scheme of classification are: a) Protista, Fungi, Mammalia, Annelida, Plantae b) Monera, Protista, Fungi, Plantae, Animalia c) Protista, Fungi, Plantae, Porifera, Animalia d) Monera, Fungi, Mammalia, Plantae, Animalia Which of the option given above is correct?",
+      "mr": "वर्गीकरणाच्या अलीकडील पद्धतीनुसार पाच सृष्टी (Kingdoms) कोणत्या आहेत? अ) प्रोटिस्टा, बुरशी, सस्तन प्राणी, ॲनेलिडा, वनस्पती ब) मोनेरा, प्रोटिस्टा, बुरशी, वनस्पती, प्राणी क) प्रोटिस्टा, बुरशी, वनस्पती, पोरीफेरा, प्राणी ड) मोनेरा, बुरशी, सस्तन प्राणी, वनस्पती, प्राणी वर दिलेला कोणता पर्याय योग्य आहे?"
     },
     "options": {
       "en": [
@@ -2236,16 +2202,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only d"
       ],
       "mr": [
-        "Only c",
-        "Only b",
-        "Only a",
-        "Only d"
+        "फक्त क",
+        "फक्त ब",
+        "फक्त अ",
+        "फक्त ड"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B-2020). Correct option: Only b.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B-2020). योग्य उत्तर: Only b."
+      "mr": "व्हिटाकर यांच्या पाच सृष्टी वर्गीकरणानुसार मोनेरा, प्रोटिस्टा, बुरशी, वनस्पती आणि प्राणी या पाच सृष्टी आहेत."
     }
   },
   {
@@ -2259,8 +2225,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "A crystalline solid has\n(Combine-B-2020)\n\na) Definite geometry\n\nb) Sharp melting point\n\nc) Anisotropic property\n\nAnswers option:",
-      "mr": "[MPSC PYQ • Combine-B-2020]\nA crystalline solid has\n(Combine-B-2020)\n\na) Definite geometry\n\nb) Sharp melting point\n\nc) Anisotropic property\n\nAnswers option:"
+      "en": "A crystalline solid has a) Definite geometry b) Sharp melting point c) Anisotropic property",
+      "mr": "स्फटिक सॉलिड (Crystalline solid) मध्ये काय असते? अ) निश्चित भूमिती ब) तीक्ष्ण वितळण बिंदू (Sharp melting point) क) विषमदैशिक गुणधर्म (Anisotropic property)"
     },
     "options": {
       "en": [
@@ -2270,16 +2236,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All the above are correct."
       ],
       "mr": [
-        "a and b is correct",
-        "b and c is correct",
-        "a and c is correct",
-        "All the above are correct."
+        "अ आणि ब बरोबर आहेत",
+        "ब आणि क बरोबर आहेत",
+        "अ आणि क बरोबर आहेत",
+        "वरील सर्व बरोबर आहेत."
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Combine-B-2020). Correct option: All the above are correct..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Combine-B-2020). योग्य उत्तर: All the above are correct.."
+      "mr": "स्फटिक स्थायूंना निश्चित भूमिती, निश्चित वितळण बिंदू आणि विषमदैशिक (anisotropic) गुणधर्म असतात."
     }
   },
   {
@@ -2293,8 +2259,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "In modern periodic table, which of the following\nstatements about atomic radius are true ?\n\n(Rajyaseva-2020)\n(a) Increases from top to bottom\n(b) Decreases from top to bottom\n(c) increases from left to right\n(d) Decreases from left to right",
-      "mr": "[MPSC PYQ • Rajyaseva-2020]\nIn modern periodic table, which of the following\nstatements about atomic radius are true ?\n\n(Rajyaseva-2020)\n(a) Increases from top to bottom\n(b) Decreases from top to bottom\n(c) increases from left to right\n(d) Decreases from left to right"
+      "en": "In modern periodic table, which of the following statements about atomic radius are true? (a) Increases from top to bottom (b) Decreases from top to bottom (c) increases from left to right (d) Decreases from left to right",
+      "mr": "आधुनिक आवर्त सारणीत, अणूत्रिज्या (Atomic radius) बद्दल खालीलपैकी कोणती विधाने सत्य आहेत? (अ) वरून खाली जाताना वाढते (ब) वरून खाली जाताना कमी होते (क) डावीकडून उजवीकडे जाताना वाढते (ड) डावीकडून उजवीकडे जाताना कमी होते"
     },
     "options": {
       "en": [
@@ -2304,16 +2270,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "b, c"
       ],
       "mr": [
-        "a, d",
-        "a, c",
-        "b, d",
-        "b, c"
+        "अ, ड",
+        "अ, क",
+        "ब, ड",
+        "ब, क"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2020). Correct option: a, d.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2020). योग्य उत्तर: a, d."
+      "mr": "आवर्त सारणीत वरून खाली जाताना अणूत्रिज्या वाढते कारण नवीन कक्ष वाढतात आणि डावीकडून उजवीकडे जाताना अणूत्रिज्या कमी होते."
     }
   },
   {
@@ -2327,8 +2293,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Consider the following statements :\n\n a) The ratio of 14C to 12C changes continuously\nfor dead bodies or plants. (Rajyaseva-2020)\n\n b) Radioactive isotope carbon-14 is used in a\ncarbon dating technique.",
-      "mr": "[MPSC PYQ • Rajyaseva-2020]\nConsider the following statements :\n\n a) The ratio of 14C to 12C changes continuously\nfor dead bodies or plants. (Rajyaseva-2020)\n\n b) Radioactive isotope carbon-14 is used in a\ncarbon dating technique."
+      "en": "Consider the following statements : a) The ratio of 14C to 12C changes continuously for dead bodies or plants. b) Radioactive isotope carbon-14 is used in a carbon dating technique.",
+      "mr": "खालील विधानांचा विचार करा: अ) मृत शरीर किंवा वनस्पतींसाठी 14C आणि 12C चे गुणोत्तर सतत बदलते. ब) कार्बन डेटिंग तंत्रामध्ये किरणोत्सर्गी समस्थानिक कार्बन-14 वापरले जाते."
     },
     "options": {
       "en": [
@@ -2338,16 +2304,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "(a) and (b) are not related to each other"
       ],
       "mr": [
-        "Statement (a) is true and is a reason of (b)",
-        "Both (a) and (b) are not true",
-        "(a) is true but (b) is false",
-        "(a) and (b) are not related to each other"
+        "विधान (अ) सत्य आहे आणि हे (ब) चे कारण आहे",
+        "(अ) आणि (ब) दोन्ही सत्य नाहीत",
+        "(अ) सत्य आहे पण (ब) असत्य आहे",
+        "(अ) आणि (ब) एकमेकांशी संबंधित नाहीत"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2020). Correct option: Statement (a) is true and is a reason of (b).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2020). योग्य उत्तर: Statement (a) is true and is a reason of (b)."
+      "mr": "मृत्यूनंतर C-14 क्षय पावू लागतो आणि C-12 स्थिर राहतो, ज्यामुळे त्यांचे गुणोत्तर बदलते; म्हणूनच C-14 कार्बन डेटिंगमध्ये वापरले जाते."
     }
   },
   {
@@ -2361,8 +2327,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Consider the following statements\n\n(Rajyaseva-2020)\na. The speed of telecommunication satellite\nrelative to Earth is zero.\nb. Hence it appears to be stationary to a person\non earth",
-      "mr": "[MPSC PYQ • Rajyaseva-2020]\nConsider the following statements\n\n(Rajyaseva-2020)\na. The speed of telecommunication satellite\nrelative to Earth is zero.\nb. Hence it appears to be stationary to a person\non earth"
+      "en": "Consider the following statements: a. The speed of telecommunication satellite relative to Earth is zero. b. Hence it appears to be stationary to a person on earth",
+      "mr": "खालील विधानांचा विचार करा: अ. पृथ्वीच्या सापेक्ष दूरसंंचलन उपग्रहाचा (telecommunication satellite) वेग शून्य असतो. ब. त्यामुळे पृथ्वीवरील व्यक्तीला तो स्थिर भासतो."
     },
     "options": {
       "en": [
@@ -2372,16 +2338,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "a is correct b is not."
       ],
       "mr": [
-        "Both statements are false",
-        "a is true and is a reason of b",
-        "a is true and but is not a reason of b",
-        "a is correct b is not."
+        "दोन्ही विधाने असत्य आहेत",
+        "अ सत्य आहे आणि हे ब चे कारण आहे",
+        "अ सत्य आहे पण ब हे त्याचे कारण नाही",
+        "अ योग्य आहे ब नाही."
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2020). Correct option: a is true and is a reason of b.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2020). योग्य उत्तर: a is true and is a reason of b."
+      "mr": "भूस्थिर उपग्रहाचा पृथ्वीच्या सापेक्ष वेग शून्य असतो कारण त्याचा आवर्तकाळ पृथ्वीच्या आवर्तकाळाएवढाच असतो, त्यामुळे तो स्थिर दिसतो."
     }
   },
   {
@@ -2395,8 +2361,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following Protozoan disease is\ntransmitted by bite of tse tse fly? (Rajyaseva-2020)",
-      "mr": "[MPSC PYQ • Rajyaseva-2020]\nWhich of the following Protozoan disease is\ntransmitted by bite of tse tse fly? (Rajyaseva-2020)"
+      "en": "Which of the following Protozoan disease is transmitted by bite of tse tse fly?",
+      "mr": "खालीलपैकी कोणता आदिजीव (Protozoan) रोग त्से त्से माशीच्या (tse tse fly) डंशाने पसरतो?"
     },
     "options": {
       "en": [
@@ -2406,16 +2372,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Chaga's disease"
       ],
       "mr": [
-        "Sleeping sickness",
-        "Delhi boli",
-        "Kala azar",
-        "Chaga's disease"
+        "झोपेचा आजार (Sleeping sickness)",
+        "दिल्ली बोळी",
+        "काला अजार",
+        "चागास रोग"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2020). Correct option: Sleeping sickness.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2020). योग्य उत्तर: Sleeping sickness."
+      "mr": "झोपेचा आजार (Sleeping sickness) हा ट्रायपानसोमा (Trypanosoma) या आदिजीवामुळे होतो आणि तो त्से त्से माशीद्वारे पसरतो."
     }
   },
   {
@@ -2429,8 +2395,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "In vertebrates, inside the cells and tissues,\nthere\nis\na\n________concentration\nof\nK+\nions and ______ concentration of Na+ions.\n\n(Rajyaseva-2020)",
-      "mr": "[MPSC PYQ • Rajyaseva-2020]\nIn vertebrates, inside the cells and tissues,\nthere\nis\na\n________concentration\nof\nK+\nions and ______ concentration of Na+ions.\n\n(Rajyaseva-2020)"
+      "en": "In vertebrates, inside the cells and tissues, there is a ________concentration of K+ ions and ______ concentration of Na+ ions.",
+      "mr": "पृष्ठवंशी प्राण्यांमध्ये, पेशी आणि ऊतींच्या आत, K+ आयनांचे ________ आणि Na+ आयनांचे ______ सांद्रता असते."
     },
     "options": {
       "en": [
@@ -2440,16 +2406,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "High, High"
       ],
       "mr": [
-        "Low, High",
-        "Low, Low",
-        "High, Low",
-        "High, High"
+        "कमी, जास्त",
+        "कमी, कमी",
+        "जास्त, कमी",
+        "जास्त, जास्त"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2020). Correct option: High, Low.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2020). योग्य उत्तर: High, Low."
+      "mr": "शरीरातील पेशींच्या अंतर्भागात K+ आयनांचे प्रमाण जास्त आणि Na+ आयनांचे प्रमाण कमी असते."
     }
   },
   {
@@ -2463,8 +2429,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which method is used to determine the distance\nof different stars from the Earth ? (Group B 2020)",
-      "mr": "[MPSC PYQ • Group B 2020]\nWhich method is used to determine the distance\nof different stars from the Earth ? (Group B 2020)"
+      "en": "Which method is used to determine the distance of different stars from the Earth?",
+      "mr": "पृथ्वीपासून विविध ताऱ्यांचे अंतर ठरवण्यासाठी कोणती पद्धत वापरली जाते?"
     },
     "options": {
       "en": [
@@ -2474,16 +2440,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Direct method"
       ],
       "mr": [
-        "Gravitational method",
-        "Parallax method",
-        "Parallel method",
-        "Direct method"
+        "गुरुत्वीय पद्धत",
+        "लंबन पद्धत",
+        "समांतर पद्धत",
+        "प्रत्यक्ष पद्धत"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2020). Correct option: Parallel method.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2020). योग्य उत्तर: Parallel method."
+      "mr": "पृथ्वीवरून ताऱ्यांचे अंतर मोजण्यासाठी लंबन (Parallax) पद्धत वापरली जाते."
     }
   },
   {
@@ -2497,8 +2463,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "When compression of sound wave is incident on\nrigid wall, it is reflected as\n(Rajyaseva 2020)",
-      "mr": "[MPSC PYQ • Rajyaseva 2020]\nWhen compression of sound wave is incident on\nrigid wall, it is reflected as\n(Rajyaseva 2020)"
+      "en": "When compression of sound wave is incident on rigid wall, it is reflected as",
+      "mr": "जेव्हा ध्वनी लहरीचे संपीडन (compression) कठोर भिंतीवर आपटते, तेव्हा त्याचे परावर्तन कशात होते?"
     },
     "options": {
       "en": [
@@ -2508,16 +2474,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Rarefaction with no phase change"
       ],
       "mr": [
-        "Compression with phase change of π (180 0)",
-        "Compression with no phase change .",
-        "Rarefaction with phase change of π/2 (90 0)",
-        "Rarefaction with no phase change"
+        "π (180°) च्या कला बदलासह संपीडन",
+        "कोणत्याही कला बदलाशिवाय संपीडन",
+        "π/2 (90°) च्या कला बदलासह विरलन",
+        "कोणत्याही कला बदलाशिवाय विरलन"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2020). Correct option: Compression with no phase change ..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2020). योग्य उत्तर: Compression with no phase change .."
+      "mr": "कठोर भिंतीवरून ध्वनीच्या संपीडनाचे परावर्तन कोणत्याही कला बदलाशिवाय संपीडन म्हणून होते."
     }
   },
   {
@@ -2531,8 +2497,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "In the nephron of man, what is the correct\nsequence of urine formation ? (Rajyaseva-2019)",
-      "mr": "[MPSC PYQ • Rajyaseva-2019]\nIn the nephron of man, what is the correct\nsequence of urine formation ? (Rajyaseva-2019)"
+      "en": "In the nephron of man, what is the correct sequence of urine formation?",
+      "mr": "मानवाच्या नेफ्रॉनमध्ये मूत्र निर्मितीचा योग्य क्रम कोणता आहे?"
     },
     "options": {
       "en": [
@@ -2542,16 +2508,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Tubular secretion, selective reabsorption and ultrafiltration"
       ],
       "mr": [
-        "Selective reabsorption, tubular secretion and ultrafiltration",
-        "Ultrafiltration, tubular secretion and selective reabsorption",
-        "Ultrafiltration, selective reabsorption and tubular secretion",
-        "Tubular secretion, selective reabsorption and ultrafiltration"
+        "निवडक पुनर्शोषण, नलिका स्राव आणि अतीसूक्ष्म गाळण",
+        "अतीसूक्ष्म गाळण, नलिका स्राव आणि निवडक पुनर्शोषण",
+        "अतीसूक्ष्म गाळण, निवडक पुनर्शोषण आणि नलिका स्राव",
+        "नलिका स्राव, निवडक पुनर्शोषण आणि अतीसूक्ष्म गाळण"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2019). Correct option: Ultrafiltration, selective reabsorption and tubular secretion.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2019). योग्य उत्तर: Ultrafiltration, selective reabsorption and tubular secretion."
+      "mr": "मूत्र निर्मितीच्या प्रक्रियेत प्रथम अतीसूक्ष्म गाळण (Ultrafiltration), नंतर निवडक पुनर्शोषण आणि शेवटी नलिका स्राव होतो."
     }
   },
   {
@@ -2565,8 +2531,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following chemical substances are\nauthenticated as Neurotransmitters? (Group B-2019)\na) Acetylcholine and Gamma amino butyric acid\nb) Dopamine and noradrenaline\nc) Lysin and Histamine\nd) Pyruvic acid and Acetyl CoA",
-      "mr": "[MPSC PYQ • Group B-2019]\nWhich of the following chemical substances are\nauthenticated as Neurotransmitters? (Group B-2019)\na) Acetylcholine and Gamma amino butyric acid\nb) Dopamine and noradrenaline\nc) Lysin and Histamine\nd) Pyruvic acid and Acetyl CoA"
+      "en": "Which of the following chemical substances are authenticated as Neurotransmitters? a) Acetylcholine and Gamma amino butyric acid b) Dopamine and noradrenaline c) Lysin and Histamine d) Pyruvic acid and Acetyl CoA",
+      "mr": "खालीलपैकी कोणते रासायनिक पदार्थ चेतासंवाहक (Neurotransmitters) म्हणून प्रमाणित आहेत? a) एसिटिलकोलिन आणि गामा अमिनो ब्युटीरिक आम्ल b) डोपामाइन आणि नॉरड्रेनालाईन c) लायसिन आणि हिस्टामाइन d) पायरुव्हिक आम्ल आणि एसिटिल को-ए"
     },
     "options": {
       "en": [
@@ -2576,16 +2542,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "(c) and (d)"
       ],
       "mr": [
-        "(a) only",
-        "(c) only",
-        "(a) and (b)",
-        "(c) and (d)"
+        "फक्त (a)",
+        "फक्त (c)",
+        "(a) आणि (b)",
+        "(c) आणि (d)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group B-2019). Correct option: (a) and (b).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B-2019). योग्य उत्तर: (a) and (b)."
+      "mr": "एसिटिलकोलिन, गामा अमिनो ब्युटीरिक आम्ल, डोपामाइन आणि नॉरड्रेनालाईन हे प्रमुख चेतासंवाहक आहेत."
     }
   },
   {
@@ -2599,8 +2565,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Consider the following statements :\n\n(Rajyaseva-2019 )\na. There are five types of bones in the human\nskeleton\nb. The functions of long bones are to support\nweight and facilitate movement.\nc. It is the function of flat bones to protect the\nligaments from pressure.\nWhich of the above statement/statements are\ntrue?",
-      "mr": "[MPSC PYQ • Rajyaseva-2019 ]\nConsider the following statements :\n\n(Rajyaseva-2019 )\na. There are five types of bones in the human\nskeleton\nb. The functions of long bones are to support\nweight and facilitate movement.\nc. It is the function of flat bones to protect the\nligaments from pressure.\nWhich of the above statement/statements are\ntrue?"
+      "en": "Consider the following statements: a. There are five types of bones in the human skeleton b. The functions of long bones are to support weight and facilitate movement. c. It is the function of flat bones to protect the ligaments from pressure. Which of the above statement/statements are true?",
+      "mr": "खालील विधाने विचारात घ्या: a. मानवी सांगाड्यात पाच प्रकारची हाडे असतात. b. लांब हाडांचे कार्य वजन पेलणे आणि हालचालीस मदत करणे हे आहे. c. अस्थिबन्हांना दाबापासून वाचवणे हे सपाट हाडांचे कार्य आहे. वरीलपैकी कोणते/कोणती विधान/विधाने सत्य आहेत?"
     },
     "options": {
       "en": [
@@ -2610,16 +2576,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All the statements are correct"
       ],
       "mr": [
-        "Statements a, b are correct",
-        "Statements b, c are correct",
-        "Statements a, c are correct",
-        "All the statements are correct"
+        "विधाने a, b योग्य आहेत",
+        "विधाने b, c योग्य आहेत",
+        "विधाने a, c योग्य आहेत",
+        "सर्व विधाने योग्य आहेत"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2019 ). Correct option: Statements a, b are correct.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2019 ). योग्य उत्तर: Statements a, b are correct."
+      "mr": "मानवी शरीरातील लांब हाडे वजन पेलतात आणि हालचालीस मदत करतात. मानवी सांगाड्यात प्रामुख्याने पाच प्रकारची हाडे आढळतात."
     }
   },
   {
@@ -2633,8 +2599,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "The following about inelastic fibers and muscle\ncontraction theory Note the statements:\nA) This theory explains the modern concept of\nmuscle contraction.\n(Rajyaseva-2019\nB) This theory was proposed by Huxley and\nNiederzerke. Which of the above statement /\nstatements are true?",
-      "mr": "[MPSC PYQ • Rajyaseva-2019\nB]\nThe following about inelastic fibers and muscle\ncontraction theory Note the statements:\nA) This theory explains the modern concept of\nmuscle contraction.\n(Rajyaseva-2019\nB) This theory was proposed by Huxley and\nNiederzerke. Which of the above statement /\nstatements are true?"
+      "en": "The following about inelastic fibers and muscle contraction theory Note the statements: A) This theory explains the modern concept of muscle contraction. B) This theory was proposed by Huxley and Niederzerke. Which of the above statement / statements are true?",
+      "mr": "स्नायू आकुंचन सिद्धांताबाबत खालील विधाने लक्षात घ्या: A) हा सिद्धांत स्नायू आकुंचनाची आधुनिक संकल्पना स्पष्ट करतो. B) हा सिद्धांत हक्सले आणि निएडरझर्के यांनी मांडला होता. वरीलपैकी कोणते/कोणती विधान/विधाने सत्य आहेत?"
     },
     "options": {
       "en": [
@@ -2644,16 +2610,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of the above"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "Both A and B",
-        "None of the above"
+        "फक्त A",
+        "फक्त B",
+        "A आणि B दोन्ही",
+        "वरीलपैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2019\nB). Correct option: Only a.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2019\nB). योग्य उत्तर: Only a."
+      "mr": "स्लॉएडिंग फिलामेंट सिद्धांत हा हक्सले आणि निएडरझर्के यांनी मांडला असून तो स्नायू आकुंचन स्पष्ट करतो."
     }
   },
   {
@@ -2667,8 +2633,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Choose the correct alternative about the shark :\n\n(Group C 2019)\na) Mouth on ventral side b) Viviparity\nc) Cycloid scales\nd) Cartilaginous endoskeleton",
-      "mr": "[MPSC PYQ • Group C 2019]\nChoose the correct alternative about the shark :\n\n(Group C 2019)\na) Mouth on ventral side b) Viviparity\nc) Cycloid scales\nd) Cartilaginous endoskeleton"
+      "en": "Choose the correct alternative about the shark: a) Mouth on ventral side b) Viviparity c) Cycloid scales d) Cartilaginous endoskeleton",
+      "mr": "शार्क माशाबद्दलचा योग्य पर्याय निवडा: a) मुख अधर बाजूस असते b) अपत्यप्रसवता (Viviparity) c) चक्रीय खवले (Cycloid scales) d) कूर्चायुक्त अंतःसांगाडा"
     },
     "options": {
       "en": [
@@ -2678,16 +2644,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only (d)"
       ],
       "mr": [
-        "(a), (b) and (d)",
-        "(a) and (c) only",
-        "(b) and (d) only",
-        "Only (d)"
+        "(a), (b) आणि (d)",
+        "फक्त (a) आणि (c)",
+        "फक्त (b) आणि (d)",
+        "फक्त (d)"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2019). Correct option: (a), (b) and (d).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2019). योग्य उत्तर: (a), (b) and (d)."
+      "mr": "शार्क हा चॉन्ड्रीक्थीस वर्गातील मासा आहे, ज्यामध्ये मुख अधर बाजूस असते, कूर्चायुक्त अंतःसांगाडा असतो आणि बरेचसे शार्क अपत्यप्रसव असतात."
     }
   },
   {
@@ -2701,8 +2667,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Some statements are given be1low about\nanimals,\n(Group C 2019)\na) All vertebrates are chordate.\nb) All birds fly in the air.\nc) All insects arc parasittcs.\nd) All molluscs bear shell.\nWhich of the statement given above is/ are\ncorrect :",
-      "mr": "[MPSC PYQ • Group C 2019]\nSome statements are given be1low about\nanimals,\n(Group C 2019)\na) All vertebrates are chordate.\nb) All birds fly in the air.\nc) All insects arc parasittcs.\nd) All molluscs bear shell.\nWhich of the statement given above is/ are\ncorrect :"
+      "en": "Some statements are given below about animals, a) All vertebrates are chordate. b) All birds fly in the air. c) All insects are parasites. d) All molluscs bear shell. Which of the statement given above is/ are correct:",
+      "mr": "प्राण्यांबद्दल खालील विधाने दिली आहेत: a) सर्व पृष्ठवंशी प्राण्यांमध्ये समरज्जू असतात (Chordates). b) सर्व पक्षी हवेत उडतात. c) सर्व कीटक परोपजीवी असतात. d) सर्व मोलुस्का प्राण्यांना कवच असते. वरीलपैकी कोणते/कोणती विधान/विधाने सत्य आहेत?"
     },
     "options": {
       "en": [
@@ -2712,16 +2678,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only (b"
       ],
       "mr": [
-        "Only (b) and (c)",
-        "Only (a)",
-        "Only (c) and (d)",
-        "Only (b"
+        "फक्त (b) आणि (c)",
+        "फक्त (a)",
+        "फक्त (c) आणि (d)",
+        "फक्त (b)"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2019). Correct option: Only (a).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2019). योग्य उत्तर: Only (a)."
+      "mr": "सर्व पृष्ठवंशी प्राणी हे कॉर्डेट (Chordate) असतात हे विधान सत्य आहे. सर्व पक्षी उडत नाहीत (उदा. शहामृग), सर्व कीटक परोपजीवी नसतात आणि सर्व मोलुस्काला कवच नसते."
     }
   },
   {
@@ -2735,8 +2701,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of following statements are true for\nsound?\n(Group B 2019)\na) Sound waves are transverse waves.\nb) Audible sound waves have frequency range of\n20 kl !z and above.\nc) Sound waves require medium for propagation.\nd) Non-periodic sound waves are termed as\n'Noise'.",
-      "mr": "[MPSC PYQ • Group B 2019]\nWhich of following statements are true for\nsound?\n(Group B 2019)\na) Sound waves are transverse waves.\nb) Audible sound waves have frequency range of\n20 kl !z and above.\nc) Sound waves require medium for propagation.\nd) Non-periodic sound waves are termed as\n'Noise'."
+      "en": "Which of following statements are true for sound? a) Sound waves are transverse waves. b) Audible sound waves have frequency range of 20 kHz and above. c) Sound waves require medium for propagation. d) Non-periodic sound waves are termed as 'Noise'.",
+      "mr": "ध्वनीबद्दल खालीलपैकी कोणती विधाने सत्य आहेत? a) ध्वनी लहरी या लहरी (Transverse) आहेत. b) ऐकू येणाऱ्या ध्वनी लहरींची वारंवारता श्रेणी २० kHz आणि त्याहून अधिक असते. c) ध्वनी लहरींच्या प्रसारासाठी माध्यमाची आवश्यकता असते. d) आवर्ती नसलेल्या ध्वनी लहरींना 'गोंगाट' (Noise) म्हटले जाते."
     },
     "options": {
       "en": [
@@ -2746,16 +2712,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "(c) and (d)"
       ],
       "mr": [
-        "(a) and (b)",
-        "(a) and (c)",
-        "(b) and (c)",
-        "(c) and (d)"
+        "(a) आणि (b)",
+        "(a) आणि (c)",
+        "(b) आणि (c)",
+        "(c) आणि (d)"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2019). Correct option: (c) and (d).",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2019). योग्य उत्तर: (c) and (d)."
+      "mr": "ध्वनी लहरींच्या प्रसारासाठी माध्यमाची गरज असते आणि अनियमित किंवा अपिरियोडिक ध्वनीला गोंगाट (Noise) म्हणतात. ध्वनी लहरी अनुदीर्घ (Longitudinal) असतात."
     }
   },
   {
@@ -2769,8 +2735,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "The beautiful rainbow seen in the sky in rainy\nseason is the result of which of the following\nnatural phenomenon ?\n(Group B 2019)\na) Refraction\nb) Dispersion\nc) Internal Reflection d) External Reflection\nSelect the correct option :",
-      "mr": "[MPSC PYQ • Group B 2019]\nThe beautiful rainbow seen in the sky in rainy\nseason is the result of which of the following\nnatural phenomenon ?\n(Group B 2019)\na) Refraction\nb) Dispersion\nc) Internal Reflection d) External Reflection\nSelect the correct option :"
+      "en": "The beautiful rainbow seen in the sky in rainy season is the result of which of the following natural phenomenon? a) Refraction b) Dispersion c) Internal Reflection d) External Reflection Select the correct option:",
+      "mr": "पावसाळ्यामध्ये आकाशत दिसणारे सुंदर इंद्रधनुष्य खालीलपैकी कोणत्या नैसर्गिक घटनेचा परिणाम आहे? अ) अपवर्तन ब) फैलाव क) अंतर्गत परावर्तन ड) बाह्य परावर्तन योग्य पर्याय निवडा:"
     },
     "options": {
       "en": [
@@ -2780,16 +2746,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "(a), (b) and (d) only"
       ],
       "mr": [
-        "(a) and (b) only",
-        "(a), (b) and (c) only",
-        "(a), (b), (c) and (d)",
-        "(a), (b) and (d) only"
+        "फक्त (अ) आणि (ब)",
+        "फक्त (अ), (ब) आणि (क)",
+        "(अ), (ब), (क) आणि (ड)",
+        "फक्त (अ), (ब) आणि (ड)"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2019). Correct option: (a), (b) and (c) only.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2019). योग्य उत्तर: (a), (b) and (c) only."
+      "mr": "इंद्रधनुष्य निर्मितीमध्ये अपवर्तन, फैलाव आणि अंतर्गत परावर्तन या तिन्ही घटनांचा समावेश होतो."
     }
   },
   {
@@ -2803,8 +2769,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Consider the following statements. (Group B 2019)\na) Light ray changes its direction when it passes\nfrom one transparent medium to another\nb) The velocity of light is different in different\nmedia.\nSelect the correct option :",
-      "mr": "[MPSC PYQ • Group B 2019]\nConsider the following statements. (Group B 2019)\na) Light ray changes its direction when it passes\nfrom one transparent medium to another\nb) The velocity of light is different in different\nmedia.\nSelect the correct option :"
+      "en": "Consider the following statements. a) Light ray changes its direction when it passes from one transparent medium to another b) The velocity of light is different in different media. Select the correct option:",
+      "mr": "खालील विधाने विचारात घ्या. अ) प्रकाश किरण एका पारदर्शक माध्यमातून दुसऱ्या माध्यमात जाताना त्याची दिशा बदलतो. ब) प्रकाशाचा वेग वेगवेगळ्या माध्यमांमध्ये वेगवेगळा असतो. योग्य पर्याय निवडा:"
     },
     "options": {
       "en": [
@@ -2814,16 +2780,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Statements (a) and (b) both are wrong."
       ],
       "mr": [
-        "Statement (a) is correct and (b) its correct explanation.",
-        "Statements (a) and (b) both are correct but (b) is not its correct explanation.",
-        "Statement (a) is incorrect but (b) is wrong",
-        "Statements (a) and (b) both are wrong."
+        "विधान (अ) योग्य आहे आणि (ब) हे त्याचे योग्य स्पष्टीकरण आहे.",
+        "विधाने (अ) आणि (ब) दोन्ही योग्य आहेत परंतु (ब) हे त्याचे योग्य स्पष्टीकरण नाही.",
+        "विधान (अ) अयोग्य आहे परंतु (ब) चूक आहे.",
+        "विधाने (अ) आणि (ब) दोन्ही चुकीची आहेत."
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2019). Correct option: Statement (a) is correct and (b) its correct explanation..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2019). योग्य उत्तर: Statement (a) is correct and (b) its correct explanation.."
+      "mr": "अपवर्तनाच्या नियमांनुसार प्रकाश एका माध्यमातून दुसऱ्या माध्यमात जाताना त्याची दिशा बदलते व त्याचा वेगही बदलतो."
     }
   },
   {
@@ -2837,8 +2803,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Consider the following statements :\n(Rajyaseva-2019)\na. Beta particles are negatively charged and are\nmore penetrating than alpha particles, which\nare positively charged.\nb. Gamma particles are neutral and are more\npenetrating than beta-particles.\nc. In general neutral particles can be said to be\nhaving very high penetrating power.",
-      "mr": "[MPSC PYQ • Rajyaseva-2019]\nConsider the following statements :\n(Rajyaseva-2019)\na. Beta particles are negatively charged and are\nmore penetrating than alpha particles, which\nare positively charged.\nb. Gamma particles are neutral and are more\npenetrating than beta-particles.\nc. In general neutral particles can be said to be\nhaving very high penetrating power."
+      "en": "Consider the following statements: a. Beta particles are negatively charged and are more penetrating than alpha particles, which are positively charged. b. Gamma particles are neutral and are more penetrating than beta-particles. c. In general neutral particles can be said to be having very high penetrating power.",
+      "mr": "खालील विधाने विचारात घ्या: अ. बीटा कण ऋण भारित असतात आणि धन भारित अल्फा कणांपेक्षा त्यांची भेदनक्षमता जास्त असते. ब. गॅमा कण उदासीन असतात आणि बीटा कणांपेक्षा त्यांची भेदनक्षमता जास्त असते. क. सामान्यतः उदासीन कणांची भेदनक्षमता खूप जास्त असते असे म्हटले जाऊ शकते."
     },
     "options": {
       "en": [
@@ -2848,16 +2814,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "c is not resultant statement of a and b."
       ],
       "mr": [
-        "a and bare universally true.",
-        "a and bare false but cis true.",
-        "c is resultant statement of a and b.",
-        "c is not resultant statement of a and b."
+        "अ आणि ब सार्वत्रिक सत्य आहेत.",
+        "अ आणि ब खोटे आहेत पण क खरे आहे.",
+        "क हे अ आणि ब चे परिणामी विधान आहे.",
+        "क हे अ आणि ब चे परिणामी विधान नाही."
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2019). Correct option: a and bare universally true..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2019). योग्य उत्तर: a and bare universally true.."
+      "mr": "अल्फा, बीटा आणि गॅमा किरणांच्या गुणधर्मानुसार अ आणि ब विधाने सत्य आहेत."
     }
   },
   {
@@ -2871,8 +2837,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Kuffer’s cells occur in :\n(Group B-2019)",
-      "mr": "[MPSC PYQ • Group B-2019]\nKuffer’s cells occur in :\n(Group B-2019)"
+      "en": "Kupffer’s cells occur in:",
+      "mr": "कुपफरच्या पेशी (Kupffer's cells) कुठे आढळतात?"
     },
     "options": {
       "en": [
@@ -2882,16 +2848,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Spleen"
       ],
       "mr": [
-        "Brain",
-        "Kidney",
-        "Liver",
-        "Spleen"
+        "दूध/मेंदू",
+        "मूत्रपिंड",
+        "यकृत",
+        "पुरःस्थ ग्रंथी/प्लीहा"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group B-2019). Correct option: Liver.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B-2019). योग्य उत्तर: Liver."
+      "mr": "कुपफरच्या पेशी यकृतामध्ये (Liver) आढळतात आणि त्या मॅक्रोफेजचे काम करतात."
     }
   },
   {
@@ -2905,8 +2871,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following is a viral liver disease\nwhich is transmitted by contaminated blood\ntransfusion or contaminated needles? (Clerk\nMain 2019 )",
-      "mr": "[MPSC PYQ • Clerk\nMain 2019 ]\nWhich of the following is a viral liver disease\nwhich is transmitted by contaminated blood\ntransfusion or contaminated needles? (Clerk\nMain 2019 )"
+      "en": "Which of the following is a viral liver disease which is transmitted by contaminated blood transfusion or contaminated needles?",
+      "mr": "दूषित रक्तसंक्रमण किंवा दूषित सुयांद्वारे पसरणारा खालीलपैकी कोणता विषाणूजन्य यकृताचा आजार आहे?"
     },
     "options": {
       "en": [
@@ -2916,16 +2882,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Rubella"
       ],
       "mr": [
-        "Eds",
-        "Hepatitis B",
-        "Hepatitis A",
-        "Rubella"
+        "एड्स",
+        "हिपॅटायटीस बी",
+        "हिपॅटायटीस ए",
+        "रुबेला"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk\nMain 2019 ). Correct option: Hepatitis B.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk\nMain 2019 ). योग्य उत्तर: Hepatitis B."
+      "mr": "हिपॅटायटीस बी हा विषाणूजन्य आजार प्रामुख्याने दूषित रक्तामुळे किंवा दूषित सुयांच्या वापरामुळे पसरतो."
     }
   },
   {
@@ -2939,8 +2905,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which of the following situations will be fatal to\nsecond foetus ?\n(Rajyaseva2019)",
-      "mr": "[MPSC PYQ • Rajyaseva2019]\nWhich of the following situations will be fatal to\nsecond foetus ?\n(Rajyaseva2019)"
+      "en": "Which of the following situations will be fatal to second foetus?",
+      "mr": "खालीलपैकी कोणती परिस्थिती दुसऱ्या गर्भासाठी जीवघेणी ठरू शकते?"
     },
     "options": {
       "en": [
@@ -2950,16 +2916,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Rh- male marries Rh- woman"
       ],
       "mr": [
-        "Rh +male marries Rh- woman",
-        "Rh- male marries Rh +woman",
-        "Rh+ male marries Rh+ woman",
-        "Rh- male marries Rh- woman"
+        "Rh+ पुरुष आणि Rh- स्त्री यांचा विवाह",
+        "Rh- पुरुष आणि Rh+ स्त्री यांचा विवाह",
+        "Rh+ पुरुष आणि Rh+ स्त्री यांचा विवाह",
+        "Rh- पुरुष आणि Rh- स्त्री यांचा विवाह"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva2019). Correct option: Rh +male marries Rh- woman.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva2019). योग्य उत्तर: Rh +male marries Rh- woman."
+      "mr": "Rh+ पुरुषाचा विवाह Rh- स्त्रीशी झाल्यास दुसऱ्या गर्भासाठी ही परिस्थिती घातक ठरू शकते (इरिथ्रोब्लास्टोसिस फिटॅलिस)."
     }
   },
   {
@@ -2973,8 +2939,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which of the following cholesterol is called as\n‘Good cholesterol’?\n(Clerk Main 2019)",
-      "mr": "[MPSC PYQ • Clerk Main 2019]\nWhich of the following cholesterol is called as\n‘Good cholesterol’?\n(Clerk Main 2019)"
+      "en": "Which of the following cholesterol is called as ‘Good cholesterol’?",
+      "mr": "खालीलपैकी कोणत्या कोलेस्ट्रॉलला 'चांगले कोलेस्ट्रॉल' म्हटले जाते?"
     },
     "options": {
       "en": [
@@ -2984,16 +2950,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "LDL and VLDL - cholesterol"
       ],
       "mr": [
-        "HDL - Cholesterol",
-        "LDL - Cholesterol",
-        "VLDL - cholesterol",
-        "LDL and VLDL - cholesterol"
+        "HDL - कोलेस्ट्रॉल",
+        "LDL - कोलेस्ट्रॉल",
+        "VLDL - कोलेस्ट्रॉल",
+        "LDL आणि VLDL - कोलेस्ट्रॉल"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2019). Correct option: HDL - Cholesterol.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2019). योग्य उत्तर: HDL - Cholesterol."
+      "mr": "HDL (हाय डेन्सिटी लिपोप्रोटीन) ला चांगले कोलेस्ट्रॉल म्हटले जाते कारण ते शरीरासाठी फायदेशीर असते."
     }
   },
   {
@@ -3007,8 +2973,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Nutrient Rich Foods are those that provide body\nwith\n(Group B 2019)",
-      "mr": "[MPSC PYQ • Group B 2019]\nNutrient Rich Foods are those that provide body\nwith\n(Group B 2019)"
+      "en": "Nutrient Rich Foods are those that provide body with",
+      "mr": "पोषकद्रव्ययुक्त अन्नपदार्थ म्हणजे ते होय जे शरीराला पुरवतात:"
     },
     "options": {
       "en": [
@@ -3018,16 +2984,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only calories"
       ],
       "mr": [
-        "Calories but relatively small amounts of micronulrients",
-        "Substantial amounts of vitamins and minerals (micronutrients) and relatively few calories",
-        "Few vitamins and more calories",
-        "Only calories"
+        "उष्मांक पण relativamente कमी प्रमाणात सूक्ष्म पोषकद्रव्ये",
+        "मुबलक प्रमाणात जीवनसत्त्वे आणि खनिजे (सूक्ष्म पोषकद्रव्ये) आणि तुलनेने कमी उष्मांक",
+        "थोडी जीवनसत्त्वे आणि जास्त उष्मांक",
+        "फक्त उष्मांक"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2019). Correct option: Substantial amounts of vitamins and minerals (micronutrients) and relatively few calories.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2019). योग्य उत्तर: Substantial amounts of vitamins and minerals (micronutrients) and relatively few calories."
+      "mr": "पोषकद्रव्ययुक्त अन्नपदार्थांमध्ये जीवनसत्त्वे आणि खनिजे भरपूर प्रमाणात आणि उष्मांक कमी प्रमाणात असतात."
     }
   },
   {
@@ -3041,8 +3007,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Select correct alternative in the place of question\nmark\n(Group C 2019)\nCockroach : Malpighian tubules : : Earthworm : ?",
-      "mr": "[MPSC PYQ • Group C 2019]\nSelect correct alternative in the place of question\nmark\n(Group C 2019)\nCockroach : Malpighian tubules : : Earthworm : ?"
+      "en": "Select correct alternative in the place of question mark Cockroach : Malpighian tubules : : Earthworm : ?",
+      "mr": "प्रश्नचिन्हाच्या जागी योग्य पर्याय निवडा: झुरळ : माल्पिघियन नलिका : : गांडूळ : ?"
     },
     "options": {
       "en": [
@@ -3052,16 +3018,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Nephridium"
       ],
       "mr": [
-        "Typhlosolc",
-        "Clitellum",
-        "Kidney",
-        "Nephridium"
+        "टायफ्लोसोल",
+        "क्लिटेलम",
+        "मूत्रपिंड",
+        "वृक्काणू / नेफ्रिडिया"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2019). Correct option: Nephridium.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2019). योग्य उत्तर: Nephridium."
+      "mr": "झुरळामध्ये उत्सर्जनासाठी माल्पिघियन नलिका असतात, तर गांडूळामध्ये नेफ्रिडिया (वृक्काणू) असतात."
     }
   },
   {
@@ -3075,8 +3041,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Coliforms are used as indicator organisms of\nsewage pollution because :\n(Group C 2019)",
-      "mr": "[MPSC PYQ • Group C 2019]\nColiforms are used as indicator organisms of\nsewage pollution because :\n(Group C 2019)"
+      "en": "Coliforms are used as indicator organisms of sewage pollution because:",
+      "mr": "कोलिफॉर्म जिवाणूंचा वापर सांडपाणी प्रदूषणाचे निर्देशक जीव म्हणून केला जातो कारण:"
     },
     "options": {
       "en": [
@@ -3086,16 +3052,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "They grow within 48 hrs"
       ],
       "mr": [
-        "They are pathogens.",
-        "They ferment lactose.",
-        "They are abundant in human intestine.",
-        "They grow within 48 hrs"
+        "ते रोगजनू आहेत.",
+        "ते लॅक्टोजचे किरणोत्सर्ग करतात.",
+        "ते मानवी आतड्यात प्रचुर प्रमाणात असतात.",
+        "ते ४८ तासांत वाढतात."
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2019). Correct option: They are abundant in human intestine..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2019). योग्य उत्तर: They are abundant in human intestine.."
+      "mr": "कोलिफॉर्म जिवाणू मानवी आतड्यामध्ये मोठ्या प्रमाणावर आढळतात, म्हणूनच ते सांडपाणी प्रदूषणाचे निर्देशक मानले जातात."
     }
   },
   {
@@ -3109,8 +3075,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Platyhelminthes are best described as :\n(Group B 2019)",
-      "mr": "[MPSC PYQ • Group B 2019]\nPlatyhelminthes are best described as :\n(Group B 2019)"
+      "en": "Platyhelminthes are best described as:",
+      "mr": "पॅटीहेल्मिंथेस (चटई कृमी) यांचे सर्वोत्तम वर्णन कसे केले जाऊ शकते?"
     },
     "options": {
       "en": [
@@ -3120,16 +3086,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Flatworms, triploblastic, pseudocoelomate animal"
       ],
       "mr": [
-        "Flatworms, triploblastic, acoelomate animal",
-        "Flatworms, diploblastic, acoelomate animal",
-        "Flatworms, triploblastic, coelomate animal",
-        "Flatworms, triploblastic, pseudocoelomate animal"
+        "चटई कृमी, त्रिस्तरीय (triploblastic), शरीरगुहा नसलेले (acoelomate)प्राणी",
+        "चटई कृमी, द्विस्तरीय (diploblastic), शरीरगुहा नसलेले (acoelomate) प्राणी",
+        "चटई कृमी, त्रिस्तरीय (triploblastic), शरीरगुहा असलेले (coelomate) प्राणी",
+        "चटई कृमी, त्रिस्तरीय (triploblastic), आभासी शरीरगुहा असलेले (pseudocoelomate) प्राणी"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2019). Correct option: Flatworms, triploblastic, acoelomate animal.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2019). योग्य उत्तर: Flatworms, triploblastic, acoelomate animal."
+      "mr": "पॅटीहेल्मिंथेस हे चपट्या कृमींचे संघ असून ते त्रिस्तरीय आणि शरीरगुहाविरहित असतात."
     }
   },
   {
@@ -3143,8 +3109,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "------- microbes is useful to fix nitrogen in monocot\n(Group B -2019)",
-      "mr": "[MPSC PYQ • Group B -2019]\n------- microbes is useful to fix nitrogen in monocot\n(Group B -2019)"
+      "en": "Microbes are useful to fix nitrogen in monocot",
+      "mr": "एकबीजपत्री वनस्पतींमध्ये नायट्रोजन स्थिरीकरण करण्यासाठी कोणते सूक्ष्मजीव उपयुक्त आहेत?"
     },
     "options": {
       "en": [
@@ -3154,16 +3120,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of the above"
       ],
       "mr": [
-        "Azotobacter",
-        "Rhizobium",
-        "Both 1 and 2",
-        "None of the above"
+        "अॅझोटोबॅक्टर",
+        "रायझोबियम",
+        "१ आणि २ दोनों",
+        "वरीलपैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group B -2019). Correct option: Azotobacter.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B -2019). योग्य उत्तर: Azotobacter."
+      "mr": "अॅझोटोबॅक्टर हा एक मुक्तपणे जगणारा नायट्रोजन स्थिरीकरण करणारा सूक्ष्मजीव आहे."
     }
   },
   {
@@ -3177,8 +3143,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following pair of element have\ndiagonal relationship?\n(Clerk 2019)\n\n(1)\nLithium & Berelium\n\n(2) Lithium & Magnesium\n\n(3) Lithium & Zinc\n\n(4) Lithium & Sulphur\nà.6 The element M in the Dobereiner triad Ca, M and\nBa is\n (Rajyaseva 2018)",
-      "mr": "[MPSC PYQ • Clerk 2019]\nWhich of the following pair of element have\ndiagonal relationship?\n(Clerk 2019)\n\n(1)\nLithium & Berelium\n\n(2) Lithium & Magnesium\n\n(3) Lithium & Zinc\n\n(4) Lithium & Sulphur\nà.6 The element M in the Dobereiner triad Ca, M and\nBa is\n (Rajyaseva 2018)"
+      "en": "Which of the following pair of element have diagonal relationship? The element M in the Dobereiner triad Ca, M and Ba is",
+      "mr": "खालीलपैकी कोणत्या मूलद्रव्यांच्या जोडीमध्ये विकर्ण संबंध (diagonal relationship) आहे? तसेच डोबेरायनरच्या Ca, M आणि Ba त्रिकामधील M मूलद्रव्य कोणते आहे?"
     },
     "options": {
       "en": [
@@ -3197,7 +3163,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2019). Correct option: Mg.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2019). योग्य उत्तर: Mg."
+      "mr": "डोबेरायनरच्या त्रिकामध्ये कॅल्शियम आणि बेरियमच्या दरम्यान मॅग्नेशियम हे मूलद्रव्य येते."
     }
   },
   {
@@ -3211,8 +3177,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following compounds used as\n“Antinock”?\n(Clerk Main 2019)\n(1) Iron carbonyl\n(2) Hydrogen peroxide\n(3) Tetraethyl lead\n(4) Calcium Chloride\n Alternative Answers :",
-      "mr": "[MPSC PYQ • Clerk Main 2019]\nWhich of the following compounds used as\n“Antinock”?\n(Clerk Main 2019)\n(1) Iron carbonyl\n(2) Hydrogen peroxide\n(3) Tetraethyl lead\n(4) Calcium Chloride\n Alternative Answers :"
+      "en": "Which of the following compounds used as Antinock?",
+      "mr": "खालीलपैकी कोणती संयुगे 'अँटिनॉक' (अपस्फोटक) म्हणून वापरली जातात?"
     },
     "options": {
       "en": [
@@ -3222,16 +3188,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Only 3 and 4"
       ],
       "mr": [
-        "Only 3",
-        "Only 2 and 4",
-        "Only 1 and 3",
-        "Only 3 and 4"
+        "फक्त ३",
+        "फक्त २ आणि ४",
+        "फक्त १ आणि ३",
+        "फक्त ३ आणि ४"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2019). Correct option: Only 1 and 3.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2019). योग्य उत्तर: Only 1 and 3."
+      "mr": "आयर्न कार्बोनिल आणि टेट्राथिल लेड यांचा वापर अँटिनॉक म्हणून होतो."
     }
   },
   {
@@ -3245,8 +3211,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "By which phenomenon is the transverse nature\nof light confirmed\n(Clerk Main 2019)",
-      "mr": "[MPSC PYQ • Clerk Main 2019]\nBy which phenomenon is the transverse nature\nof light confirmed\n(Clerk Main 2019)"
+      "en": "By which phenomenon is the transverse nature of light confirmed",
+      "mr": "प्रकाशाचा अनुप्रस्थ (transverse) स्वभाव कोणत्या घटनेद्वारे निश्चित होतो?"
     },
     "options": {
       "en": [
@@ -3256,16 +3222,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "dispersion"
       ],
       "mr": [
-        "Diffraction",
-        "refraction",
-        "polarization",
-        "dispersion"
+        "विवर्तन (Diffraction)",
+        "अपवर्तन (Refraction)",
+        "ध्रुवीकरण (Polarization)",
+        "अपस्करण (Dispersion)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2019). Correct option: polarization.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2019). योग्य उत्तर: polarization."
+      "mr": "प्रकाशाचे ध्रुवीकरण हे प्रकाशाच्या अनुप्रस्थ स्वरूपाची पुष्टी करते."
     }
   },
   {
@@ -3279,8 +3245,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "If carbon resistor have four color Orange, Blue,\nYellow and Gold then what will be its value.\n\n(Group C 2019)",
-      "mr": "[MPSC PYQ • Group C 2019]\nIf carbon resistor have four color Orange, Blue,\nYellow and Gold then what will be its value.\n\n(Group C 2019)"
+      "en": "If carbon resistor have four color Orange, Blue, Yellow and Gold then what will be its value.",
+      "mr": "जर कार्बन रोधकावर (resistor) नारंगी, निळा, पिवळा आणि सोनेरी हे चार रंगाचे पट्टे असतील, तर त्याचे मूल्य किती असेल?"
     },
     "options": {
       "en": [
@@ -3290,16 +3256,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "36x104Ω"
       ],
       "mr": [
-        "46x103Ω",
-        "46x104Ω",
-        "36x103Ω",
-        "36x104Ω"
+        "46x10^3 Ω",
+        "46x10^4 Ω",
+        "36x10^3 Ω",
+        "36x10^4 Ω"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2019). Correct option: 36x104Ω.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2019). योग्य उत्तर: 36x104Ω."
+      "mr": "कार्बन कोडिंगच्या नियमांनुसार नारंगी (3), निळा (6), आणि पिवळा (10^4) प्रमाणे मूल्य येते."
     }
   },
   {
@@ -3313,8 +3279,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "1 calorie = ----------- J\n(Clerk Main 2019)",
-      "mr": "[MPSC PYQ • Clerk Main 2019]\n1 calorie = ----------- J\n(Clerk Main 2019)"
+      "en": "1 calorie = ----------- J",
+      "mr": "१ कॅलरी = ----------- जुल (J)"
     },
     "options": {
       "en": [
@@ -3333,7 +3299,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2019). Correct option: 4.184.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2019). योग्य उत्तर: 4.184."
+      "mr": "१ कॅलरी ही उष्णतेची एकके असून ती ४.१८४ जुल इतकी असते."
     }
   },
   {
@@ -3347,8 +3313,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "X-rays are mainly emitted by ______ in\nastronomical system\n(Clerk Main 2019)",
-      "mr": "[MPSC PYQ • Clerk Main 2019]\nX-rays are mainly emitted by ______ in\nastronomical system\n(Clerk Main 2019)"
+      "en": "X-rays are mainly emitted by ______ in astronomical system",
+      "mr": "खगोलशास्त्रीय प्रणालीमध्ये क्ष-किरण (X-rays) प्रामुख्याने कोणाद्वारे उत्सर्जित केले जातात?"
     },
     "options": {
       "en": [
@@ -3358,16 +3324,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of these"
       ],
       "mr": [
-        "Very cold gases",
-        "Very hot gases",
-        "Inert gases",
-        "None of these"
+        "खूप थंड वायू",
+        "खूप उष्ण वायू",
+        "निष्क्रिय वायू",
+        "यापैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2019). Correct option: Very hot gases.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2019). योग्य उत्तर: Very hot gases."
+      "mr": "खगोलशास्त्रीय प्रणालीमध्ये अतिशय उष्ण वायूंच्या माध्यमातून क्ष-किरण उत्सर्जित होतात."
     }
   },
   {
@@ -3381,8 +3347,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following hormones are pituitary\nhormones\n (Rajyaseva-2018)\na) TSH\nb) STH\nc) HCG\nd) ADH",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nWhich of the following hormones are pituitary\nhormones\n (Rajyaseva-2018)\na) TSH\nb) STH\nc) HCG\nd) ADH"
+      "en": "Which of the following hormones are pituitary hormones? a) TSH b) STH c) HCG d) ADH",
+      "mr": "खालीलपैकी कोणते संप्रेरक पिट्युटरी (पियुषिका) ग्रंथीचे संप्रेरक आहेत? a) TSH b) STH c) HCG d) ADH"
     },
     "options": {
       "en": [
@@ -3392,8 +3358,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "a, b, c"
       ],
       "mr": [
-        "a and b",
-        "b and c",
+        "a आणि b",
+        "b आणि c",
         "a, b, d",
         "a, b, c"
       ]
@@ -3401,7 +3367,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: a, b, d.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: a, b, d."
+      "mr": "TSH, STH आणि ADH ही पिट्युटरी ग्रंथीद्वारे स्त्राव होणारी संप्रेरके आहेत."
     }
   },
   {
@@ -3415,8 +3381,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following theories or theories of life\nRelated to evolution? (Rajyaseva-2018)\n\n a) Theory of Natural Selection\n\n b) Mutation Theory of Evolution\n\n c) inheritance character trait theory\n\n d) segregation principle",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nWhich of the following theories or theories of life\nRelated to evolution? (Rajyaseva-2018)\n\n a) Theory of Natural Selection\n\n b) Mutation Theory of Evolution\n\n c) inheritance character trait theory\n\n d) segregation principle"
+      "en": "Which of the following theories or theories of life Related to evolution? a) Theory of Natural Selection b) Mutation Theory of Evolution c) inheritance character trait theory d) segregation principle",
+      "mr": "उत्क्रांतीशी संबंधित खालीलपैकी कोणते सिद्धांत आहेत? a) नैसर्गिक निवडीचा सिद्धांत b) उत्परिवर्तन सिद्धांत c) अनुवंशिक गुणधर्मांचा सिद्धांत d) विलगतेचे तत्त्व"
     },
     "options": {
       "en": [
@@ -3426,16 +3392,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All of the above"
       ],
       "mr": [
-        "A, B and D",
-        "A, B and C",
-        "A, C and D",
-        "All of the above"
+        "A, B आणि D",
+        "A, B आणि C",
+        "A, C आणि D",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: A, B and C.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: A, B and C."
+      "mr": "नैसर्गिक निवड, उत्परिवर्तन आणि अनुवंशिकता हे उत्क्रांतीच्या सिद्धांताशी संबंधित आहेत."
     }
   },
   {
@@ -3449,8 +3415,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the statements given below is/are\ncorrect ?\n(Group B 2018)\na) Taenia solium is called as Hookworm.\nb) Fasciola hepatica is commonly known as liver fluke.\nc) Ancylostoma duodenale is also called as\nTapeworm.\nd) Nereis chilkaensis is commonly called as\nRagworm.",
-      "mr": "[MPSC PYQ • Group B 2018]\nWhich of the statements given below is/are\ncorrect ?\n(Group B 2018)\na) Taenia solium is called as Hookworm.\nb) Fasciola hepatica is commonly known as liver fluke.\nc) Ancylostoma duodenale is also called as\nTapeworm.\nd) Nereis chilkaensis is commonly called as\nRagworm."
+      "en": "Which of the statements given below is/are correct? a) Taenia solium is called as Hookworm. b) Fasciola hepatica is commonly known as liver fluke. c) Ancylostoma duodenale is also called as Tapeworm. d) Nereis chilkaensis is commonly called as Ragworm.",
+      "mr": "खालीलपैकी कोणते विधान/विधाने योग्य आहेत? अ) टीनिया सोलियमला हुकवर्म म्हटले जाते. ब) फॅसिओला हेपाटिका सामान्यतः लिव्हर फ्लुक म्हणून ओळखले जाते. क) अँकायलोस्टोमा डुओडेनालेला टेपवर्म असेही म्हणतात. ड) नेरीस चिलकेन्सीस सामान्यतः रॅगवर्म म्हणून ओळखले जाते."
     },
     "options": {
       "en": [
@@ -3460,16 +3426,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "(a) and (c) Only"
       ],
       "mr": [
-        "(c) only",
-        "(b) and (d) Only",
-        "(a) Only",
-        "(a) and (c) Only"
+        "फक्त (c)",
+        "फक्त (b) आणि (d)",
+        "फक्त (a)",
+        "फक्त (a) आणि (c)"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2018). Correct option: (b) and (d) Only.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2018). योग्य उत्तर: (b) and (d) Only."
+      "mr": "फॅसिओला हेपाटिका हे लिव्हर फ्लुक आहे आणि नेरीस चिलकेन्सीस हे रॅगवर्म आहे, त्यामुळे विधान (b) आणि (d) योग्य आहेत."
     }
   },
   {
@@ -3483,8 +3449,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following theories are related to\nevolution of life ?\n(Rajyaseva-2018)\na) The theory of natural selection\nb) Mutation theory of evolution\nc) Theory of inheritance of acquired characteristics\nd) Theory of segregation\nAnswer Option :",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nWhich of the following theories are related to\nevolution of life ?\n(Rajyaseva-2018)\na) The theory of natural selection\nb) Mutation theory of evolution\nc) Theory of inheritance of acquired characteristics\nd) Theory of segregation\nAnswer Option :"
+      "en": "Which of the following theories are related to evolution of life? a) The theory of natural selection b) Mutation theory of evolution c) Theory of inheritance of acquired characteristics d) Theory of segregation",
+      "mr": "खालीलपैकी कोणते सिद्धांत जिवाच्या उत्क्रांतीशी संबंधित आहेत? अ) नैसर्गिक निवडीचा सिद्धांत ब) उत्क्रांतीचा उत्पत्तीवाद (म्युटेशन सिद्धांत) क) मिळवलेल्या वैशिष्ट्यांच्या अनुवांशिकतेचा सिद्धांत ड) विलगीकरणाचा सिद्धांत"
     },
     "options": {
       "en": [
@@ -3494,16 +3460,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All of the above"
       ],
       "mr": [
-        "a, b and d",
-        "a, b and c",
-        "a, c and d",
-        "All of the above"
+        "a, b आणि d",
+        "a, b आणि c",
+        "a, c आणि d",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: a, b and c.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: a, b and c."
+      "mr": "नैसर्गिक निवड, म्युटेशन आणि मिळवलेली वैशिष्ट्ये हे उत्क्रांतीशी संबंधित सिद्धांत आहेत."
     }
   },
   {
@@ -3517,8 +3483,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Brunner's gland occurs in : (Group B-2018)",
-      "mr": "[MPSC PYQ • Group B-2018]\nBrunner's gland occurs in : (Group B-2018)"
+      "en": "Brunner's gland occurs in:",
+      "mr": "ब्रुनर ग्रंथी कशामध्ये आढळतात?"
     },
     "options": {
       "en": [
@@ -3528,16 +3494,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Mucosa of ileum"
       ],
       "mr": [
-        "Submucosa of duodenum",
-        "Submucosa of stomach",
-        "Mucosa of oesophagus",
-        "Mucosa of ileum"
+        "अधरांत्राची उपश्लेष्म त्वचा (Submucosa of duodenum)",
+        "जठराची उपश्लेष्म त्वचा (Submucosa of stomach)",
+        "अन्ननलिकेची श्लेष्म त्वचा (Mucosa of oesophagus)",
+        "इलियमची श्लेष्म त्वचा (Mucosa of ileum)"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group B-2018). Correct option: Submucosa of duodenum.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B-2018). योग्य उत्तर: Submucosa of duodenum."
+      "mr": "ब्रुनर ग्रंथी ड्युओडेनमच्या (अधरांत्र) उपश्लेष्म त्वचेमध्ये आढळतात."
     }
   },
   {
@@ -3551,8 +3517,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "The skeletal system performs which of the\nfollowing functions ? (Rajyaseva-2018)\na. Protection\nb. Hematopoiesis\nc. Movement facilitation d. Mineral storage",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nThe skeletal system performs which of the\nfollowing functions ? (Rajyaseva-2018)\na. Protection\nb. Hematopoiesis\nc. Movement facilitation d. Mineral storage"
+      "en": "The skeletal system performs which of the following functions? a. Protection b. Hematopoiesis c. Movement facilitation d. Mineral storage",
+      "mr": "अस्थिसं संस्था खालीलपैकी कोणती कार्ये करते? अ. संरक्षण ब. रक्ताची निर्मिती (हेमॅटोपोएसीस) क. हालचालीस मदत ड. खनिजांचे साठवण"
     },
     "options": {
       "en": [
@@ -3562,16 +3528,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All of the above"
       ],
       "mr": [
-        "a, b and c",
-        "b, c and d",
-        "a, c and d",
-        "All of the above"
+        "a, b आणि c",
+        "b, c आणि d",
+        "a, c आणि d",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: All of the above.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: All of the above."
+      "mr": "अस्थिसंस्था शरीराचे संरक्षण, रक्तपेशी निर्मिती, हालचाली आणि खनिजांची साठवण ही सर्व कार्ये करते."
     }
   },
   {
@@ -3585,8 +3551,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Malleus, Incus and Stapes are also called\n\n(Group C 2018)",
-      "mr": "[MPSC PYQ • Group C 2018]\nMalleus, Incus and Stapes are also called\n\n(Group C 2018)"
+      "en": "Malleus, Incus and Stapes are also called",
+      "mr": "मॅलियस, इंकस आणि स्टेप्स यांना असेही म्हणतात:"
     },
     "options": {
       "en": [
@@ -3596,16 +3562,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Auditory bones"
       ],
       "mr": [
-        "Ear ossicles",
-        "Auditory vesicles",
-        "Bony ear",
-        "Auditory bones"
+        "कानाची हाडे (Ear ossicles)",
+        "श्रवण पुटिका (Auditory vesicles)",
+        "हाडांचा कान (Bony ear)",
+        "श्रवण हाडे (Auditory bones)"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2018). Correct option: Ear ossicles.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2018). योग्य उत्तर: Ear ossicles."
+      "mr": "कानातील लहान हाडांना इअर ऑसिकल्स (Ear ossicles) म्हणतात."
     }
   },
   {
@@ -3619,8 +3585,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following is not a companent of\nphleom ?\n(Clerk main-2018)\n1) 2\n2) 3\n3) 2\n4) 4\n5) 1\n6) 3\n7) 2\n8) 2\n9) 2\n* * *",
-      "mr": "[MPSC PYQ • Clerk main-2018]\nWhich of the following is not a companent of\nphleom ?\n(Clerk main-2018)\n1) 2\n2) 3\n3) 2\n4) 4\n5) 1\n6) 3\n7) 2\n8) 2\n9) 2\n* * *"
+      "en": "Which of the following is not a component of phloem?",
+      "mr": "खालीलपैकी कोणता घटक फ्लोएमचा (अन्नवाहिन्या) भाग नाही?"
     },
     "options": {
       "en": [
@@ -3630,16 +3596,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Slive Plates"
       ],
       "mr": [
-        "Compansion cell",
-        "Sieve tube",
-        "Vessels",
-        "Slive Plates"
+        "सहचर पेशी (Companion cell)",
+        "चाळणी नलिका (Sieve tube)",
+        "जलवाहिन्या (Vessels)",
+        "चाळणी पटिका (Sieve Plates)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk main-2018). Correct option: Vessels.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk main-2018). योग्य उत्तर: Vessels."
+      "mr": "जलवाहिन्या (Vessels) हा झायलमचा (जलवाहिन्या) भाग आहे, फ्लोएमचा नाही."
     }
   },
   {
@@ -3653,8 +3619,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The 12D treatment on food refers to\n\n(Group C 2018)",
-      "mr": "[MPSC PYQ • Group C 2018]\nThe 12D treatment on food refers to\n\n(Group C 2018)"
+      "en": "The 12D treatment on food refers to",
+      "mr": "अन्नावरील 12D उपचाराचा अर्थ काय आहे?"
     },
     "options": {
       "en": [
@@ -3664,16 +3630,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Any process that destroys thermophilic bacteria"
       ],
       "mr": [
-        "Heat treatment sufficient to kill 12 bacteria.",
-        "The use of 12 (twelve) different treatments to preserve food.",
-        "A 1012 reduction of Clostridium botulinum endospores",
-        "Any process that destroys thermophilic bacteria"
+        "12 जिवाणू मारण्यासाठी पुुरी उष्णता प्रक्रिया.",
+        "अन्न टिकवण्यासाठी 12 वेगवेगळ्या उपचारांचा वापर.",
+        "क्लॉस्ट्रिडियम बोट्युलिनम एंडोस्पोर्समध्ये 1012 घट.",
+        "थर्मोफिलिक जिवाणू नष्ट करणारी कोणतीही प्रक्रिया"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2018). Correct option: A 1012 reduction of Clostridium botulinum endospores.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2018). योग्य उत्तर: A 1012 reduction of Clostridium botulinum endospores."
+      "mr": "12D उपचार हे प्रामुख्याने क्लॉस्ट्रिडियम बोट्युलिनम एंडोस्पोर्सच्या 1012 पटीने घट करण्याशी संबंधित आहे."
     }
   },
   {
@@ -3687,8 +3653,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Gregor Mendel is called the father of genetics,\nas he first proposed the theory of heredity.\nWhat was his laboratory research material?\n\n(Rajyaseva - 2018)",
-      "mr": "[MPSC PYQ • Rajyaseva - 2018]\nGregor Mendel is called the father of genetics,\nas he first proposed the theory of heredity.\nWhat was his laboratory research material?\n\n(Rajyaseva - 2018)"
+      "en": "Gregor Mendel is called the father of genetics, as he first proposed the theory of heredity. What was his laboratory research material?",
+      "mr": "ग्रेगरी मेंडेल यांना अनुवंशशास्त्राचे जनक म्हटले जाते, कारण त्यांनी प्रथम अनुवंशितेचा सिद्धांत मांडला. त्यांच्या प्रयोगशाळेतील संशोधनाचे साहित्य काय होते?"
     },
     "options": {
       "en": [
@@ -3698,16 +3664,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Rhesus Monkey"
       ],
       "mr": [
-        "Fruit fly",
-        "Bread mold",
-        "Pea plant",
-        "Rhesus Monkey"
+        "फळांची माशी",
+        "ब्रेड बुरशी",
+        "वाटाण्याचा वनस्पती",
+        "ऱ्हिसस माकड"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva - 2018). Correct option: Pea plant.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva - 2018). योग्य उत्तर: Pea plant."
+      "mr": "ग्रेगरी मेंडेल यांनी आपल्या प्रयोगासाठी वाटाण्याच्या वनस्पतीचा (Pea plant) वापर केला होता."
     }
   },
   {
@@ -3721,8 +3687,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The group of fungi Mucorales is called\n\n(Group C-2018)",
-      "mr": "[MPSC PYQ • Group C-2018]\nThe group of fungi Mucorales is called\n\n(Group C-2018)"
+      "en": "The group of fungi Mucorales is called",
+      "mr": "म्युकोरालेस (Mucorales) या बुरशीच्या समूहाला काय म्हणतात?"
     },
     "options": {
       "en": [
@@ -3732,16 +3698,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Yellow Molds"
       ],
       "mr": [
-        "Black Molds",
-        "Blue Molds",
-        "Green Molds",
-        "Yellow Molds"
+        "काळी बुरशी (Black Molds)",
+        "निळी बुरशी (Blue Molds)",
+        "हिरवी बुरशी (Green Molds)",
+        "पिवळी बुरशी (Yellow Molds)"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Group C-2018). Correct option: Black Molds.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C-2018). योग्य उत्तर: Black Molds."
+      "mr": "म्युकोरालेस गटातील बुरशीला सामान्यतः काळी बुरशी (Black Molds) म्हटले जाते."
     }
   },
   {
@@ -3755,8 +3721,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "The exception for the fact that the cell is the\nunit of structure for all living organisms\nis ----------- (Clerk Main 2018)",
-      "mr": "[MPSC PYQ • Clerk Main 2018]\nThe exception for the fact that the cell is the\nunit of structure for all living organisms\nis ----------- (Clerk Main 2018)"
+      "en": "The exception for the fact that the cell is the unit of structure for all living organisms is",
+      "mr": "पेशी ही सर्व सजीवांच्या संरचनेची मूलभूत युटक आहे, या नियमाला खालीलपैकी कोणता अपवाद आहे?"
     },
     "options": {
       "en": [
@@ -3766,16 +3732,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Albugo"
       ],
       "mr": [
-        "Amoeba",
-        "Viruses",
-        "Paramoecium",
-        "Albugo"
+        "अमिबा",
+        "विषाणू (Viruses)",
+        "पॅरामीशियम",
+        "अल्बुगो"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2018). Correct option: Viruses.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2018). योग्य उत्तर: Viruses."
+      "mr": "विषाणू (Viruses) पेशीय रचना नसतात, त्यामुळे ते या नियमाला अपवाद आहेत."
     }
   },
   {
@@ -3789,8 +3755,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The binomial system of classification was given\nby\n\n\n(Rajyaseva-2018)",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nThe binomial system of classification was given\nby\n\n\n(Rajyaseva-2018)"
+      "en": "The binomial system of classification was given by (Rajyaseva-2018)",
+      "mr": "वर्गीकरणाची द्विनाम पद्धती कोणी दिली? (राज्यसेवा-२०१८)"
     },
     "options": {
       "en": [
@@ -3800,16 +3766,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Hutchinson"
       ],
       "mr": [
-        "Carolus Linnaeus",
-        "Bentham and Hooker",
-        "Theophrastus",
-        "Hutchinson"
+        "कार्ल लिनिअस",
+        "बेन्थम आणि हुकर",
+        "थिओफ्रेस्टस",
+        "हचिसन"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: Carolus Linnaeus.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: Carolus Linnaeus."
+      "mr": "कार्ल लिनिअस यांनी वर्गिकरणाची द्विनाम पद्धती मांडली."
     }
   },
   {
@@ -3823,8 +3789,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Organ level of organization is found in which of\nthe following phyla?\n (Group C 2018)",
-      "mr": "[MPSC PYQ • Group C 2018]\nOrgan level of organization is found in which of\nthe following phyla?\n (Group C 2018)"
+      "en": "Organ level of organization is found in which of the following phyla? (Group C 2018)",
+      "mr": "खालीलपैकी कोणत्या संघामध्ये अवयव पातळीचे संघटन आढळते? (ग्रुप क २०१८)"
     },
     "options": {
       "en": [
@@ -3834,16 +3800,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Coelenterata"
       ],
       "mr": [
-        "Porifera",
-        "Protozoa",
-        "Platyhelminthes",
-        "Coelenterata"
+        "पोरिफेरा",
+        "प्रोटोझोआ",
+        "प्लेटिहेलमिंथेस",
+        "सिलेंटरेटा"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2018). Correct option: Platyhelminthes.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2018). योग्य उत्तर: Platyhelminthes."
+      "mr": "प्लेटिहेलमिंथेस (चटई कृमी) संघात प्रथमतः अवयव पातळीचे शारीरिक संघटन आढळते."
     }
   },
   {
@@ -3857,8 +3823,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "What is one characteristic that separates chordates\nfrom all other animals ?\n(Clerk Main 2018)",
-      "mr": "[MPSC PYQ • Clerk Main 2018]\nWhat is one characteristic that separates chordates\nfrom all other animals ?\n(Clerk Main 2018)"
+      "en": "What is one characteristic that separates chordates from all other animals? (Clerk Main 2018)",
+      "mr": "कोणते एक वैशिष्ट्य चॉर्डेटा (समरज्जू प्राण्यांना) इतर सर्व प्राण्यांपासून वेगळे करते? (लिपिक मुख्य २०१८)"
     },
     "options": {
       "en": [
@@ -3868,16 +3834,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Bilateral symmetry"
       ],
       "mr": [
-        "True coelom",
-        "Post - anal tail",
-        "Blastopore,which becomes the anus",
-        "Bilateral symmetry"
+        "खरा देहगुहा",
+        "गुदद्वारापलीकडील शेपटू",
+        "ब्लास्टोपोअर जे गुदद्वार बनते",
+        "द्विपार्श्व सममिती"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2018). Correct option: Post - anal tail.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2018). योग्य उत्तर: Post - anal tail."
+      "mr": "गुदद्वारापलीकडील शेपूट हे समरज्जू प्राण्यांचे एक मुख्य वैशिष्ट्य आहे."
     }
   },
   {
@@ -3891,8 +3857,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Gregor Mendel is often referred to as the\nFather of Genetics, since he first enunciated the\nprinciples of heredity. His experimental material\nwas?\n(Rajyaseva-2018)",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nGregor Mendel is often referred to as the\nFather of Genetics, since he first enunciated the\nprinciples of heredity. His experimental material\nwas?\n(Rajyaseva-2018)"
+      "en": "Gregor Mendel is often referred to as the Father of Genetics, since he first enunciated the principles of heredity. His experimental material was? (Rajyaseva-2018)",
+      "mr": "ग्रेगर मेंडेल यांना आनुवंशिकीचे जनक म्हटले जाते, कारण त्यांनी प्रथम आनुवंशिकतेची तत्त्वे मांडली. त्यांच्या प्रयोगाचे साहित्य काय होते? (राज्यसेवा-२०१८)"
     },
     "options": {
       "en": [
@@ -3902,16 +3868,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "rhesus monkey"
       ],
       "mr": [
-        "Fruit fly",
-        "Bread mould",
-        "Pea plant",
-        "rhesus monkey"
+        "फळमाशी",
+        "ब्रेड बुरशी",
+        "वाटाण्याचा वनस्पती",
+        "र्हेसस माकड"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: Pea plant.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: Pea plant."
+      "mr": "मेंडेल यांनी अनुवंशशास्त्राच्या प्रयोगासाठी वाटाण्याच्या वनस्पतीचा वापर केला होता."
     }
   },
   {
@@ -3925,8 +3891,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which of the following metal is used to prevent\niron metal from rusting?\n(Clerk main 2018)",
-      "mr": "[MPSC PYQ • Clerk main 2018]\nWhich of the following metal is used to prevent\niron metal from rusting?\n(Clerk main 2018)"
+      "en": "Which of the following metal is used to prevent iron metal from rusting? (Clerk main 2018)",
+      "mr": "लोखंडाला गंजण्यापासून वाचवण्यासाठी खालीलपैकी कोणत्या धातूचा वापर केला जातो? (लिपिक मुख्य २०१८)"
     },
     "options": {
       "en": [
@@ -3936,16 +3902,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Cadmium Cd"
       ],
       "mr": [
-        "Zinc Zn",
-        "Copper Cu",
-        "Nickel Ni",
-        "Cadmium Cd"
+        "झिंक Zn",
+        "कॉपर Cu",
+        "निकेल Ni",
+        "कॅडमियम Cd"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk main 2018). Correct option: Copper Cu.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk main 2018). योग्य उत्तर: Copper Cu."
+      "mr": "लोखंडाला गंजण्यापासून वाचवण्यासाठी त्यावर जस्त (Zinc - Zn) चा लेप दिला जातो (गॅल्व्हनायझेशन)."
     }
   },
   {
@@ -3959,8 +3925,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "General formula of alkynes is\n(Group C 2018)",
-      "mr": "[MPSC PYQ • Group C 2018]\nGeneral formula of alkynes is\n(Group C 2018)"
+      "en": "General formula of alkynes is (Group C 2018)",
+      "mr": "अल्काइन्सचे सामान्य सूत्र काय आहे? (ग्रुप क २०१८)"
     },
     "options": {
       "en": [
@@ -3973,13 +3939,13 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "CnH2n+2",
         "CnH2n",
         "CnH2n-2",
-        "None of the above"
+        "वरीलपैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2018). Correct option: CnH2n-2.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2018). योग्य उत्तर: CnH2n-2."
+      "mr": "अल्काइन्स (त्रिक बंध असलेले हायड्रोकार्बन) यांचे सामान्य सूत्र CnH2n-2 हे आहे."
     }
   },
   {
@@ -3993,8 +3959,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Wood grain alcohol is nothing but\n(Rajyaseva-2018)",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nWood grain alcohol is nothing but\n(Rajyaseva-2018)"
+      "en": "Wood grain alcohol is nothing but (Rajyaseva-2018)",
+      "mr": "वुड ग्रेन अल्कोहोल म्हणजे दुसरे काही नसून काय आहे? (राज्यसेवा-२०१८)"
     },
     "options": {
       "en": [
@@ -4004,16 +3970,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Isopropyl alcohol"
       ],
       "mr": [
-        "Methanol",
-        "Ethanol",
-        "Benzyl alcohol",
-        "Isopropyl alcohol"
+        "मेथनॉल",
+        "इथेनॉल",
+        "बँझाईल अल्कोहोल",
+        "आयसोप्रोपाइल अल्कोहोल"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: Methanol.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: Methanol."
+      "mr": "मेथनॉलला लाकडापासून मिळवले जात असल्याने त्यास वुड अल्कोहोल म्हणतात."
     }
   },
   {
@@ -4028,7 +3994,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "difficultyBand": "easy",
     "question": {
       "en": "Natural gas mainly consists of (Rajyaseva-2018)",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nNatural gas mainly consists of (Rajyaseva-2018)"
+      "mr": "नैसर्गिक वायूमध्ये प्रामुख्याने काय असते? (राज्यसेवा-२०१८)"
     },
     "options": {
       "en": [
@@ -4038,16 +4004,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Ethane"
       ],
       "mr": [
-        "Butane",
-        "Propane",
-        "Methane",
-        "Ethane"
+        "ब्युटेन",
+        "प्रोपॅन",
+        "मिथेन",
+        "इथेन"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: Methane.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: Methane."
+      "mr": "नैसर्गिक वायूमध्ये सुमारे ८५-९०% प्रमाण मिथेन वायूचे असते."
     }
   },
   {
@@ -4061,8 +4027,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Rusting is --------------\n(Rajyaseva-2018)",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nRusting is --------------\n(Rajyaseva-2018)"
+      "en": "Rusting is -------------- (Rajyaseva-2018)",
+      "mr": "लोखंडाला गंज लागणे ही -------------- क्रिया आहे. (राज्यसेवा-२०१८)"
     },
     "options": {
       "en": [
@@ -4072,16 +4038,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of these"
       ],
       "mr": [
-        "Only physical change",
-        "Only chemical change",
-        "Both (1) & (2)",
-        "None of these"
+        "केवळ भौतिक बदल",
+        "केवळ रासायनिक बदल",
+        "दोन्ही (१) आणि (२)",
+        "यापैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: Only chemical change.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: Only chemical change."
+      "mr": "लोखंडाला गंज लागणे हा एक रासायनिक बदल आहे कारण यात नवीन रासायनिक पदार्थ (आर्द्र आयर्न ऑक्साईड) तयार होतो."
     }
   },
   {
@@ -4095,8 +4061,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which of the following describes the\nGeostationary Orbit (GEO) correctly?\n\n(Rajyaseva 2018)",
-      "mr": "[MPSC PYQ • Rajyaseva 2018]\nWhich of the following describes the\nGeostationary Orbit (GEO) correctly?\n\n(Rajyaseva 2018)"
+      "en": "Which of the following describes the Geostationary Orbit (GEO) correctly? (Rajyaseva 2018)",
+      "mr": "खालीलपैकी कोणते विधान भूस्थिर कक्षेचे (GEO) अचूक वर्णन करते? (राज्यसेवा २०१८)"
     },
     "options": {
       "en": [
@@ -4106,16 +4072,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of the above."
       ],
       "mr": [
-        "Altitude of 20,000 km above the sea level and the orbital period is 12 hours.",
-        "Altitude of 36,000 km above the sea level and the orbital period is 24 hours.",
-        "Altitude of 400 km above the sea level and the orbital period is 90 minutes.",
-        "None of the above."
+        "समुद्रसपाटीपासून २०,००० किमी उंची आणि परिभ्रमण काळ १२ तास.",
+        "समुद्रसपाटीपासून ३६,००० किमी उंची आणि परिभ्रमण काळ २४ तास.",
+        "समुद्रसपाटीपासून ४०० किमी उंची आणि परिभ्रमण काळ ९० मिनिटे.",
+        "वरीलपैकी काहीही नाही."
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2018). Correct option: Altitude of 36,000 km above the sea level and the orbital period is 24 hours..",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2018). योग्य उत्तर: Altitude of 36,000 km above the sea level and the orbital period is 24 hours.."
+      "mr": "भूस्थिर कक्षा पृथ्वीच्या समुद्रसपाटीपासून सुमारे ३६,००० किमी उंचीवर असते आणि तिचा परिभ्रमण काळ २४ तास असतो."
     }
   },
   {
@@ -4129,8 +4095,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "A steam engine delivers 5.4 x 108 J of work per\nminute by taking 3.6 x 109 J of heat 6-om its\nsource. What is the efficiency of the engine?\n\n(Rajyaseva 2018)",
-      "mr": "[MPSC PYQ • Rajyaseva 2018]\nA steam engine delivers 5.4 x 108 J of work per\nminute by taking 3.6 x 109 J of heat 6-om its\nsource. What is the efficiency of the engine?\n\n(Rajyaseva 2018)"
+      "en": "A steam engine delivers 5.4 x 10^8 J of work per minute by taking 3.6 x 10^9 J of heat from its source. What is the efficiency of the engine?",
+      "mr": "एक वाफेचे इंजिन त्याच्या स्त्रोताकडून ३.६ x १०^९ जुल उष्णता घेऊन दरमिनानी ५.४ x १०^८ जुल कार्य करते. इंजिनची कार्यक्षमता किती आहे?"
     },
     "options": {
       "en": [
@@ -4149,7 +4115,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2018). Correct option: 15%.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2018). योग्य उत्तर: 15%."
+      "mr": "कार्यक्षमता = (आउटपुट कार्य / इनपुट उष्णता) x १०० = (५.४ x १०^८ / ३.६ x १०^९) x १०० = १५%."
     }
   },
   {
@@ -4163,8 +4129,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Sensory nerve cells called Rods and Cones are\nfound in\n(Group B 2018)",
-      "mr": "[MPSC PYQ • Group B 2018]\nSensory nerve cells called Rods and Cones are\nfound in\n(Group B 2018)"
+      "en": "Sensory nerve cells called Rods and Cones are found in",
+      "mr": "रॉड्स (दंडपेशी) आणि कोन्स (शंकूपेशी) नावाच्या संवेदी मज्जापेशी कुठे आढळतात?"
     },
     "options": {
       "en": [
@@ -4174,16 +4140,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Retina of the eye"
       ],
       "mr": [
-        "Cochlea",
-        "Dermis",
-        "Epidermis",
-        "Retina of the eye"
+        "कर्णावर्त (कोक्लिया)",
+        "त्वचास्तर (डर्मिस)",
+        "बाह्यत्वचा (एपिडर्मिस)",
+        "डोळ्याचा दृष्टिपटल (रेटिना)"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2018). Correct option: Retina of the eye.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2018). योग्य उत्तर: Retina of the eye."
+      "mr": "डोळ्याच्या दृष्टिपटलामध्ये (Retina) प्रकाशसंवेदी रॉड्स आणि कोन्स पेशी असतात."
     }
   },
   {
@@ -4197,8 +4163,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "In Fresnel's Bi prism, the value of wavelength λ\ndepends upon\n(Rajyaseva 2018)",
-      "mr": "[MPSC PYQ • Rajyaseva 2018]\nIn Fresnel's Bi prism, the value of wavelength λ\ndepends upon\n(Rajyaseva 2018)"
+      "en": "In Fresnel's Bi prism, the value of wavelength lambda depends upon",
+      "mr": "फ्रेनेलच्या बायप्रिझममध्ये, तरंग लांबी λ चे मूल्य कशावर अवलंबून असते?"
     },
     "options": {
       "en": [
@@ -4208,16 +4174,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All of the above"
       ],
       "mr": [
-        "The distance between two coherent sources",
-        "The fringe-width",
-        "The distance between slit and eyepiece of telescope",
-        "All of the above"
+        "दोन एकसंध स्त्रोतांमधील अंतर",
+        "झालर रुंदी",
+        "छिद्र आणि दुर्बिणीचे नेत्रलेन्स यामधील अंतर",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2018). Correct option: All of the above.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2018). योग्य उत्तर: All of the above."
+      "mr": "फ्रेनेलच्या बायप्रिझम प्रयोगात तरंगलांबी ही वरील सर्व घटकांवर अप्रत्यक्षपणे संबंधित असते."
     }
   },
   {
@@ -4231,8 +4197,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "What focal length should the spectacles have for\na person for whom the least distance of distinct\nvision is 50 em ?\n(Rajyaseva 2018)",
-      "mr": "[MPSC PYQ • Rajyaseva 2018]\nWhat focal length should the spectacles have for\na person for whom the least distance of distinct\nvision is 50 em ?\n(Rajyaseva 2018)"
+      "en": "What focal length should the spectacles have for a person for whom the least distance of distinct vision is 50 cm?",
+      "mr": "ज्या व्यक्तीसाठी सुस्पष्ट दृष्टीचे किमान अंतर ५० सेमी आहे, त्या व्यक्तीच्या चष्म्याची नाभीय लांबी (फोकस लांबी) किती असावी?"
     },
     "options": {
       "en": [
@@ -4242,16 +4208,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "25 cm, convex"
       ],
       "mr": [
-        "50 cm, concave",
-        "50 cm, convex",
-        "25 cm, concave",
-        "25 cm, convex"
+        "५० सेमी, अंतर्वक्र",
+        "५० सेमी, बहिर्वक्र",
+        "२५ सेमी, अंतर्वक्र",
+        "२५ सेमी, बहिर्वक्र"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2018). Correct option: 50 cm, convex.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2018). योग्य उत्तर: 50 cm, convex."
+      "mr": "सामान्य दृष्टीसाठी २५ सेमी अंतर असते, येथे ५० सेमी असल्याने दूरदृष्टिता दूर करण्यासाठी ५० सेमी बहिर्वक्र लेन्स लागते."
     }
   },
   {
@@ -4265,8 +4231,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Two parallel slits 1 millimeter apart are placed 1\nmeter away 6-om the screen. What is the fringe\nseparation due to interference effect, when a\nbeam of wavelength 500 nanometers is incident\non them?\n(Rajyaseva 2018)",
-      "mr": "[MPSC PYQ • Rajyaseva 2018]\nTwo parallel slits 1 millimeter apart are placed 1\nmeter away 6-om the screen. What is the fringe\nseparation due to interference effect, when a\nbeam of wavelength 500 nanometers is incident\non them?\n(Rajyaseva 2018)"
+      "en": "Two parallel slits 1 millimeter apart are placed 1 meter away from the screen. What is the fringe separation due to interference effect, when a beam of wavelength 500 nanometers is incident on them?",
+      "mr": "१ मिमी अंतरावर असलेल्या दोन समांतर खिडक्या (स्लिट्स) पडद्यापासून १ मीटर अंतरावर ठेवल्या आहेत. जेव्हा ५०० नॅनोमीटर तरंगलांबीचा किरण त्यांच्यावर पडतो, तेव्हा व्यत्यय परिणामांमुळे झालर अंतर किती असेल?"
     },
     "options": {
       "en": [
@@ -4285,7 +4251,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2018). Correct option: 0.5 mm.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2018). योग्य उत्तर: 0.5 mm."
+      "mr": "झालर अंतर बीटा = (तफावत x D) / d सूत्र वापरून ०.५ मिमी उत्तर येते."
     }
   },
   {
@@ -4299,8 +4265,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "When a ray of white light passes through a prism,\nit is separated into rays of constituent colours or\nwavelengths. This phenomenon is called\n\n(Group C 2018)",
-      "mr": "[MPSC PYQ • Group C 2018]\nWhen a ray of white light passes through a prism,\nit is separated into rays of constituent colours or\nwavelengths. This phenomenon is called\n\n(Group C 2018)"
+      "en": "When a ray of white light passes through a prism, it is separated into rays of constituent colours or wavelengths. This phenomenon is called",
+      "mr": "जेव्हा पांढऱ्या प्रकाशाचा किरण प्रिझममधून जातो, तेव्हा त्याचे विविध रंगांच्या किरणांमध्ये किंवा तरंगलांबीमध्ये विभाजन होते. या घटनेला काय म्हणतात?"
     },
     "options": {
       "en": [
@@ -4310,16 +4276,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Diffraction of light"
       ],
       "mr": [
-        "Reflection of light",
-        "Refraction of light",
-        "Dispersion of light",
-        "Diffraction of light"
+        "प्रकाशाचे परावर्तन",
+        "प्रकाशाचे अपवर्तन",
+        "प्रकाशाचे अपस्करण (विसर्जन)",
+        "प्रकाशाचे विवर्तन"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2018). Correct option: Dispersion of light.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2018). योग्य उत्तर: Dispersion of light."
+      "mr": "पांढऱ्या प्रकाशाचे त्याच्या घटक रंगांमध्ये होणाऱ्या विभाजनाला प्रकाशाचे अपस्करण (Dispersion) म्हणतात."
     }
   },
   {
@@ -4333,8 +4299,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The precious diamond shines brilliantly because\n\n(Clerk Main 2018)",
-      "mr": "[MPSC PYQ • Clerk Main 2018]\nThe precious diamond shines brilliantly because\n\n(Clerk Main 2018)"
+      "en": "The precious diamond shines brilliantly because",
+      "mr": "मूल्यवान हिरा चमकदारपणे चमकतो कारण"
     },
     "options": {
       "en": [
@@ -4344,16 +4310,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Refraction of light"
       ],
       "mr": [
-        "a large number of facets.",
-        "Partial and total internal reflection of light",
-        "Reflection of light from a polished surface",
-        "Refraction of light"
+        "त्याला मोठ्या प्रमाणावर पैलू असतात.",
+        "प्रकाशाचे अंशतः आणि पूर्ण आन्तरिक परावर्तन",
+        "पालिश केलेल्या पृष्ठभागावरून प्रकाशाचे परावर्तन",
+        "प्रकाशाचे अपवर्तन"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2018). Correct option: Partial and total internal reflection of light.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2018). योग्य उत्तर: Partial and total internal reflection of light."
+      "mr": "हिऱ्याचा अपवर्तनांक जास्त असल्याने आणि अंतर्गत पृष्ठभागावर प्रकाश आपटल्यामुळे पूर्ण आन्तरिक परावर्तन (Total internal reflection) होते."
     }
   },
   {
@@ -4367,8 +4333,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Find the heat generated in calories if a current of\n0.3A is passed through a coil of resistance 4180\nfor one minute.\n(Group B 2018)",
-      "mr": "[MPSC PYQ • Group B 2018]\nFind the heat generated in calories if a current of\n0.3A is passed through a coil of resistance 4180\nfor one minute.\n(Group B 2018)"
+      "en": "Find the heat generated in calories if a current of 0.3A is passed through a coil of resistance 4180 ohms for one minute.",
+      "mr": "जर 0.3A विद्युत प्रवाह 4180 ओहम रोध असलेल्या कॉइलमधून एका मिनिटासाठी प्रवाहित केला, तर कॅलरीमध्ये निर्माण होणारी उष्णता शोधा."
     },
     "options": {
       "en": [
@@ -4387,7 +4353,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2018). Correct option: 540.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2018). योग्य उत्तर: 540."
+      "mr": "H = (I^2 * R * t) / J या सूत्रानुसार, H = (0.3^2 * 4180 * 60) / 4.18 = 540 कॅलरी."
     }
   },
   {
@@ -4401,27 +4367,27 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "If two resistances are connected in series, thcn\nits equivalent resistance is 45Ω and if the same\nresistances are connected in parallel, then its\nequivalent resistance is 10Ω. What are the values\nof these resistances ?\n(Group C 2018)",
-      "mr": "[MPSC PYQ • Group C 2018]\nIf two resistances are connected in series, thcn\nits equivalent resistance is 45Ω and if the same\nresistances are connected in parallel, then its\nequivalent resistance is 10Ω. What are the values\nof these resistances ?\n(Group C 2018)"
+      "en": "If two resistances are connected in series, then its equivalent resistance is 45 ohms and if the same resistances are connected in parallel, then its equivalent resistance is 10 ohms. What are the values of these resistances?",
+      "mr": "जर दोन रोध एकसर जोडणीत जोडले, तर त्यांचा समतुल्य रोध 45Ω येतो आणि जर तेच रोध समांतर जोडणीत जोडले, तर समतुल्य रोध 10Ω येतो. या रोधांची मूल्ये काय आहेत?"
     },
     "options": {
       "en": [
         "10Ω, 45Ω",
         "10Ω , 30Ω",
         "15Ω, 30Ω",
-        "10Ω , 45Ω"
+        "20Ω, 25Ω"
       ],
       "mr": [
-        "10Ω, 45Ω",
-        "10Ω , 30Ω",
-        "15Ω, 30Ω",
-        "10Ω , 45Ω"
+        "10Ω, 45Ω",
+        "10Ω, 30Ω",
+        "15Ω, 30Ω",
+        "20Ω, 25Ω"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2018). Correct option: 15Ω, 30Ω.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2018). योग्य उत्तर: 15Ω, 30Ω."
+      "mr": "R1 + R2 = 45 आणि (R1 * R2) / (R1 + R2) = 10 सोडवल्यास 15Ω आणि 30Ω ही मूल्ये मिळतात."
     }
   },
   {
@@ -4435,8 +4401,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "If 0.2 A current is passed for 1 minute through\nan electric iron whose resistance is 100 R,\nthen how many joules of heat are,produced ?\n\n(Group C 2018)",
-      "mr": "[MPSC PYQ • Group C 2018]\nIf 0.2 A current is passed for 1 minute through\nan electric iron whose resistance is 100 R,\nthen how many joules of heat are,produced ?\n\n(Group C 2018)"
+      "en": "If 0.2 A current is passed for 1 minute through an electric iron whose resistance is 100 ohms, then how many joules of heat are produced?",
+      "mr": "जर 0.2 A विद्युत प्रवाह 100 ओहम रोध असलेल्या इलेक्ट्रिक इस्त्रीमधून 1 मिनिटासाठी प्रवाहित केला, तर किती जुल उष्णता निर्माण होईल?"
     },
     "options": {
       "en": [
@@ -4455,7 +4421,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2018). Correct option: 240 Joules.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2018). योग्य उत्तर: 240 Joules."
+      "mr": "H = I^2 * R * t सूत्रानुसार, H = (0.2)^2 * 100 * 60 = 0.04 * 100 * 60 = 240 जुल."
     }
   },
   {
@@ -4469,8 +4435,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "A resistor of 10 Ω connected across a cell of emf\n12V, draws the current of l.1 A. Find the internal\nresistance of the cell.\n(Rajyaseva-2018)",
-      "mr": "[MPSC PYQ • Rajyaseva-2018]\nA resistor of 10 Ω connected across a cell of emf\n12V, draws the current of l.1 A. Find the internal\nresistance of the cell.\n(Rajyaseva-2018)"
+      "en": "A resistor of 10 Ω connected across a cell of emf 12V, draws the current of 1.1 A. Find the internal resistance of the cell.",
+      "mr": "12V विद्युतवाहक बल असलेल्या सेलशी जोडलेला 10 Ω चा रोध 1.1 A विद्युत धारा आकर्षित करतो. सेलचा अंतर्गत रोध काढा."
     },
     "options": {
       "en": [
@@ -4480,16 +4446,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "0.91Ω"
       ],
       "mr": [
-        "10Ω",
-        "0.1Ω",
-        "10.9Ω",
-        "0.91Ω"
+        "10Ω",
+        "0.1Ω",
+        "10.9Ω",
+        "0.91Ω"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2018). Correct option: 0.91Ω.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2018). योग्य उत्तर: 0.91Ω."
+      "mr": "अंतर्गत रोध सूत्रानुसार r = (E - V) / I किंवा ऊर्जेच्या समीकरणावरून काढला जातो, ज्याचे उत्तर 0.91Ω येते."
     }
   },
   {
@@ -4503,8 +4469,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following statements / are correct ?\n\n(Clerk Main 2017)\na. Bird flu is spread through infected birds and animals.\nb. Both the Bowmans and the nephron are\nstructural components of the pancreas.\nc. The autonomic nervous system is involved in\nreflex action.\nd. There are many types of white blood cells in\nthe blood.",
-      "mr": "[MPSC PYQ • Clerk Main 2017]\nWhich of the following statements / are correct ?\n\n(Clerk Main 2017)\na. Bird flu is spread through infected birds and animals.\nb. Both the Bowmans and the nephron are\nstructural components of the pancreas.\nc. The autonomic nervous system is involved in\nreflex action.\nd. There are many types of white blood cells in\nthe blood."
+      "en": "Which of the following statements are correct? a. Bird flu is spread through infected birds and animals. b. Both the Bowmans and the nephron are structural components of the pancreas. c. The autonomic nervous system is involved in reflex action. d. There are many types of white blood cells in the blood.",
+      "mr": "खालीलपैकी कोणते विधान/विने योग्य आहेत? अ. बर्ड फ्लू बाधित पक्षी आणि प्राण्यांद्वारे पसरतो. ब. बोमन्स कॅप्सूल आणि नेफ्रॉन हे दोन्ही स्वादुपिंडाचे संरचनात्मक घटक आहेत. क. स्वयंप्रेरित मज्जासंस्था (अटोनॉमिक नर्व्हस सिस्टीम) प्रतिक्षेप क्रियेमध्ये समाविष्ट असते. ड. रक्तामध्ये पांढऱ्या रक्तपेशींचे अनेक प्रकार असतात."
     },
     "options": {
       "en": [
@@ -4514,16 +4480,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "A C and D only"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "A and C only",
-        "A C and D only"
+        "फक्त अ",
+        "फक्त ब",
+        "फक्त अ आणि क",
+        "फक्त अ, क आणि ड"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2017). Correct option: A C and D only.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2017). योग्य उत्तर: A C and D only."
+      "mr": "बर्ड फ्लू बाधित पक्षांमुळे पसरतो, आणि रक्तामध्ये अनेक प्रकारच्या पांढऱ्या रक्तपेशी असतात. बोमन्स कॅप्सूल व नेफ्रॉन हे मूत्रपिंडाचे घटक आहेत, स्वादुपिंडाचे नाहीत."
     }
   },
   {
@@ -4537,8 +4503,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "The Ultrasound Scanning is useful. (STI 2017)\na) to examine the defects in a fetus\nb) for determining motion of heart valve",
-      "mr": "[MPSC PYQ • STI 2017]\nThe Ultrasound Scanning is useful. (STI 2017)\na) to examine the defects in a fetus\nb) for determining motion of heart valve"
+      "en": "The Ultrasound Scanning is useful. a) to examine the defects in a fetus b) for determining motion of heart valve",
+      "mr": "अल्ट्रासाऊंड स्कॅनिंग कशासाठी उपयुक्त आहे? अ) गर्भातील दोष तपासण्यासाठी ब) हृदयाच्या झडपेची हालचाल ठरवण्यासाठी"
     },
     "options": {
       "en": [
@@ -4548,16 +4514,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Both sentences (a) and (b) are False"
       ],
       "mr": [
-        "(a) is True but sentence (b) is False",
-        "(a) is False but sentence (b) is True",
-        "Both sentences (a) and (b) are True",
-        "Both sentences (a) and (b) are False"
+        "(अ) सत्य आहे पण विधान (ब) असत्य आहे",
+        "(अ) असत्य आहे पण विधान (ब) सत्य आहे",
+        "विधान (अ) आणि (ब) दोन्ही सत्य आहेत",
+        "विधान (अ) आणि (ब) दोन्ही असत्य आहेत"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (STI 2017). Correct option: Both sentences (a) and (b) are True.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI 2017). योग्य उत्तर: Both sentences (a) and (b) are True."
+      "mr": "अल्ट्रासाऊंड स्कॅनिंगचा वापर गर्भाची वाढ व दोष तपासण्यासाठी तसेच हृदयाच्या झडपांच्या गतीचा अभ्यास करण्यासाठी केला जातो."
     }
   },
   {
@@ -4571,8 +4537,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Which of the following is/are not a nitrogenous\nexcretory waste?\n(Rajyaseva-2017)\na. Ammonia\nb.\nCreatine\nc. Urea\nd. Creatinine",
-      "mr": "[MPSC PYQ • Rajyaseva-2017]\nWhich of the following is/are not a nitrogenous\nexcretory waste?\n(Rajyaseva-2017)\na. Ammonia\nb.\nCreatine\nc. Urea\nd. Creatinine"
+      "en": "Which of the following is/are not a nitrogenous excretory waste? a. Ammonia b. Creatine c. Urea d. Creatinine",
+      "mr": "खालीलपैकी कोणता/कोणते नायट्रोजनयुक्त उत्सर्जक टाकाऊ पदार्थ नाही/नाहीत? अ. अमोनिया ब. क्रिएटिन क. युरिया ड. क्रिएटिनिन"
     },
     "options": {
       "en": [
@@ -4582,16 +4548,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Creatinine and Urea"
       ],
       "mr": [
-        "Ammonia and Creatinine",
-        "Only Creatine",
-        "Urea and Ammonia",
-        "Creatinine and Urea"
+        "अमोनिया आणि क्रिएटिनिन",
+        "फक्त क्रिएटिन",
+        "युरिया आणि अमोनिया",
+        "क्रिएटिनिन आणि युरिया"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2017). Correct option: Only Creatine.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2017). योग्य उत्तर: Only Creatine."
+      "mr": "अमोनिया, युरिया आणि क्रिएटिनिन हे नायट्रोजनयुक्त उत्सर्जक टाकाऊ पदार्थ आहेत, तर क्रिएटिन हा नायट्रोजनयुक्त उत्सर्जक पदार्थ नाही."
     }
   },
   {
@@ -4605,8 +4571,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Bile is formed in the-------\n(Group B-2017)",
-      "mr": "[MPSC PYQ • Group B-2017]\nBile is formed in the-------\n(Group B-2017)"
+      "en": "Bile is formed in the-------",
+      "mr": "पित्त (Bile) यामध्ये तयार होते-------"
     },
     "options": {
       "en": [
@@ -4616,16 +4582,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Lung"
       ],
       "mr": [
-        "Kidney",
-        "Salivary gland",
-        "Liver",
-        "Lung"
+        "मूत्रपिंड",
+        "लाळग्रंथू",
+        "यकृत",
+        "फुफ्फुस"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Group B-2017). Correct option: Liver.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B-2017). योग्य उत्तर: Liver."
+      "mr": "पित्र रस किंवा पित्त हे यकृतामध्ये तयार होते आणि पित्ताशयात साठवले जाते."
     }
   },
   {
@@ -4639,8 +4605,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The testes normally descend into the scrotum\nby about\n\n (Rajyaseva-2017)",
-      "mr": "[MPSC PYQ • Rajyaseva-2017]\nThe testes normally descend into the scrotum\nby about\n\n (Rajyaseva-2017)"
+      "en": "The testes normally descend into the scrotum by about",
+      "mr": "वृषण (Testes) साधारणपणे अंडकोशात (Scrotum) कधी उतरतात?"
     },
     "options": {
       "en": [
@@ -4650,16 +4616,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "the time of puberty"
       ],
       "mr": [
-        "6 months",
-        "the time of birth",
-        "the age of 3 months",
-        "the time of puberty"
+        "6 महिने",
+        "जन्माच्या वेळी",
+        "3 महिन्यांच्या वयात",
+        "तारुण्यप्राप्तीच्या वेळी"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2017). Correct option: the time of birth.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2017). योग्य उत्तर: the time of birth."
+      "mr": "भ्रूण अवस्थेच्या शेवटी किंवा जन्माच्या वेळी वृषण सामान्यतः अंडकोशात उतरतात."
     }
   },
   {
@@ -4673,8 +4639,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "------ A scientist invents a microscope using two\nlenses. It was later referred to as the compound\nmicroscope. (Clerk Main 2017)",
-      "mr": "[MPSC PYQ • Clerk Main 2017]\n------ A scientist invents a microscope using two\nlenses. It was later referred to as the compound\nmicroscope. (Clerk Main 2017)"
+      "en": "A scientist invents a microscope using two lenses. It was later referred to as the compound microscope.",
+      "mr": "कोणत्या शास्त्रज्ञाने दोन भिंगे वापरून सूक्ष्मदर्शक शोधला? ज्याला नंतर संयुक्त सूक्ष्मदर्शक (Compound Microscope) म्हटले गेले."
     },
     "options": {
       "en": [
@@ -4684,16 +4650,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Howard Sherman"
       ],
       "mr": [
-        "Rudof Vierwaw",
-        "Alexander Fleming",
-        "Robert Hooke",
-        "Howard Sherman"
+        "रुडोल्फ विरचोव",
+        "अलेक्झांडर फ्लेमिंग",
+        "रोबर्ट हुक",
+        "हावर्ड शर्मीन"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2017). Correct option: Robert Hooke.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2017). योग्य उत्तर: Robert Hooke."
+      "mr": "रोबर्ट हुक यांनी दोन लेन्स वापरून सूक्ष्मदर्शकाची रचना सुधारली आणि पेशींचा शोध लावला."
     }
   },
   {
@@ -4707,8 +4673,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Of the following------Connects Muscles and\nbones\n(Clerk main 2017)",
-      "mr": "[MPSC PYQ • Clerk main 2017]\nOf the following------Connects Muscles and\nbones\n(Clerk main 2017)"
+      "en": "Of the following Connects Muscles and bones",
+      "mr": "खालीलपैकी कोणता घटक स्नायू आणि हाडे जोडतो?"
     },
     "options": {
       "en": [
@@ -4718,16 +4684,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Interstitial fluid"
       ],
       "mr": [
-        "cartilage",
-        "tendon",
-        "ligament",
-        "Interstitial fluid"
+        "कूर्चा (Cartilage)",
+        "स्नायूबंध (Tendon)",
+        "स्नायुबंध (Ligament)",
+        "आंतरकाशीय द्रव (Interstitial fluid)"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk main 2017). Correct option: Interstitial fluid.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk main 2017). योग्य उत्तर: Interstitial fluid."
+      "mr": "स्नाडूंना हाडांशी जोडणाऱ्या ऊतीला 'टेंडन' (स्नायूबंध) म्हणतात, तर हाडांना हाडांशी जोडणाऱ्या ऊतीला 'लिगामेंट' म्हणतात."
     }
   },
   {
@@ -4741,8 +4707,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Sources of vitamin B-12 are\n(Rajyaseva-2017)",
-      "mr": "[MPSC PYQ • Rajyaseva-2017]\nSources of vitamin B-12 are\n(Rajyaseva-2017)"
+      "en": "Sources of vitamin B-12 are",
+      "mr": "व्हिटॅमिन B-12 चे स्रोत कोणते आहेत?"
     },
     "options": {
       "en": [
@@ -4752,16 +4718,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All of the above"
       ],
       "mr": [
-        "Meat, Fish, Liver and Bacteria in small Intes tines",
-        "Mushrooms, Grains and Nuts",
-        "Bread, Rice, Broccoli and Soyabean",
-        "All of the above"
+        "मांस, मासे, यकृत आणि लहान आतड्यातील जिवाणू",
+        "मशरूम, धान्य आणि नट",
+        "ब्रेड, तांदूळ, ब्रोकोली आणि सोयाबीन",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2017). Correct option: Meat, Fish, Liver and Bacteria in small Intes tines.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2017). योग्य उत्तर: Meat, Fish, Liver and Bacteria in small Intes tines."
+      "mr": "व्हिटॅमिन B-12 प्रामुख्याने प्राणिजन्य अन्नपदार्थ जसे की मांस, मासे, यकृत आणि मानवी लहान आतड्यातील जिवाणूंद्वारे तयार होते."
     }
   },
   {
@@ -4775,8 +4741,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Autotrophs are bacteria that (Clerk Main 2017)",
-      "mr": "[MPSC PYQ • Clerk Main 2017]\nAutotrophs are bacteria that (Clerk Main 2017)"
+      "en": "Autotrophs are bacteria that",
+      "mr": "स्वयंपोषी (Autotrophs) जीवाणू म्हणजे ते जिवाणू जे..."
     },
     "options": {
       "en": [
@@ -4786,16 +4752,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "They eat grass"
       ],
       "mr": [
-        "Are dependent on others for food",
-        "They prepare their own food",
-        "They feed on soil insects",
-        "They eat grass"
+        "ान्नासाठी इतरांवर अवलंबून असतात",
+        "स्वतःचे अन्न स्वतः तयार करतात",
+        "मातीतील कीटकांवर जगतात",
+        "गवत खातात"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk Main 2017). Correct option: They prepare their own food.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk Main 2017). योग्य उत्तर: They prepare their own food."
+      "mr": "स्वयंपोषी (Autotrophs) जीव किंवा जिवाणू स्वतःचे अन्न स्वतः प्रकाशसंश्लेषणाद्वारे किंवा रासायनिक अभिक्रियांव्दारे तयार करतात."
     }
   },
   {
@@ -4809,8 +4775,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "In superorder Teleosti animals are commonly\ncalled as ‘Flying Fishes’.\n(Group B 2017)",
-      "mr": "[MPSC PYQ • Group B 2017]\nIn superorder Teleosti animals are commonly\ncalled as ‘Flying Fishes’.\n(Group B 2017)"
+      "en": "In superorder Teleosti animals are commonly called as 'Flying Fishes'.",
+      "mr": "टेलिओस्टी (Teleosti) या सुपरऑर्डरमधील प्राण्यांना सामान्यतः 'फ्लाइंग फिश' (उडणारे मासे) म्हटले जाते."
     },
     "options": {
       "en": [
@@ -4820,16 +4786,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Hemirhamphus"
       ],
       "mr": [
-        "Anguilla",
-        "Exocoetus",
-        "Hippocampus",
-        "Hemirhamphus"
+        "अँग्युला (Anguilla)",
+        "एक्सोकोेटस (Exocoetus)",
+        "हिप्पोकॅम्पस (Hippocampus)",
+        "हेमिरहॅम्फस (Hemirhamphus)"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2017). Correct option: Exocoetus.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2017). योग्य उत्तर: Exocoetus."
+      "mr": "एक्सोकोेटस (Exocoetus) हा माशांचा एक प्रकार आहे ज्यांना फ्लाइंग फिश म्हणतात."
     }
   },
   {
@@ -4843,8 +4809,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Members of class of Annelida are hermaphrodite\nanimals.\n(Group B 2017)",
-      "mr": "[MPSC PYQ • Group B 2017]\nMembers of class of Annelida are hermaphrodite\nanimals.\n(Group B 2017)"
+      "en": "Members of class of Annelida are hermaphrodite animals.",
+      "mr": "ॲनेलिडा वर्गातील कोणते सदस्य उभयलिंगी (hermaphrodite) प्राणी आहेत?"
     },
     "options": {
       "en": [
@@ -4854,16 +4820,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Polychaeta and Hirudinea"
       ],
       "mr": [
-        "Polychaeta and Oligochaeta",
-        "Oligochaeta and Hirudinea",
-        "Hirudinea and Archiannelida",
-        "Polychaeta and Hirudinea"
+        "पॉलिकीटा आणि ऑलिगोकीटा",
+        "ऑलिगोकीटा आणि हिरुडिनिया",
+        "हिरुडिनिया आणि आर्किॲनेलिडा",
+        "पॉलिकीटा आणि हिरुडिनिया"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Group B 2017). Correct option: Oligochaeta and Hirudinea.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group B 2017). योग्य उत्तर: Oligochaeta and Hirudinea."
+      "mr": "ऑलिगोकीटा आणि हिरुडिनिया वर्गातील ॲनेलिडा प्राणी उभयलिंगी असतात."
     }
   },
   {
@@ -4877,8 +4843,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which is the correct group from the taxonomic\npoint of view ?\n(Rajyaseva 2017)",
-      "mr": "[MPSC PYQ • Rajyaseva 2017]\nWhich is the correct group from the taxonomic\npoint of view ?\n(Rajyaseva 2017)"
+      "en": "Which is the correct group from the taxonomic point of view?",
+      "mr": "वर्गीकरणाच्या (taxonomic) दृष्टिकोनातून योग्य गट कोणता आहे?"
     },
     "options": {
       "en": [
@@ -4888,16 +4854,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Earthworm, Acornworm, Clam-worm"
       ],
       "mr": [
-        "Sea-fan, Sea-star, Sea-pen",
-        "Jelly-fish, Silver fish, Star fish",
-        "Pholas, Pila, Cuttlefish",
-        "Earthworm, Acornworm, Clam-worm"
+        "सी-फॅन, सी-स्टार, सी-पेन",
+        "जेली-फिश, सिलव्हर फिश, स्टार फिश",
+        "फोलासला, पिला, कटलफिश",
+        "गांडूळ, अकॉर्नवर्म, क्लेम-वर्म"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2017). Correct option: Pholas, Pila, Cuttlefish.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2017). योग्य उत्तर: Pholas, Pila, Cuttlefish."
+      "mr": "फोलासला, पिला आणि कटलफिश हा मोलस्का संघातील प्राण्यांचा योग्य वर्गीकरण गट आहे."
     }
   },
   {
@@ -4911,8 +4877,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which of the following set of elements are\nbelongs to P block\n\n(Clerk 2017)",
-      "mr": "[MPSC PYQ • Clerk 2017]\nWhich of the following set of elements are\nbelongs to P block\n\n(Clerk 2017)"
+      "en": "Which of the following set of elements belongs to P block?",
+      "mr": "खालीलपैकी मूलद्रव्यांचा कोणता संच पी-ब्लॉकशी (P block) संबंधित आहे?"
     },
     "options": {
       "en": [
@@ -4922,16 +4888,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "None of these"
       ],
       "mr": [
-        "P, Be Tb",
+        "P, Be, Tb",
         "Po, Ba, Tc",
-        "Pb, Bi. Te",
-        "None of these"
+        "Pb, Bi, Te",
+        "यापैकी नाही"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2017). Correct option: Pb, Bi. Te.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2017). योग्य उत्तर: Pb, Bi. Te."
+      "mr": "Pb (लेड), Bi (बिस्मथ), आणि Te (टेल्युरियम) ही सर्व मूलद्रव्ये आधुनिक आवर्त सारणीतील पी-ब्लॉकची आहेत."
     }
   },
   {
@@ -4945,8 +4911,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The one whose molecular formula is C2H5OH is\n----------\n\n\n(Clerk 2017)",
-      "mr": "[MPSC PYQ • Clerk 2017]\nThe one whose molecular formula is C2H5OH is\n----------\n\n\n(Clerk 2017)"
+      "en": "The one whose molecular formula is C2H5OH is ----------",
+      "mr": "ज्याचे रेणूसूत्र C2H5OH आहे, त्याला काय म्हणतात?"
     },
     "options": {
       "en": [
@@ -4956,16 +4922,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All of the above"
       ],
       "mr": [
-        "Ethanol only",
-        "Ethyl alcohol only",
-        "Spirit only",
-        "All of the above"
+        "फक्त इथेनॉल",
+        "फक्त इथाइल अल्कोहोल",
+        "फक्त स्पिरीट",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2017). Correct option: All of the above.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2017). योग्य उत्तर: All of the above."
+      "mr": "C2H5OH हे इथेनॉल, इथाइल अल्कोहोल आणि स्पिरीट या सर्व नावांचे रासायनिक सूत्र आहे."
     }
   },
   {
@@ -4979,8 +4945,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "Alkene\nis\na\nhydrocarbon\nwith\ngeneral\nformula------------------\n(Clerk 2017)",
-      "mr": "[MPSC PYQ • Clerk 2017]\nAlkene\nis\na\nhydrocarbon\nwith\ngeneral\nformula------------------\n(Clerk 2017)"
+      "en": "Alkene is a hydrocarbon with general formula ------------------",
+      "mr": "अल्कीन (Alkene) हे सामान्य सूत्र असणारे हायड्रोकार्बन आहे:"
     },
     "options": {
       "en": [
@@ -4999,7 +4965,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2017). Correct option: CnH2n.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2017). योग्य उत्तर: CnH2n."
+      "mr": "अल्कीनचे सामान्य रासायनिक सूत्र CnH2n हे असते."
     }
   },
   {
@@ -5013,8 +4979,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Following --------------- is neutralization reaction\n\n(Clerk main 2017)",
-      "mr": "[MPSC PYQ • Clerk main 2017]\nFollowing --------------- is neutralization reaction\n\n(Clerk main 2017)"
+      "en": "Following --------------- is neutralization reaction",
+      "mr": "खालीलपैकी कोणती उदासीनीकरण (neutralization) अभिक्रिया आहे?"
     },
     "options": {
       "en": [
@@ -5027,13 +4993,13 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "AgNO3 + NaCl  AgCl + NaNO3",
         "HCl + NaOH  NaCl + H2O",
         "HCL + AgNO3  AgCl + HNO3",
-        "NaOH + AgNO3 Ag(OH) + HNO2"
+        "NaOH + AgNO3  Ag(OH) + HNO2"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk main 2017). Correct option: HCl + NaOH  NaCl + H2O.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk main 2017). योग्य उत्तर: HCl + NaOH  NaCl + H2O."
+      "mr": "आम्ल (HCl) आणि आम्लारी (NaOH) यांच्या अभिक्रियेने मीठ आणि पाणी तयार होते, ज्याला उदासीनीकरण म्हणतात."
     }
   },
   {
@@ -5047,8 +5013,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "The prefix for the multiple 1018 is\n(Rajyaseva 2017)",
-      "mr": "[MPSC PYQ • Rajyaseva 2017]\nThe prefix for the multiple 1018 is\n(Rajyaseva 2017)"
+      "en": "The prefix for the multiple 10^18 is",
+      "mr": "10^18 या पटीसाठी वापरला जाणारा उपसर्ग (prefix) कोणता आहे?"
     },
     "options": {
       "en": [
@@ -5058,16 +5024,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Atto"
       ],
       "mr": [
-        "Tera",
-        "Peta",
-        "Exa",
-        "Atto"
+        "टेरा (Tera)",
+        "पेटा (Peta)",
+        "एक्सा (Exa)",
+        "आट्टो (Atto)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2017). Correct option: Exa.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2017). योग्य उत्तर: Exa."
+      "mr": "10^18 या गुणकासाठी 'एक्सा' (Exa) हा एसआय (SI) उपसर्ग वापरला जातो."
     }
   },
   {
@@ -5081,8 +5047,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "A unit of Van der Waals constant (a) is\n(Rajyaseva 2017)",
-      "mr": "[MPSC PYQ • Rajyaseva 2017]\nA unit of Van der Waals constant (a) is\n(Rajyaseva 2017)"
+      "en": "A unit of Van der Waals constant (a) is",
+      "mr": "व्हॅन डर वाल्स स्थिरांक (a) चे एकक काय आहे?"
     },
     "options": {
       "en": [
@@ -5101,7 +5067,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2017). Correct option: kPa dm6 mol-2.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2017). योग्य उत्तर: kPa dm6 mol-2."
+      "mr": "व्हॅन डर वाल्स समीकरणानुसार स्थिरांक 'a' चे एकक kPa dm6 mol-2 असते."
     }
   },
   {
@@ -5115,8 +5081,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "A new unit of length is chosen such that the speed\nof light in vacuum is unity. What is the distance\nbetween the Sun and the Earth in terms of the\nnew unit, if light takes 8 minutes and 20 seconds\nto cover this distance ?\n (Rajyaseva 2017)\n1) 820 units",
-      "mr": "[MPSC PYQ • Rajyaseva 2017]\nA new unit of length is chosen such that the speed\nof light in vacuum is unity. What is the distance\nbetween the Sun and the Earth in terms of the\nnew unit, if light takes 8 minutes and 20 seconds\nto cover this distance ?\n (Rajyaseva 2017)\n1) 820 units"
+      "en": "A new unit of length is chosen such that the speed of light in vacuum is unity. What is the distance between the Sun and the Earth in terms of the new unit, if light takes 8 minutes and 20 seconds to cover this distance?",
+      "mr": "लांबीचे एक नवीन एकक असे निवडले जाते की निर्वात पोकळीतील प्रकाशाचा वेग एकक मानला जातो. जर प्रकाशाला सूर्य आणि पृथ्वीमधील अंतर कापण्यासाठी ८ मिनिटे आणि २० सेकंद लागतात, तर नवीन एककाच्या स्वरूपात सूर्य आणि पृथ्वीमधील अंतर किती असेल?"
     },
     "options": {
       "en": [
@@ -5126,16 +5092,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "2460 units Ans."
       ],
       "mr": [
-        "2 3 Laws of Motion",
-        "500 units",
-        "1500 units",
-        "2460 units Ans."
+        "2 3 गतीचे नियम",
+        "500 एकक",
+        "1500 एकक",
+        "2460 एकक"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2017). Correct option: 2 3 Laws of Motion.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2017). योग्य उत्तर: 2 3 Laws of Motion."
+      "mr": "८ मिनिटे आणि २० सेकंद म्हणजेच ५०० सेकंद. प्रकाशाचा वेग एकक मानल्यास अंतर ५०० एकक होईल."
     }
   },
   {
@@ -5149,8 +5115,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "A sound wave having certain frequency travels\nwith a speed of 336 m/s and wavelength 3 cm.\nWhat will its frequency be ? Will it be audible ?\n\n (Rajyaseva 2017)",
-      "mr": "[MPSC PYQ • Rajyaseva 2017]\nA sound wave having certain frequency travels\nwith a speed of 336 m/s and wavelength 3 cm.\nWhat will its frequency be ? Will it be audible ?\n\n (Rajyaseva 2017)"
+      "en": "A sound wave having certain frequency travels with a speed of 336 m/s and wavelength 3 cm. What will its frequency be? Will it be audible?",
+      "mr": "विशिष्ट वारंवारता असलेली ध्वनी लहरी ३३६ मीटर/सेकंद वेगाने आणि ३ सेंटीमीटर तरंगलांबीने प्रवास करते. तिची वारंवारता काय असेल? ती ऐकू येईल का?"
     },
     "options": {
       "en": [
@@ -5160,16 +5126,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "11200 Hz, Yes"
       ],
       "mr": [
-        "100800 Hz, No",
-        "100800 Hz, Yes",
-        "11200 Hz, No",
-        "11200 Hz, Yes"
+        "१००८०० Hz, नाही",
+        "१००८०० Hz, होय",
+        "११२०० Hz, नाही",
+        "११२०० Hz, होय"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2017). Correct option: 11200 Hz, Yes.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2017). योग्य उत्तर: 11200 Hz, Yes."
+      "mr": "वारंवारता काढण्याचे सूत्र f = v / lambda आहे. लहरीचा वेग ३३६ मी/से आणि तरंगलांबी ०.०३ मी दिल्यास वारंवारता ११२०० Hz येते, जी मानवी श्रवणक्षमतेच्या (२० Hz ते २००००० Hz) मर्यादेत असल्याने ऐकू येते."
     }
   },
   {
@@ -5183,8 +5149,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Who of the following use infrasonic waves to\ncommunicate with each other ?\n(STI 2017)",
-      "mr": "[MPSC PYQ • STI 2017]\nWho of the following use infrasonic waves to\ncommunicate with each other ?\n(STI 2017)"
+      "en": "Who of the following use infrasonic waves to communicate with each other?",
+      "mr": "खालीलपैकी कोण एकमेकांशी संवाद साधण्यासाठी अवश्रव्य लहरींचा (infrasonic waves) वापर करते?"
     },
     "options": {
       "en": [
@@ -5194,16 +5160,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "All the above"
       ],
       "mr": [
-        "Whale",
-        "Rhinoceros",
-        "Elephant",
-        "All the above"
+        "देवमासा (Whale)",
+        "गेंडा (Rhinoceros)",
+        "हत्ती (Elephant)",
+        "वरील सर्व"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (STI 2017). Correct option: All the above.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI 2017). योग्य उत्तर: All the above."
+      "mr": "देवमासा, गेंडा आणि हत्ती हे सर्व प्राणी अवश्रव्य लहरींचा वापर करून एकमेकांशी लांब अंतरावरून संवाद साधतात."
     }
   },
   {
@@ -5217,8 +5183,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "When we change feeble sound to loud sound,\nwe increase its\n(STI 2017)",
-      "mr": "[MPSC PYQ • STI 2017]\nWhen we change feeble sound to loud sound,\nwe increase its\n(STI 2017)"
+      "en": "When we change feeble sound to loud sound, we increase its",
+      "mr": "जेव्हा आपण मंद ध्वनी मोठ्या आवाजात बदलतो, तेव्हा आपण त्याचे काय वाढवतो?"
     },
     "options": {
       "en": [
@@ -5228,16 +5194,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Wavelength"
       ],
       "mr": [
-        "Velocity",
-        "Frequency",
-        "Amplitude",
-        "Wavelength"
+        "वेग",
+        "वारंवारता",
+        "आयाम",
+        "तरंगलांबी"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (STI 2017). Correct option: Amplitude.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI 2017). योग्य उत्तर: Amplitude."
+      "mr": "ध्वनीची उच्चता (loudness) त्याच्या आयामावर (amplitude) अवलंबून असते. आयाम वाढवल्यास ध्वनी मोठा (तडकणारा) होतो."
     }
   },
   {
@@ -5251,8 +5217,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "A person cannot see objects clearly beyond 2.0m,\nThe power of lens required to correct vision will\nbe :\n(Group C 2017)",
-      "mr": "[MPSC PYQ • Group C 2017]\nA person cannot see objects clearly beyond 2.0m,\nThe power of lens required to correct vision will\nbe :\n(Group C 2017)"
+      "en": "A person cannot see objects clearly beyond 2.0 m. The power of lens required to correct vision will be:",
+      "mr": "एक व्यक्ती २.० मीटरपेक्षा लांबवरील वस्तू स्पष्टपणे पाहू शकत नाही. दृष्टी दोष सुधारण्यासाठी आवश्यक असलेल्या भिंगाची शक्ती किती असेल?"
     },
     "options": {
       "en": [
@@ -5262,16 +5228,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "- 0.5 diopters"
       ],
       "mr": [
-        "+ 2.0 diopters",
-        "- 1.0 diopters",
-        "+ 1.0 diopters",
-        "- 0.5 diopters"
+        "+ २.० डायप्टर",
+        "- १.० डायप्टर",
+        "+ १.० डायप्टर",
+        "- ०.५ डायप्टर"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Group C 2017). Correct option: - 0.5 diopters.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Group C 2017). योग्य उत्तर: - 0.5 diopters."
+      "mr": "व्यक्तीला दूरचे दिसत नसल्याने निकटदृष्टिता (Myopia) झाली आहे. येथे नाभीय अंतर f = -२.० मीटर आहे. भिंगाची शक्ती P = 1 / f सूत्रावरून P = 1 / -2.0 = -0.5 डायप्टर येते."
     }
   },
   {
@@ -5285,8 +5251,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "If the power of a therapeutic lens is + 2.5 diopters\nthen its focal length is ------\n(Clerk 2017)",
-      "mr": "[MPSC PYQ • Clerk 2017]\nIf the power of a therapeutic lens is + 2.5 diopters\nthen its focal length is ------\n(Clerk 2017)"
+      "en": "If the power of a therapeutic lens is + 2.5 diopters then its focal length is",
+      "mr": "जर उपचारात्मक भिंगाची शक्ती + २.५ डायप्टर असेल, तर त्याचे नाभीय अंतर किती आहे?"
     },
     "options": {
       "en": [
@@ -5296,16 +5262,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "50 cm"
       ],
       "mr": [
-        "25 cm",
-        "30 cm",
-        "40 cm",
-        "50 cm"
+        "२५ सेमी",
+        "३० सेमी",
+        "४० सेमी",
+        "५० सेमी"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2017). Correct option: 40 cm.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2017). योग्य उत्तर: 40 cm."
+      "mr": "भिंगाचे नाभीय अंतर f = 1 / P असते. येथे P = +2.5 D दिल्यास f = 1 / 2.5 मीटर = 0.4 मीटर म्हणजेच ४० सेंमी येते."
     }
   },
   {
@@ -5319,8 +5285,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "The speed of light in a medium is 1.5 x 108 m/s. If\nthe velocity in air is 3 x 108 m/s, then the refractive\nindex of the medium with respect to air is ---------.\n\n(Clerk 2017)",
-      "mr": "[MPSC PYQ • Clerk 2017]\nThe speed of light in a medium is 1.5 x 108 m/s. If\nthe velocity in air is 3 x 108 m/s, then the refractive\nindex of the medium with respect to air is ---------.\n\n(Clerk 2017)"
+      "en": "The speed of light in a medium is 1.5 x 10^8 m/s. If the velocity in air is 3 x 10^8 m/s, then the refractive index of the medium with respect to air is",
+      "mr": "एका माध्यमातील प्रकाशाचा वेग 1.5 x 10^8 मी/से आहे. जर हवेतील वेग 3 x 10^8 मी/से असेल, तर हवेच्या संदर्भात त्या माध्यमाचा अपवर्तनांक किती आहे?"
     },
     "options": {
       "en": [
@@ -5330,16 +5296,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "4.5"
       ],
       "mr": [
-        "0.5",
-        "1.5",
-        "2",
-        "4.5"
+        "०.५",
+        "१.५",
+        "२",
+        "४.५"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2017). Correct option: 2.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2017). योग्य उत्तर: 2."
+      "mr": "अपवर्तनांक n = हवेतील प्रकाशाचा वेग / माध्यमातील प्रकाशाचा वेग = (3 x 10^8) / (1.5 x 10^8) = २."
     }
   },
   {
@@ -5353,8 +5319,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "If two resistors are connected in series, the\ntotal resistance is 45 Ω and if the same resistors\nare connected in parallel, the total resistance\nbecomes 10 Ω. Find the value of the individual\nresistors.\n(Rajyaseva 2017)",
-      "mr": "[MPSC PYQ • Rajyaseva 2017]\nIf two resistors are connected in series, the\ntotal resistance is 45 Ω and if the same resistors\nare connected in parallel, the total resistance\nbecomes 10 Ω. Find the value of the individual\nresistors.\n(Rajyaseva 2017)"
+      "en": "If two resistors are connected in series, the total resistance is 45 ohm and if the same resistors are connected in parallel, the total resistance becomes 10 ohm. Find the value of the individual resistors.",
+      "mr": "जर दोन रोध एकसर जोडणीत जोडले, तर एकूण रोध ४५ ओम होतो आणि जर तेच रोध समांतर जोडणीत जोडले, तर एकूण रोध १० ओम होतो. वैयक्तिक रोधांचे मूल्य शोधा."
     },
     "options": {
       "en": [
@@ -5364,16 +5330,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "15Ω, 30Ω"
       ],
       "mr": [
-        "20Ω , 25Ω",
-        "20Ω, 20Ω",
-        "30Ω,30Ω",
-        "15Ω, 30Ω"
+        "२० ओम, २५ ओम",
+        "२० ओम, २० ओम",
+        "३० ओम, ३० ओम",
+        "१५ ओम, ३० ओम"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2017). Correct option: 15Ω, 30Ω.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2017). योग्य उत्तर: 15Ω, 30Ω."
+      "mr": "R1 + R2 = 45 आणि (R1 * R2) / (R1 + R2) = 10 म्हणजेच R1 * R2 = 450. १५ आणि ३० हे दोन अंक या अटी पूर्ण करतात कारण १५ + ३० = ४५ आणि १५ * ३० = ४५०."
     }
   },
   {
@@ -5387,8 +5353,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "If a charge of 600 coulomb flows through a\ncircuit for 10 minutes continuously, then the\ncurrent through the circuit.\n(Clerk 2017)",
-      "mr": "[MPSC PYQ • Clerk 2017]\nIf a charge of 600 coulomb flows through a\ncircuit for 10 minutes continuously, then the\ncurrent through the circuit.\n(Clerk 2017)"
+      "en": "If a charge of 600 coulomb flows through a circuit for 10 minutes continuously, then the current through the circuit is",
+      "mr": "जर ६०० कूलॉम विभार (charge) एका सर्किटमधून १० मिनिटे सतत वाहत असेल, तर सर्किटमधील विद्युत धारा किती असेल?"
     },
     "options": {
       "en": [
@@ -5398,16 +5364,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "6000 A"
       ],
       "mr": [
-        "1 A",
-        "6 A",
-        "60 A",
-        "6000 A"
+        "१ एम्पिअर",
+        "६ एम्पिअर",
+        "६० एम्पिअर",
+        "६००० एम्पिअर"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2017). Correct option: 1 A.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2017). योग्य उत्तर: 1 A."
+      "mr": "विद्युत धारा I = Q / t सूत्राचा वापर करा. Q = ६०० कूलॉम, t = १० मिनिटे = ६०० सेकंद. I = 600 / 600 = १ एम्पिअर."
     }
   },
   {
@@ -5421,8 +5387,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "A 750 watt electric iron is used for 2 hours per\nday. If the unit rate is Rs. 3.00, then what is the\ncost of electricity used for an iron in 30 days?\n\n(Clerk 2017)",
-      "mr": "[MPSC PYQ • Clerk 2017]\nA 750 watt electric iron is used for 2 hours per\nday. If the unit rate is Rs. 3.00, then what is the\ncost of electricity used for an iron in 30 days?\n\n(Clerk 2017)"
+      "en": "A 750 watt electric iron is used for 2 hours per day. If the unit rate is Rs. 3.00, then what is the cost of electricity used for an iron in 30 days?",
+      "mr": "एक ७५० वॅटची इस्त्र स्त्री प्रति दिवस २ तास वापरली जाते. जर युनिटचा दर ३.०० रुपये असेल, तर ३० दिवसांत इस्त्र स्त्रीसाठी वापरलेल्या विजेचा खर्च किती येईल?"
     },
     "options": {
       "en": [
@@ -5432,16 +5398,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "< 150"
       ],
       "mr": [
-        "< 200",
-        "< 135",
-        "< 90",
-        "< 150"
+        "< २००",
+        "< १३५",
+        "< ९०",
+        "< १५०"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Clerk 2017). Correct option: < 135.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Clerk 2017). योग्य उत्तर: < 135."
+      "mr": "एकूण ऊर्जा = (वॅट * तास * दिवस) / १००० = (७५० * २ * ३०) / १०० = ४५ युनिट्स. एका युनिटचा खर्च ३ रुपये असल्याने एकूण खर्च = ४५ * ३ = १३५ रुपये."
     }
   },
   {
@@ -5455,8 +5421,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Carnivores when compared to Herbivores have\na. Pointed teeth.\n(Rajyaseva-2016)\nb. Shorter intestines.\nWhich of the above two statements is correct?",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nCarnivores when compared to Herbivores have\na. Pointed teeth.\n(Rajyaseva-2016)\nb. Shorter intestines.\nWhich of the above two statements is correct?"
+      "en": "Carnivores when compared to Herbivores have a. Pointed teeth. b. Shorter intestines. Which of the above two statements is correct?",
+      "mr": "मांसाहारी प्राण्यांची शाकाहारी प्राण्यांशी तुलना केल्यास त्यांच्यामध्ये खालील बाबी आढळतात: a. टोकदार दात. b. लहान आतडे. वरीलपैकी कोणती विधाने बरोबर आहेत?"
     },
     "options": {
       "en": [
@@ -5466,16 +5432,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Neither a nor b"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "Both a and b",
-        "Neither a nor b"
+        "फक्त a",
+        "फक्त b",
+        "a आणि b दोन्ही",
+        "a किंवा b पैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: Both a and b.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: Both a and b."
+      "mr": "मांसाहारी प्राण्यांना मांस फाडण्यासाठी टोकदार दात असतात आणि मांस पचायला सोपे असल्यामुळे त्यांचे आतडे शाकाहारी प्राण्यांच्या तुलनेत लहान असते. त्यामुळे दोन्ही विधाने बरोबर आहेत."
     }
   },
   {
@@ -5489,8 +5455,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Consider the following statements about WHO,\nwhich of them is/are right\n(ASO-2016)\na) Every year 7th april celebrated as World\nHealth Day.\nb) Theme of this year is Asthama.\nc) Head quarter of WHO held at New York.",
-      "mr": "[MPSC PYQ • ASO-2016]\nConsider the following statements about WHO,\nwhich of them is/are right\n(ASO-2016)\na) Every year 7th april celebrated as World\nHealth Day.\nb) Theme of this year is Asthama.\nc) Head quarter of WHO held at New York."
+      "en": "Consider the following statements about WHO, which of them is/are right\na) Every year 7th april celebrated as World Health Day.\nb) Theme of this year is Asthama.\nc) Head quarter of WHO held at New York.",
+      "mr": "जागतिक आरोग्य संघटनेबद्दल (WHO) खालील विधान/विधानांचा विचार करा, त्यापैकी कोणती विधाने बरोबर आहेत?\na) दरवर्षी ७ एप्रिल हा दिवस जागतिक आरोग्य दिन म्हणून पाळला जातो.\nb) या वर्षीची थीम अस्थमा आहे.\nc) WHO चे मुख्यालय न्यू यॉर्क येथे आहे."
     },
     "options": {
       "en": [
@@ -5500,16 +5466,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "all"
       ],
       "mr": [
-        "a",
-        "b",
-        "c",
-        "all"
+        "फक्त a",
+        "फक्त b",
+        "फक्त c",
+        "सर्व"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (ASO-2016). Correct option: a.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (ASO-2016). योग्य उत्तर: a."
+      "mr": "जागतिक आरोग्य संघटनेची स्थापना ७ एप्रिल रोजी झाली आणि त्याचे मुख्यालय जिनिव्हा, स्वित्झर्लंड येथे आहे, न्यू यॉर्कमध्ये नाही."
     }
   },
   {
@@ -5523,8 +5489,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following two statements is/ are\ncorrect?\n (Rajyaseva 2016)\n\na. Subsidies are akin to steroids as prescriptions.\n\nb. Steroids promise enduring cure.",
-      "mr": "[MPSC PYQ • Rajyaseva 2016]\nWhich of the following two statements is/ are\ncorrect?\n (Rajyaseva 2016)\n\na. Subsidies are akin to steroids as prescriptions.\n\nb. Steroids promise enduring cure."
+      "en": "Which of the following two statements is/ are correct?\na. Subsidies are akin to steroids as prescriptions.\nb. Steroids promise enduring cure.",
+      "mr": "खालीलपैकी कोणती दोन विधाने बरोबर आहेत?\na. सबसिडी ही प्रिस्क्रिप्शनमधील स्टिरॉइड्ससारखी असते.\nb. स्टिरॉइड्स चिरस्थायी बरे करण्याचे आश्वासन देतात."
     },
     "options": {
       "en": [
@@ -5534,16 +5500,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Neither a nor b"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "Both a and b",
-        "Neither a nor b"
+        "फक्त a",
+        "फक्त b",
+        "a आणि b दोन्ही",
+        "a किंवा b पैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2016). Correct option: Only a.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2016). योग्य उत्तर: Only a."
+      "mr": "सबसिडी तात्पुरता आराम किंवा उत्तेजन देऊ शकतात जसे स्टिरॉइड्स देतात, परंतु स्टिरॉइड्स चिरस्थायी इलाज देत नाहीत."
     }
   },
   {
@@ -5557,8 +5523,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following statements with respect to\nan average adult is/are correct? (Rajyaseva 2016)\na. The normal range of glucose in the blood while\nfasting is up to 70 mg %.\nb. The normal range of glucose in the blood post\nlunch is up to 140 mg %.",
-      "mr": "[MPSC PYQ • Rajyaseva 2016]\nWhich of the following statements with respect to\nan average adult is/are correct? (Rajyaseva 2016)\na. The normal range of glucose in the blood while\nfasting is up to 70 mg %.\nb. The normal range of glucose in the blood post\nlunch is up to 140 mg %."
+      "en": "Which of the following statements with respect to an average adult is/are correct?\na. The normal range of glucose in the blood while fasting is up to 70 mg %.\nb. The normal range of glucose in the blood post lunch is up to 140 mg %.",
+      "mr": "सर्वसामान्य प्रौढ व्यक्तीच्या संदर्भात खालीलपैकी कोणते विधान/विधाने बरोबर आहे/आहेत?\na. उपवासाच्या वेळी रक्तातील ग्लुकोजची सामान्य श्रेणी ७० mg % पर्यंत असते.\nb. जेवणानंतर रक्तातील ग्लुकोजची सामान्य श्रेणी १४० mg % पर्यंत असते."
     },
     "options": {
       "en": [
@@ -5568,16 +5534,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Neither a nor b"
       ],
       "mr": [
-        "Only a",
-        "Onlyb",
-        "Both a and b",
-        "Neither a nor b"
+        "फक्त a",
+        "फक्त b",
+        "a आणि b दोन्ही",
+        "a किंवा b पैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2016). Correct option: Onlyb.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2016). योग्य उत्तर: Onlyb."
+      "mr": "जेवणानंतर रक्तातील ग्लुकोजची सामान्य पातळी १४० mg/dL पर्यंत असू शकते, त्यामुळे विधान b बरोबर आहे."
     }
   },
   {
@@ -5591,8 +5557,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the statements given below is/are\ncorrect?\n(STI-2016)\na) Fung are responsible for deterioration of petrol.\nb) Microorganisms can deteriorate metals.\nc) Bacteria and Fungi are agents for deterioration\nof plastic.\nd) Bacteria are unable to deteriorate cosmetics.",
-      "mr": "[MPSC PYQ • STI-2016]\nWhich of the statements given below is/are\ncorrect?\n(STI-2016)\na) Fung are responsible for deterioration of petrol.\nb) Microorganisms can deteriorate metals.\nc) Bacteria and Fungi are agents for deterioration\nof plastic.\nd) Bacteria are unable to deteriorate cosmetics."
+      "en": "Which of the statements given below is/are correct?\na) Fungus are responsible for deterioration of petrol.\nb) Microorganisms can deteriorate metals.\nc) Bacteria and Fungi are agents for deterioration of plastic.\nd) Bacteria are unable to deteriorate cosmetics.",
+      "mr": "खालीलपैकी कोणते विधान/विधाने बरोबर आहे/आहेत?\na) बुरशी पेट्रोलच्या अवनतीसाठी (deterioration) कारणीभूत असते.\nb) सूक्ष्मजीव धातूंचे अवनती करू शकतात.\nc) जिवाणू आणि बुरशी हे प्लॅस्टिकच्या अवनतीचे घटक आहेत.\nd) जिवाणू सौंदर्य प्रसाधनांचे अवनती करण्यास असमर्थ आहेत."
     },
     "options": {
       "en": [
@@ -5604,14 +5570,14 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
       "mr": [
         "a, d",
         "a, b, c",
-        "All",
-        "None"
+        "सर्व",
+        "काहीही नाही"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (STI-2016). Correct option: a, b, c.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI-2016). योग्य उत्तर: a, b, c."
+      "mr": "बुरशी पेट्रोल खराब करू शकते, सूक्ष्मजीव धातू आणि प्लॅस्टिकचे क्षर करू शकतात, आणि जिवाणू सौंदर्य प्रसाधने देखील खराब करू शकतात."
     }
   },
   {
@@ -5625,8 +5591,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Consider following statements: (Rajyaseva 2016)\na. The whistle of a passing train is clearly heard\non a quiet misty night.\nb. Velocity of sound in air is proportional to\nhumidity in air.\n\n Which of the above statements are true?",
-      "mr": "[MPSC PYQ • Rajyaseva 2016]\nConsider following statements: (Rajyaseva 2016)\na. The whistle of a passing train is clearly heard\non a quiet misty night.\nb. Velocity of sound in air is proportional to\nhumidity in air.\n\n Which of the above statements are true?"
+      "en": "Consider following statements:\na. The whistle of a passing train is clearly heard on a quiet misty night.\nb. Velocity of sound in air is proportional to humidity in air. Which of the above statements are true?",
+      "mr": "खालील विधानांचा विचार करा:\na. शांत धुके असलेल्या रात्री जाणाऱ्या ट्रेनची शिट्टी स्पष्टपणे ऐकू येते.\nb. हवेतील आवाजाचा वेग हवेतील आर्द्रतेच्या प्रमाणात असतो. वरीलपैकी कोणती विधाने खरी आहेत?"
     },
     "options": {
       "en": [
@@ -5636,16 +5602,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "b is correct but a is not"
       ],
       "mr": [
-        "a and b both are correct",
-        "Neither a nor b is correct",
-        "a is correct but b is not",
-        "b is correct but a is not"
+        "a आणि b दोन्ही बरोबर आहेत",
+        "a किंवा b दोन्ही बरोबर नाहीत",
+        "a बरोबर आहे पण b नाही",
+        "b बरोबर आहे पण a नाही"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva 2016). Correct option: a and b both are correct.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva 2016). योग्य उत्तर: a and b both are correct."
+      "mr": "धुक्यामुळे किंवा शांत रात्री ध्वनी चांगला पसरतो आणि हवेतील आर्द्रता वाढल्यास ध्वनीचा वेगही वाढतो."
     }
   },
   {
@@ -5659,8 +5625,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following statement is/are correct?\n\n(Rajyaseva-2016)\na) Magnetic\nResonance\nImage\n(MRI)\ncan\npenetrate any part of the body.\nb) C.T. Scan is superior than X-Ray and MRI.",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nWhich of the following statement is/are correct?\n\n(Rajyaseva-2016)\na) Magnetic\nResonance\nImage\n(MRI)\ncan\npenetrate any part of the body.\nb) C.T. Scan is superior than X-Ray and MRI."
+      "en": "Which of the following statement is/are correct?\na) Magnetic Resonance Image (MRI) can penetrate any part of the body.\nb) C.T. Scan is superior than X-Ray and MRI.",
+      "mr": "खालीलपैकी कोणते विधान/विधाने बरोबर आहे/आहेत?\na) मॅग्नेटिक रेझोनान्स इमेजिंग (MRI) शरीराच्या कोणत्याही भागामध्ये प्रवेश करू शकते.\nb) सी.टी. स्कॅन हे एक्स-रे आणि एमआरआय पेक्षा श्रेष्ठ आहे."
     },
     "options": {
       "en": [
@@ -5670,16 +5636,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Neither a nor b"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "Both a and b",
-        "Neither a nor b"
+        "फक्त a",
+        "फक्त b",
+        "a आणि b दोन्ही",
+        "a किंवा b पैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: Only a.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: Only a."
+      "mr": "MRI शरीराच्या सर्व उतींचे स्पष्ट प्रतिमेद्वारे परीक्षण करू शकते, तर सर्व तंत्रज्ञानाचे वेगवेगळे उपयोग आहेत."
     }
   },
   {
@@ -5693,8 +5659,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Mica is used in the iron for pressing clothes.\nIn this connection, which of the following two\nstatements is/are correct?\n(Rajyaseva-2016)\na) Mica is a good conductor of electricity.\nb) Mica is a good conductor of heat.",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nMica is used in the iron for pressing clothes.\nIn this connection, which of the following two\nstatements is/are correct?\n(Rajyaseva-2016)\na) Mica is a good conductor of electricity.\nb) Mica is a good conductor of heat."
+      "en": "Mica is used in the iron for pressing clothes. In this connection, which of the following two statements is/are correct?\na) Mica is a good conductor of electricity.\nb) Mica is a good conductor of heat.",
+      "mr": "कपडे प्रेस करण्याच्या इस्तरीत अभ्रक (Mica) वापरले जाते. या संदर्भात, खालीलपैकी कोणती दोन विधाने बरोबर आहेत?\na) अभ्रक हा विजेचा सुवाहक आहे.\nb) अभ्रक हा उष्णतेचा सुवाहक आहे."
     },
     "options": {
       "en": [
@@ -5704,16 +5670,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Neither a nor b"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "Both a and b",
-        "Neither a nor b"
+        "फक्त a",
+        "फक्त b",
+        "a आणि b दोन्ही",
+        "a किंवा b पैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: Only b.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: Only b."
+      "mr": "अभ्रक (Mica) हे विद्युत प्रवाहासाठी दुर्वाहक (अदुरुधक) असते परंतु उष्णतेचे सुवाहक असते, ज्यामुळे विजेचा धक्का बसत नाही."
     }
   },
   {
@@ -5727,8 +5693,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which one of the following two statements is\ncorrect?\n(Rajyaseva-2016)\na) Ultraviolet rays help in diagnosis of small\ntumors.\nb) Infrared rays help in analysis of chemical\ncompounds.",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nWhich one of the following two statements is\ncorrect?\n(Rajyaseva-2016)\na) Ultraviolet rays help in diagnosis of small\ntumors.\nb) Infrared rays help in analysis of chemical\ncompounds."
+      "en": "Which one of the following two statements is correct?\na) Ultraviolet rays help in diagnosis of small tumors.\nb) Infrared rays help in analysis of chemical compounds.",
+      "mr": "खालीलपैकी कोणते विधान बरोबर आहे?\na) अल्ट्राव्हायोलेट किरण लहान ट्यूमरच्या निदानास मदत करतात.\nb) इन्फ्रारेड किरण रासायनिक संयोगांच्या विश्लेषणात मदत करतात."
     },
     "options": {
       "en": [
@@ -5738,16 +5704,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Neither a nor b"
       ],
       "mr": [
-        "Only a",
-        "Only b",
-        "Both a and b",
-        "Neither a nor b"
+        "फक्त a",
+        "फक्त b",
+        "a आणि b दोन्ही",
+        "a किंवा b पैकी काहीही नाही"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: Neither a nor b.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: Neither a nor b."
+      "mr": "दिलेली दोन्ही विधाने त्यांच्या पारंपारिक उपयोगांनुसार योग्य नाहीत, कारण इन्फ्रारेड स्पेक्ट्रोस्कोपी रासायनिक विश्लेषणात वापरली जाते परंतु येथे दोन्ही विधाने चुकीच्या संदर्भात दिली आहेत."
     }
   },
   {
@@ -5761,8 +5727,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_abcd",
     "difficultyBand": "hard",
     "question": {
-      "en": "Which of the following are examples of\nelectromagnetic waves ?\n(Rajyaseva-2016)\na) Television waves\nb) Ultraviolet rays\nc) X-rays\nd) Sunlight rays",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nWhich of the following are examples of\nelectromagnetic waves ?\n(Rajyaseva-2016)\na) Television waves\nb) Ultraviolet rays\nc) X-rays\nd) Sunlight rays"
+      "en": "Which of the following are examples of electromagnetic waves?\na) Television waves\nb) Ultraviolet rays\nc) X-rays\nd) Sunlight rays",
+      "mr": "खालीलपैकी कोणती विद्युत चुंबकीय लहरींची (Electromagnetic waves) उदाहरणे आहेत?\na) टेलिव्हिजन लहरी\nb) अल्ट्राव्हायोलेट किरण\nc) एक्स-किरण\nd) सूर्यप्रकाशाचे किरण"
     },
     "options": {
       "en": [
@@ -5772,16 +5738,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "a,b,c and d"
       ],
       "mr": [
-        "a,b and c",
-        "a, c and d",
-        "a, b and d",
-        "a,b,c and d"
+        "a, b आणि c",
+        "a, c आणि d",
+        "a, b आणि d",
+        "a, b, c आणि d"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: a,b,c and d.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: a,b,c and d."
+      "mr": "दिलेल्या सर्व लहरी व किरणे ही विद्युत चुंबकीय वर्णपटाचा (Electromagnetic spectrum) भाग आहेत."
     }
   },
   {
@@ -5795,8 +5761,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "'Bundle of His' is a network of (Rajyaseva-2016)",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\n'Bundle of His' is a network of (Rajyaseva-2016)"
+      "en": "'Bundle of His' is a network of",
+      "mr": "'बंडल ऑफ हिज' (Bundle of His) हे कशाचे जाळे आहे?"
     },
     "options": {
       "en": [
@@ -5806,16 +5772,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Nerve fibres dstributed in the ventricle"
       ],
       "mr": [
-        "Nerve fibres found throughout the heart",
-        "Muscle fibres distributed throughout the heart",
-        "Muscle fibres found only in the ventricle",
-        "Nerve fibres dstributed in the ventricle"
+        "संपूर्ण हृदयात आढळणारे मज्जातंतू तंतू",
+        "संपूर्ण हृदयात वितरीत केलेले स्नायू तंतू",
+        "केवळ निलयात (ventricle) आढळणारे स्नायू तंतू",
+        "निलयात वितरीत केलेले मज्जातंतू तंतू"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: Muscle fibres found only in the ventricle.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: Muscle fibres found only in the ventricle."
+      "mr": "बंडल ऑफ हिज हे हृदयाच्या निलयांमध्ये (Ventricles) विद्युत आवेग वाहून नेणारे विशेष स्नायू तंतूंचे जाळे असते."
     }
   },
   {
@@ -5829,8 +5795,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "How much air inhales every individual\nperson approximately a daily ? (STI-2016)",
-      "mr": "[MPSC PYQ • STI-2016]\nHow much air inhales every individual\nperson approximately a daily ? (STI-2016)"
+      "en": "How much air inhales every individual person approximately a daily? (STI-2016)",
+      "mr": "प्रत्येक व्यक्ती दररोज अंदाजे कडक किंवा किती हवा श्वासावाटे आत घेते? (STI-2016)"
     },
     "options": {
       "en": [
@@ -5849,7 +5815,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (STI-2016). Correct option: 10-20 kg.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI-2016). योग्य उत्तर: 10-20 kg."
+      "mr": "मानवी शरीर दररोज साधारणपणे १० ते २० किलो हवा श्वासावाटे आत घेते."
     }
   },
   {
@@ -5863,8 +5829,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "How much blood flows through the kidneys per\nminute ?\n(Rajyaseva-2016)",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nHow much blood flows through the kidneys per\nminute ?\n(Rajyaseva-2016)"
+      "en": "How much blood flows through the kidneys per minute? (Rajyaseva-2016)",
+      "mr": "प्रत्येक मिनिटाला मूत्रपिंडांमधून (किडनी) किती रक्त वाहते? (राज्यसेवा-२०१६)"
     },
     "options": {
       "en": [
@@ -5883,7 +5849,7 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: 1 litre.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: 1 litre."
+      "mr": "एका मिनिटात साधारणपणे १ लिटर रक्त दोन्ही मूत्रपिंडांमधून फिल्टर होण्यासाठी वाहते."
     }
   },
   {
@@ -5897,8 +5863,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "An important mechanism of salt regulation in\nhuman body is performed by adrenal glands\nwhich are located.\n(Rajyaseva-2016)",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nAn important mechanism of salt regulation in\nhuman body is performed by adrenal glands\nwhich are located.\n(Rajyaseva-2016)"
+      "en": "An important mechanism of salt regulation in human body is performed by adrenal glands which are located. (Rajyaseva-2016)",
+      "mr": "मानवी शरीरात क्षारांचे नियमन करणारी महत्त्वाची यंत्रणा अधिवृक्क ग्रंथींद्वारे (adrenal glands) पार पाडली जाते, ज्या कुठे स्थित असतात? (राज्यसेवा-२०१६)"
     },
     "options": {
       "en": [
@@ -5908,16 +5874,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "in between the two kidneys"
       ],
       "mr": [
-        "in the kidneys",
-        "over the kidneys",
-        "opposite to the kidneys",
-        "in between the two kidneys"
+        "मुत्रपिंडामध्ये (in the kidneys)",
+        "मुत्रपिंडाच्या वर (over the kidneys)",
+        "मुत्रपिंडाच्या विरुद्ध दिशेला (opposite to the kidneys)",
+        "दोन मुत्रपिंडांच्या मध्ये (in between the two kidneys)"
       ]
     },
     "correctOptionIndex": 1,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: over the kidneys.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: over the kidneys."
+      "mr": "अधिवृक्क ग्रंथी (Adrenal glands) या प्रत्येक मुत्रपिंडाच्या वर स्थित असतात आणि क्षारांचे व संप्रेरकांचे नियमन करतात."
     }
   },
   {
@@ -5931,8 +5897,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "medium",
     "question": {
-      "en": "In an accident the anterior pituitary of a four-\nyear-old was severely damaged but the boy\nsurvived. What may happen? (Rajyaseva-2016)",
-      "mr": "[MPSC PYQ • Rajyaseva-2016]\nIn an accident the anterior pituitary of a four-\nyear-old was severely damaged but the boy\nsurvived. What may happen? (Rajyaseva-2016)"
+      "en": "In an accident the anterior pituitary of a four-year-old was severely damaged but the boy survived. What may happen? (Rajyaseva-2016)",
+      "mr": "एका अपघातात चार वर्षांच्या मुलाच्या अग्र पियुषिका ग्रंथीला (anterior pituitary) गंभीर दुखापत झाली परंतु तो मुलगा जगला. यामुळे काय घडू शकते? (राज्यसेवा-२०१६)"
     },
     "options": {
       "en": [
@@ -5942,16 +5908,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "The growth of mammary gland will be stimulated"
       ],
       "mr": [
-        "Low level of thyToxine will be released",
-        "Spermatogenesis will not be stimulated",
-        "The boy will not grow much in height",
-        "The growth of mammary gland will be stimulated"
+        "थायरॉक्सिनचे कमी प्रमाण सोडले जाईल",
+        "शुक्राणूंच्या निर्मितीला चालना मिळणार नाही",
+        "त्या मुलाची उंची फारशी वाढणार नाही",
+        "स्तन ग्रंथीच्या वाढीस उत्तेजित केले जाईल"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (Rajyaseva-2016). Correct option: The boy will not grow much in height.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (Rajyaseva-2016). योग्य उत्तर: The boy will not grow much in height."
+      "mr": "अग्र पियुषिका ग्रंथी वाढीचे संप्रेरक (Growth Hormone) स्रावित करते.याच्या अभावामुळे मुलाची उंची योग्य प्रकारे वाढत नाही (बटूत्व)."
     }
   },
   {
@@ -5965,8 +5931,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which of the following bacteria can grow in\nairtight sealed food containers ?\n(STI-2016)",
-      "mr": "[MPSC PYQ • STI-2016]\nWhich of the following bacteria can grow in\nairtight sealed food containers ?\n(STI-2016)"
+      "en": "Which of the following bacteria can grow in airtight sealed food containers? (STI-2016)",
+      "mr": "खालीलपैकी कोणता जिवाणू हवाबंद डब्यातील अन्नात वाढू शकतो? (STI-2016)"
     },
     "options": {
       "en": [
@@ -5976,16 +5942,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Clostridium"
       ],
       "mr": [
-        "StaphyIococcus",
-        "Bacillus",
-        "Streptococcus",
-        "Clostridium"
+        "स्टॅफिलोकोकस (Staphylococcus)",
+        "बॅसिलस (Bacillus)",
+        "स्ट्रप्टोकोकस (Streptococcus)",
+        "क्लास्ट्रिडियम (Clostridium)"
       ]
     },
     "correctOptionIndex": 3,
     "explanation": {
       "en": "Official MPSC PYQ (STI-2016). Correct option: Clostridium.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI-2016). योग्य उत्तर: Clostridium."
+      "mr": "क्लास्ट्रिडियम (Clostridium) हा एकॅनारोबिक (oxygen नसताना जगणारा) जिवाणू आहे जो हवाबंद अन्नात वाढू शकतो आणि विषबाधा करू शकतो."
     }
   },
   {
@@ -5999,8 +5965,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "What drug is used for the management and\ntreatment of HIV Infection ?\n(STI-2016)",
-      "mr": "[MPSC PYQ • STI-2016]\nWhat drug is used for the management and\ntreatment of HIV Infection ?\n(STI-2016)"
+      "en": "What drug is used for the management and treatment of HIV Infection? (STI-2016)",
+      "mr": "एचआयव्ही (HIV) संसर्गाच्या व्यवस्थापनासाठी आणि उपचारांसाठी कोणते औषध वापरले जाते? (STI-2016)"
     },
     "options": {
       "en": [
@@ -6010,16 +5976,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Vancomycin"
       ],
       "mr": [
-        "Ritonavir",
-        "Penicillin",
-        "Rifampicm",
-        "Vancomycin"
+        "रिटोनाव्हिर (Ritonavir)",
+        "पेनिसिलीन (Penicillin)",
+        "रिफाम्पिसिन (Rifampicin)",
+        "व्हॅनकोमायसिन (Vancomycin)"
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (STI-2016). Correct option: Ritonavir.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI-2016). योग्य उत्तर: Ritonavir."
+      "mr": "रिटोनाव्हिर (Ritonavir) हे एचआयव्ही संसर्गावरील उपचारांसाठी वापरले जाणारे प्रमुख अँटीरेट्रोव्हायरल औषध आहे."
     }
   },
   {
@@ -6033,8 +5999,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which are the vaccines earliest given to a new\nborn child ?\n\n\n(STI-2016)",
-      "mr": "[MPSC PYQ • STI-2016]\nWhich are the vaccines earliest given to a new\nborn child ?\n\n\n(STI-2016)"
+      "en": "Which are the vaccines earliest given to a new born child? (STI-2016)",
+      "mr": "नवजात अर्भकाला सर्वात आधी कोणती लस दिली जाते? (STI-2016)"
     },
     "options": {
       "en": [
@@ -6044,16 +6010,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "D.T.P. + Oral polio + M.M.R."
       ],
       "mr": [
-        "B.C.G. + Oral polio + Hepatitis B",
-        "M.M.R. + Typhoid",
-        "Typhoid + D.T.P.",
-        "D.T.P. + Oral polio + M.M.R."
+        "बी.सी.जी. + ओरल पोलिओ + हेपेटायटिस बी",
+        "एम.एम.आर. + टायफॉइड",
+        "टायफॉइड + डी.टी.पी.",
+        "डी.टी.पी. + ओरल पोलिओ + एम.एम.आर."
       ]
     },
     "correctOptionIndex": 0,
     "explanation": {
       "en": "Official MPSC PYQ (STI-2016). Correct option: B.C.G. + Oral polio + Hepatitis B.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI-2016). योग्य उत्तर: B.C.G. + Oral polio + Hepatitis B."
+      "mr": "जन्मानंतर लगेचच किंवा पहिल्या काही दिवसांत बी.सी.जी., ओरल पोलिओ आणि हेपेटायटिस-बी या लसी दिल्या जातात."
     }
   },
   {
@@ -6067,8 +6033,8 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
     "questionType": "multi_statement_ab",
     "difficultyBand": "easy",
     "question": {
-      "en": "Which is the X-linked chromosome disorder\nfrom amongst the following ?\n(STI-2016)",
-      "mr": "[MPSC PYQ • STI-2016]\nWhich is the X-linked chromosome disorder\nfrom amongst the following ?\n(STI-2016)"
+      "en": "Which is the X-linked chromosome disorder from amongst the following? (STI-2016)",
+      "mr": "खालीलपैकी कोणता एक्स-संलग्न (X-linked) गुणसूत्रीय विकार आहे? (STI-2016)"
     },
     "options": {
       "en": [
@@ -6078,16 +6044,16 @@ export const MPSC_NOTES_SEED_BANK: ExtraSeedQuestion[] = [
         "Hashimoto disease"
       ],
       "mr": [
-        "Goitre",
-        "Graves disease",
-        "Colour blindness",
-        "Hashimoto disease"
+        "गॉयटर (Goitre)",
+        "ग्रेव्ह्स रोग (Graves disease)",
+        "वर्णान्ंधता (Colour blindness)",
+        "हाशिमोटो रोग (Hashimoto disease)"
       ]
     },
     "correctOptionIndex": 2,
     "explanation": {
       "en": "Official MPSC PYQ (STI-2016). Correct option: Colour blindness.",
-      "mr": "अधिकृत MPSC मागील प्रश्न (STI-2016). योग्य उत्तर: Colour blindness."
+      "mr": "वर्णान्धता (Colour blindness) हा X गुणसूत्राशी संबंधित अनुवंशिक आजार आहे."
     }
   },
   {

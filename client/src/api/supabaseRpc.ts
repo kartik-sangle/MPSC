@@ -35,7 +35,7 @@ export interface SupabaseBridgeDeps {
       title: string;
       marathiTitle: string;
       subtitle: string;
-      requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva';
+      requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva' | 'tech_prelims';
       requiredPrelimsLabel: string;
     }
   >;
@@ -365,6 +365,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       const unlockedByLength: Record<number, boolean> = {
         25: false,
         50: false,
+        80: false,
         100: false,
         150: false,
       };
@@ -395,6 +396,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       group_c_mains: buildHubEntry('group_c_mains'),
       group_b_mains: buildHubEntry('group_b_mains'),
       rajya_seva_mains: buildHubEntry('rajya_seva_mains'),
+      tech_mains: buildHubEntry('tech_mains'),
     };
 
     return { tracks, mainsHubStatus };
@@ -505,6 +507,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
           group_c_mains: mainsHubStatus.group_c_mains.unlockedByLength ?? {},
           group_b_mains: mainsHubStatus.group_b_mains.unlockedByLength ?? {},
           rajya_seva_mains: mainsHubStatus.rajya_seva_mains.unlockedByLength ?? {},
+          tech_mains: mainsHubStatus.tech_mains.unlockedByLength ?? {},
         },
       };
     },
@@ -514,8 +517,10 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       testNumber: number;
       questionCount: number;
       forceRegenerate?: boolean;
+      language?: 'en' | 'mr';
     }): Promise<ActiveTestSession> {
       const token = getToken();
+      const lang: 'en' | 'mr' = payload.language === 'en' ? 'en' : 'mr';
       const progress = await callRpc<RpcProgressPayload>('mpsc_rpc_get_progress', {
         p_token: token,
       });
@@ -523,7 +528,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       const track = tracks.find((t) => t.id === payload.trackId);
       if (!track) throw new Error('Invalid exam track.');
 
-      if (track.mainsHub) {
+      if (track.mainsHub && track.id !== 'tech_prelims') {
         const hubStatus = mainsHubStatus[track.mainsHub];
         if (!hubStatus?.unlockedByLength?.[payload.questionCount]) {
           throw new Error(
@@ -563,7 +568,11 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         5,
         Math.round((track.defaultDurationMinutes * payload.questionCount) / track.defaultQuestionCount)
       );
-      const testId = `sb-${progress.user.id}-${payload.trackId}-t${payload.testNumber}-${Date.now()}`;
+      const testId = `sb-${progress.user.id}-${payload.trackId}-t${payload.testNumber}-${lang}-${Date.now()}`;
+      const forceForLangMismatch =
+        Boolean(payload.forceRegenerate) ||
+        (lang === 'mr' &&
+          questions.some((q) => !/[\u0900-\u097F]{4,}/.test(q.question?.mr || '')));
       const saved = await callRpc<{
         testId: string;
         trackId: ExamTrackId;
@@ -582,7 +591,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_duration_minutes: durationMinutes,
         p_source: 'curated_fallback',
         p_questions_json: questions,
-        p_force_regenerate: Boolean(payload.forceRegenerate),
+        p_force_regenerate: forceForLangMismatch,
       });
 
       const tierInfo =

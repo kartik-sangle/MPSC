@@ -2,6 +2,7 @@ export type ExamTrackId =
   | 'group_c'
   | 'group_b'
   | 'rajya_seva'
+  | 'rajya_seva_csat'
   | 'gc_clerk_p1'
   | 'gc_clerk_p2'
   | 'gc_tax_p1'
@@ -27,7 +28,7 @@ export type ExamTrackId =
   | 'gb_sr_p1'
   | 'gb_sr_p2';
 
-export type MainsHubId = 'group_c_mains' | 'group_b_mains' | 'rajya_seva_mains';
+export type MainsHubId = 'group_c_mains' | 'group_b_mains' | 'rajya_seva_mains' | 'tech_mains';
 
 export type DescriptivePaperId =
   | 'Qualifying Marathi'
@@ -47,7 +48,8 @@ export type QuestionArchetype =
   | 'match_the_pairs'
   | 'incorrect_statement_or_pair'
   | 'chronological_or_spatial_order'
-  | 'assertion_reason';
+  | 'assertion_reason'
+  | 'odd_one_out';
 
 export interface BilingualText {
   en: string;
@@ -58,6 +60,7 @@ export interface McqQuestion {
   id: string;
   questionNumber: number;
   subject: string;
+  subSubject?: string;
   topic: string;
   questionType: QuestionArchetype;
   question: BilingualText;
@@ -67,7 +70,14 @@ export interface McqQuestion {
   };
   correctOptionIndex: 0 | 1 | 2 | 3;
   explanation: BilingualText;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  source?: string;
+  sourceFile?: string;
+  sourcePage?: string;
+  verificationStatus?: 'verified_syllabus' | 'needs_verification';
+  mathVerifiedByCode?: boolean;
   groundedWithSearch?: boolean;
+  verifiedBySecondAi?: boolean;
 }
 
 export interface MarkingRule {
@@ -89,6 +99,16 @@ export interface SubjectBreakdownItem {
   maxMarks: number;
 }
 
+export interface TopicBreakdownItem {
+  topic: string;
+  subject: string;
+  total: number;
+  correct: number;
+  incorrect: number;
+  unattempted: number;
+  accuracyPercentage: number;
+}
+
 export interface ScoreResult {
   trackId: ExamTrackId;
   totalQuestions: number;
@@ -106,6 +126,8 @@ export interface ScoreResult {
   passed: boolean;
   passingPercentage: number;
   subjectBreakdown: SubjectBreakdownItem[];
+  topicBreakdown?: TopicBreakdownItem[];
+  weakTopics?: TopicBreakdownItem[];
 }
 
 export interface MainsEvaluationResult {
@@ -157,12 +179,16 @@ export interface TrickCard {
   id: string;
   subjectId: TrickSubjectId;
   subject?: CustomTrickSubjectLabel;
+  topic?: BilingualText;
   title: BilingualText;
   tags: string[];
+  concept?: BilingualText;
   trick: BilingualText;
   example: BilingualText;
   howMpscAsks: BilingualText;
   trapAlert: BilingualText;
+  verificationStatus?: 'verified' | 'needs_review';
+  verificationNote?: BilingualText;
   source?: 'offline_bank' | 'gemini' | 'curated_fallback' | 'pdf_import';
   createdAt?: string;
 }

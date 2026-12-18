@@ -3,15 +3,18 @@ import {
   ArrowLeft,
   Award,
   CheckCircle2,
+  Flag,
   Languages,
   MinusCircle,
   Sparkles,
   Target,
+  TrendingDown,
   XCircle,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { I18N, TO_DEVANAGARI_DIGITS } from '../i18n/translations';
-import type { AttemptResult } from '../types';
+import { ReportQuestionModal } from './ReportQuestionModal';
+import type { AttemptResult, ReviewQuestion } from '../types';
 
 interface ResultScreenProps {
   result: AttemptResult;
@@ -28,6 +31,7 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
   const isMr = language === 'mr';
 
   const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [reportingQuestion, setReportingQuestion] = useState<ReviewQuestion | null>(null);
 
   const { score } = result;
 
@@ -43,7 +47,7 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
   };
 
   return (
-    <main className="pb-mobile-safe mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <main className="pb-mobile-safe mx-auto w-full max-w-7xl space-y-6 overflow-x-clip px-4 py-6 sm:px-6">
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
@@ -261,6 +265,51 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
         </div>
       </section>
 
+      {/* Weak Topics Focus Section */}
+      {score.weakTopics && score.weakTopics.length > 0 && (
+        <section
+          data-testid="weak-topics-card"
+          className="paper-card rounded-xl border-[#EA5455]/35 p-5 sm:p-6"
+        >
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#EA5455]/12 text-[#EA5455] dark:bg-[#C84B31]/20 dark:text-[#FDBA74]">
+              <TrendingDown className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className={`text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] sm:text-lg ${isMr ? 'font-marathi' : 'font-display'}`}>
+                {isMr ? 'सुधारणेची गरज असलेले घटक (Weak Topics)' : 'Weak Topics to Focus On'}
+              </h2>
+              <p className={`text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+                {isMr
+                  ? 'ज्या घटकांमध्ये अचूकता ६०% पेक्षा कमी किंवा नकारात्मक गुण गेले आहेत:'
+                  : 'Topics with wrong answers or < 60% accuracy in this attempt:'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {score.weakTopics.map((wt) => (
+              <div
+                key={`${wt.subject}::${wt.topic}`}
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#EA5455]/30 bg-[#EA5455]/6 px-3.5 py-2.5 text-xs dark:border-[#C84B31]/35 dark:bg-[#C84B31]/12"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                    {wt.topic}
+                  </div>
+                  <div className="truncate text-[11px] text-[#57534E] dark:text-[#A89F91]">
+                    {wt.subject} • {wt.incorrect} wrong / {wt.total} Qs
+                  </div>
+                </div>
+                <span className="font-mono-tabular shrink-0 rounded bg-white px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:bg-[#161616] dark:text-[#FDBA74]">
+                  {wt.accuracyPercentage}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Filterable Answer Key & Detailed Explanations */}
       <section className="paper-card rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DCCF] pb-4 dark:border-[#333333]">
@@ -314,7 +363,7 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
                 className="rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/55 p-5 dark:border-[#333333] dark:bg-[#161616]/55"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono-tabular rounded border border-[#001A38] bg-[#002B5B] px-2.5 py-0.5 text-xs font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA]">
                       Q.{q.questionNumber}
                     </span>
@@ -322,26 +371,47 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
                       {q.subject}
                     </span>
                     <span className="text-xs text-[#57534E] dark:text-[#A89F91]">{q.topic}</span>
+                    {q.verificationStatus === 'needs_verification' && (
+                      <span className="rounded border border-[#D97706]/45 bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E] dark:border-[#D97706]/50 dark:bg-[#78350F]/35 dark:text-[#FDE68A]">
+                        {isMr ? 'पडताळणी आवश्यक' : 'Needs Verification'}
+                      </span>
+                    )}
+                    {(q.sourceFile || q.source) && (
+                      <span className="max-w-full break-words rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2 py-0.5 text-[10px] text-[#57534E] dark:border-[#333333] dark:bg-[#222222] dark:text-[#A89F91]">
+                        {q.sourceFile ? `${q.sourceFile}${q.sourcePage ? ` (${q.sourcePage})` : ''}` : q.source}
+                      </span>
+                    )}
                   </div>
 
-                  {q.status === 'correct' && (
-                    <span className="font-mono-tabular inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2.5 py-0.5 text-xs font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7]">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {t.correct} (+{score.marksPerCorrect.toFixed(2)})
-                    </span>
-                  )}
-                  {q.status === 'incorrect' && (
-                    <span className="font-mono-tabular inline-flex items-center gap-1 rounded border border-[#EA5455]/40 bg-[#EA5455]/10 px-2.5 py-0.5 text-xs font-bold text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/20 dark:text-[#C84B31]">
-                      <XCircle className="h-3.5 w-3.5" />
-                      {t.incorrect} (-{score.negativeMarksPerIncorrect.toFixed(2)})
-                    </span>
-                  )}
-                  {q.status === 'unattempted' && (
-                    <span className="font-mono-tabular inline-flex items-center gap-1 rounded border border-[#E4DCCF] bg-white px-2.5 py-0.5 text-xs font-bold text-[#57534E] dark:border-[#333333] dark:bg-[#222222] dark:text-[#A89F91]">
-                      <MinusCircle className="h-3.5 w-3.5" />
-                      {t.unattempted} (0.00)
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {q.status === 'correct' && (
+                      <span className="font-mono-tabular inline-flex items-center gap-1 rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2.5 py-0.5 text-xs font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7]">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {t.correct} (+{score.marksPerCorrect.toFixed(2)})
+                      </span>
+                    )}
+                    {q.status === 'incorrect' && (
+                      <span className="font-mono-tabular inline-flex items-center gap-1 rounded border border-[#EA5455]/40 bg-[#EA5455]/10 px-2.5 py-0.5 text-xs font-bold text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/20 dark:text-[#C84B31]">
+                        <XCircle className="h-3.5 w-3.5" />
+                        {t.incorrect} (-{score.negativeMarksPerIncorrect.toFixed(2)})
+                      </span>
+                    )}
+                    {q.status === 'unattempted' && (
+                      <span className="font-mono-tabular inline-flex items-center gap-1 rounded border border-[#E4DCCF] bg-white px-2.5 py-0.5 text-xs font-bold text-[#57534E] dark:border-[#333333] dark:bg-[#222222] dark:text-[#A89F91]">
+                        <MinusCircle className="h-3.5 w-3.5" />
+                        {t.unattempted} (0.00)
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      data-testid={`report-review-q-${q.questionNumber}`}
+                      onClick={() => setReportingQuestion(q)}
+                      className="threeui-tideform-btn inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold text-[#57534E] hover:text-[#EA5455] dark:text-[#A89F91]"
+                    >
+                      <Flag className="h-3 w-3" />
+                      <span>{isMr ? 'चुकीचा प्रश्न नोंदवा' : 'Report'}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div
@@ -401,12 +471,27 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
                     {t.explanationLabel}
                   </span>
                   {q.explanation[language]}
+                  {(q.source || q.difficulty) && (
+                    <div className="mt-2 flex flex-wrap gap-2 border-t border-[#E4DCCF]/70 pt-2 text-[11px] text-[#57534E] dark:border-[#333333] dark:text-[#A89F91]">
+                      {q.difficulty && <span>Difficulty: {q.difficulty}</span>}
+                      {q.source && <span>Source: {q.source}</span>}
+                    </div>
+                  )}
                 </div>
               </article>
             ))
           )}
         </div>
       </section>
+
+      <ReportQuestionModal
+        open={Boolean(reportingQuestion)}
+        onClose={() => setReportingQuestion(null)}
+        question={reportingQuestion}
+        mockTestId={result.testId}
+        attemptId={result.attemptId}
+        trackId={result.trackId}
+      />
     </main>
   );
 }

@@ -120,7 +120,9 @@ export function AuthPage() {
           </div>
 
           <div className="mt-8 flex items-center justify-between border-t border-white/15 pt-4 text-xs opacity-85">
-            <span className="font-mono-tabular">+91 Private Access • Mobile + Password</span>
+            <span className={isMr ? 'font-marathi' : 'font-mono-tabular'}>
+              {isMr ? '+९१ खाजगी प्रवेश • मोबाईल + पासवर्ड' : '+91 Private Access • Mobile + Password'}
+            </span>
             <button
               type="button"
               onClick={toggleLanguage}
@@ -248,7 +250,7 @@ export function AuthPage() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={isMr ? 'तुमचा पासवर्ड प्रविष्ट करा' : 'Enter your password'}
                   data-testid="input-password"
                   className="w-full rounded-lg border border-[#E4DCCF] bg-[#F9F5EB]/50 py-2.5 pl-10 pr-10 text-sm text-[#002B5B] outline-none transition focus:border-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] dark:focus:border-[#C84B31]"
                 />

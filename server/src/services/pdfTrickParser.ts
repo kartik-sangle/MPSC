@@ -173,7 +173,6 @@ function defaultTrapAlert(subject: CustomTrickSubjectLabel): { mr: string; en: s
 }
 
 function summarizeEnglishFromLine(mrText: string, subject: CustomTrickSubjectLabel): string {
-  // Keep readable Roman/English keywords/numbers alongside concise English framing when PDF text is purely Marathi
   const hasLatin = /[A-Za-z]{3,}/.test(mrText);
   const lbl = SUBJECT_BILINGUAL_LABEL[subject].en;
   if (hasLatin) {
@@ -182,7 +181,7 @@ function summarizeEnglishFromLine(mrText: string, subject: CustomTrickSubjectLab
   }
   const numbers = Array.from(new Set(mrText.match(/(?:१९|२०|१८)?[०-९0-9]+%?/g) ?? [])).slice(0, 8);
   const keyTag = numbers.length > 0 ? ` (Key figures: ${numbers.join(', ')})` : '';
-  return `${lbl} high-yield PDF note/shortcut${keyTag}:\n${mrText.slice(0, 400)}`;
+  return `[Offline Marathi PDF Note — ${lbl}${keyTag}] Please review or re-import with AI enabled for full English translation.`;
 }
 
 /**

@@ -65,7 +65,7 @@ export function BottomNav({
     <nav
       aria-label="Mobile Bottom Navigation"
       data-testid="mobile-bottom-nav"
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#E4DCCF] bg-[#F9F5EB]/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-[#333333] dark:bg-[#161616]/96 sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-[60] w-full overflow-x-clip border-t border-[#E4DCCF] bg-[#F9F5EB]/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-[#333333] dark:bg-[#161616]/96 md:hidden"
     >
       <div className="mx-auto grid h-16 max-w-md grid-cols-5 px-1.5">
         {items.map((item) => {
@@ -79,7 +79,7 @@ export function BottomNav({
               onClick={item.onClick}
               className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition active:scale-[0.96] ${
                 active
-                  ? 'text-[#EA5455] dark:text-[#C84B31]'
+                  ? 'text-[#EA5455] dark:text-[#FDBA74]'
                   : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
               }`}
             >
@@ -93,7 +93,7 @@ export function BottomNav({
                 <Icon className="h-4 w-4" />
               </span>
               <span
-                className={`text-[11px] leading-none ${
+                className={`text-[11px] leading-snug ${
                   active ? 'font-bold' : 'font-medium'
                 } ${isMr ? 'font-marathi' : ''}`}
               >

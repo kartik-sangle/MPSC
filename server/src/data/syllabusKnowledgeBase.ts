@@ -23,6 +23,7 @@ export const PRELIMS_TO_MAINS_HUB: Partial<Record<ExamTrackId, MainsHubId>> = {
   group_c: 'group_c_mains',
   group_b: 'group_b_mains',
   rajya_seva: 'rajya_seva_mains',
+  tech_prelims: 'tech_mains',
 };
 
 export const MAINS_HUB_META: Record<
@@ -32,7 +33,7 @@ export const MAINS_HUB_META: Record<
     title: string;
     marathiTitle: string;
     subtitle: string;
-    requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva';
+    requiredPrelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva' | 'tech_prelims';
     requiredPrelimsLabel: string;
   }
 > = {
@@ -41,7 +42,7 @@ export const MAINS_HUB_META: Record<
     title: 'MPSC Group C Mains Hub',
     marathiTitle: 'MPSC गट-क मुख्य परीक्षा हब',
     subtitle:
-      'MPSC 20 May 2026 Scheme (400 Marks, +2.00 / -0.50): Talathi, Clerk-Typist, Tax Asst., Excise SI, Tech Asst. & AMVI/Technical',
+      'MPSC 20 May 2026 Scheme (400 Marks, +2.00 / -0.50): Talathi, Clerk-Typist, Tax Asst., Excise SI & Tech Asst.',
     requiredPrelimsTrackId: 'group_c',
     requiredPrelimsLabel: 'Group C Prelims',
   },
@@ -62,6 +63,15 @@ export const MAINS_HUB_META: Record<
       'Qualifying Marathi & English (300 each, 25%) + Essay (250) + GS I–IV (250 each) + Optional (500)',
     requiredPrelimsTrackId: 'rajya_seva',
     requiredPrelimsLabel: 'Rajya Seva Prelims',
+  },
+  tech_mains: {
+    id: 'tech_mains',
+    title: 'MPSC Technical Services & AMVI Hub',
+    marathiTitle: 'MPSC तांत्रिक सेवा व AMVI हब',
+    subtitle:
+      'Technical Prelims (Open) → Civil, Mech/Elec, Agri, Forest & AMVI Mains (300 Marks, +2.00 / -0.50)',
+    requiredPrelimsTrackId: 'tech_prelims',
+    requiredPrelimsLabel: 'Technical Prelims',
   },
 };
 
@@ -209,11 +219,19 @@ export const DIFFICULTY_TIERS: DifficultyTierInfo[] =
     trapDensity: t.trap_density,
   }));
 
+function formatPenalty(n: number): string {
+  return Math.round(n * 1000) % 10 !== 0 ? n.toFixed(3) : n.toFixed(2);
+}
+
 function convertRawTrack(raw: RawTrack): TrackMetadata {
   const negText =
     raw.negative_marks_per_incorrect === 0
       ? '0.00 (No Negative Marking)'
-      : `-${raw.negative_marks_per_incorrect.toFixed(2)} Negative Marking`;
+      : `-${formatPenalty(raw.negative_marks_per_incorrect)} Negative Marking`;
+  const passLabel =
+    raw.id === 'rajya_seva_csat'
+      ? `Qualifying >= ${raw.passing_percentage}% (66/200)`
+      : `Practice Bar >= ${raw.passing_percentage}%`;
 
   return {
     id: raw.id,
@@ -235,7 +253,7 @@ function convertRawTrack(raw: RawTrack): TrackMetadata {
       raw.default_question_count * raw.marks_per_correct
     } Marks | ${raw.default_duration_minutes} Minutes | +${raw.marks_per_correct.toFixed(
       2
-    )} / ${negText} | Pass >= ${raw.passing_percentage}%`,
+    )} / ${negText} | ${passLabel}`,
     subjects: raw.subjects.map((s) => ({
       subject: s.subject,
       marathiName: s.marathi_name,

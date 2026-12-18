@@ -63,22 +63,28 @@ interface DashboardProps {
   mainsHubStatus: MainsHubStatusMap | null;
   selectedTrackId: ExamTrackId;
   onSelectTrack: (trackId: ExamTrackId) => void;
-  questionCount: 25 | 50 | 100 | 150;
-  onChangeQuestionCount: (count: 25 | 50 | 100 | 150) => void;
+  questionCount: 25 | 50 | 80 | 100 | 150;
+  onChangeQuestionCount: (count: 25 | 50 | 80 | 100 | 150) => void;
   onStartTest: (trackId: ExamTrackId, testNumber: number, forceRegenerate?: boolean) => void;
   onViewAttempt: (attemptId: number) => void;
   onOpenPyqAnalyzer: () => void;
   onOpenTricks: () => void;
   onOpenMaps?: () => void;
   onOpenCharts?: () => void;
+  onOpenCustomBuilder?: () => void;
   onSyncProgress?: () => void;
   syncingProgress?: boolean;
   startingTestKey: string | null;
   error: string | null;
 }
 
-const PRELIMS_IDS: ExamTrackId[] = ['group_c', 'group_b', 'rajya_seva'];
-const MAINS_HUB_ORDER: MainsHubId[] = ['group_c_mains', 'group_b_mains', 'rajya_seva_mains'];
+const PRELIMS_IDS: ExamTrackId[] = ['group_c', 'group_b', 'rajya_seva', 'rajya_seva_csat'];
+const MAINS_HUB_ORDER: MainsHubId[] = [
+  'group_c_mains',
+  'group_b_mains',
+  'tech_mains',
+  'rajya_seva_mains',
+];
 
 const GROUP_C_POST_ORDER = [
   'talathi_mpsc',
@@ -86,8 +92,9 @@ const GROUP_C_POST_ORDER = [
   'tax_assistant',
   'excise_industry',
   'technical_assistant',
-  'technical_services',
 ];
+
+const TECH_POST_ORDER = ['technical_services'];
 
 const GROUP_B_POST_ORDER = ['psi', 'sti', 'aso', 'sub_registrar'];
 
@@ -216,6 +223,7 @@ export function Dashboard({
   onOpenTricks,
   onOpenMaps,
   onOpenCharts,
+  onOpenCustomBuilder,
   onSyncProgress,
   syncingProgress = false,
   startingTestKey,
@@ -232,16 +240,21 @@ export function Dashboard({
   const [selectedPostByHub, setSelectedPostByHub] = useState<{
     group_c_mains: string;
     group_b_mains: string;
+    tech_mains: string;
   }>({
     group_c_mains: 'talathi_mpsc',
     group_b_mains: 'psi',
+    tech_mains: 'technical_services',
   });
 
   const trackById = (id: ExamTrackId) => tracks.find((tItem) => tItem.id === id);
 
   // Group Mains objective tracks into ordered Posts per Hub
   const postsByHub = useMemo(() => {
-    const buildPosts = (hubId: 'group_c_mains' | 'group_b_mains', order: string[]): PostGroup[] => {
+    const buildPosts = (
+      hubId: 'group_c_mains' | 'group_b_mains' | 'tech_mains',
+      order: string[]
+    ): PostGroup[] => {
       const hubTracks = tracks.filter((tItem) => tItem.mainsHub === hubId);
       const map = new Map<string, PostGroup>();
       for (const tItem of hubTracks) {
@@ -267,6 +280,7 @@ export function Dashboard({
     return {
       group_c_mains: buildPosts('group_c_mains', GROUP_C_POST_ORDER),
       group_b_mains: buildPosts('group_b_mains', GROUP_B_POST_ORDER),
+      tech_mains: buildPosts('tech_mains', TECH_POST_ORDER),
     };
   }, [tracks]);
 
@@ -276,7 +290,11 @@ export function Dashboard({
       if (!PRELIMS_IDS.includes(selectedTrackId)) {
         onSelectTrack('group_c');
       }
-    } else if (activeMainsHub === 'group_c_mains' || activeMainsHub === 'group_b_mains') {
+    } else if (
+      activeMainsHub === 'group_c_mains' ||
+      activeMainsHub === 'group_b_mains' ||
+      activeMainsHub === 'tech_mains'
+    ) {
       const posts = postsByHub[activeMainsHub];
       const chosenPostId = selectedPostByHub[activeMainsHub];
       const postGroup = posts.find((p) => p.postId === chosenPostId) ?? posts[0];
@@ -288,9 +306,12 @@ export function Dashboard({
 
   const activeTrack = trackById(selectedTrackId) ?? tracks[0];
 
-  // Auto-clamp 150 Qs back to 100 when leaving AMVI track
+  // Auto-clamp 150 or 80 Qs back to default when switching tracks
   useEffect(() => {
-    if (activeTrack && activeTrack.defaultQuestionCount !== 150 && questionCount === 150) {
+    if (!activeTrack) return;
+    if (activeTrack.defaultQuestionCount !== 150 && questionCount === 150) {
+      onChangeQuestionCount(activeTrack.defaultQuestionCount === 80 ? 80 : 100);
+    } else if (activeTrack.defaultQuestionCount !== 80 && questionCount === 80) {
       onChangeQuestionCount(100);
     }
   }, [activeTrack, questionCount, onChangeQuestionCount]);
@@ -302,14 +323,26 @@ export function Dashboard({
     activeHubInfo?.unlockedByLength?.[questionCount] ?? activeHubInfo?.unlocked
   );
 
-  const handleJumpToPrelims = (prelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva') => {
+  const handleJumpToPrelims = (
+    prelimsTrackId: 'group_c' | 'group_b' | 'rajya_seva' | 'tech_prelims'
+  ) => {
+    if (prelimsTrackId === 'tech_prelims') {
+      setStageTab('mains');
+      setActiveMainsHub('tech_mains');
+      onSelectTrack('tech_prelims');
+      return;
+    }
     setStageTab('prelims');
     onSelectTrack(prelimsTrackId);
   };
 
   const renderMockSeriesPanel = (track: ExamTrack, isMainsStage: boolean, hubUnlocked: boolean) => {
-    const lengthChoices: (25 | 50 | 100 | 150)[] =
-      track.defaultQuestionCount === 150 ? [25, 50, 100, 150] : [25, 50, 100];
+    const lengthChoices: (25 | 50 | 80 | 100 | 150)[] =
+      track.defaultQuestionCount === 150
+        ? [25, 50, 100, 150]
+        : track.defaultQuestionCount === 80
+        ? [25, 50, 80]
+        : [25, 50, 100];
 
     const scaledDuration = Math.max(
       5,
@@ -319,7 +352,10 @@ export function Dashboard({
     const requiresPrelimsClear = isMainsStage && !hubUnlocked;
     const hubCopy = MAINS_HUB_COPY[activeMainsHub][language];
     const prelimsTrackCopy =
-      track.id === 'group_c' || track.id === 'group_b' || track.id === 'rajya_seva'
+      track.id === 'group_c' ||
+      track.id === 'group_b' ||
+      track.id === 'rajya_seva' ||
+      track.id === 'rajya_seva_csat'
         ? PRELIMS_TRACK_COPY[track.id][language]
         : null;
 
@@ -455,7 +491,7 @@ export function Dashboard({
               <div
                 key={mt.testNumber}
                 data-testid={`mock-test-card-${mt.testNumber}`}
-                className="flex aspect-square flex-col justify-between rounded-2xl border border-[#E4DCCF] bg-[#FFFFFF]/95 p-3 transition active:scale-[0.97] hover:border-[#002B5B]/50 dark:border-[#333333] dark:bg-[#222222]/95 dark:hover:border-[#C84B31]/60 sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100"
+                className="flex aspect-square min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#E4DCCF] bg-[#FFFFFF]/95 p-3 transition active:scale-[0.97] hover:border-[#002B5B]/50 dark:border-[#333333] dark:bg-[#222222]/95 dark:hover:border-[#C84B31]/60 sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100"
               >
                 <div className="flex flex-col gap-1.5 sm:gap-0">
                   <div className="flex items-center justify-between gap-1.5 sm:flex-wrap sm:gap-2">
@@ -476,8 +512,12 @@ export function Dashboard({
                             isMr ? 'font-marathi' : 'font-mono-tabular'
                           }`}
                         >
-                          +{track.marksPerCorrect.toFixed(2)} / -
-                          {track.negativeMarksPerIncorrect.toFixed(2)} • {t.tierLabel(mt.testNumber)}
+                          +
+                          {track.marksPerCorrect.toFixed(2)} / -
+                          {Math.round(track.negativeMarksPerIncorrect * 1000) % 10 !== 0
+                            ? track.negativeMarksPerIncorrect.toFixed(3)
+                            : track.negativeMarksPerIncorrect.toFixed(2)}{' '}
+                          • {t.tierLabel(mt.testNumber)}
                         </div>
                       </div>
                     </div>
@@ -682,7 +722,8 @@ export function Dashboard({
   const activeShortTitle = (() => {
     if (activeTrack.id === 'group_c') return isMr ? 'गट-क' : 'Group C';
     if (activeTrack.id === 'group_b') return isMr ? 'गट-ब' : 'Group B';
-    if (activeTrack.id === 'rajya_seva') return isMr ? 'राज्यसेवा' : 'Rajya Seva';
+    if (activeTrack.id === 'rajya_seva') return isMr ? 'राज्यसेवा GS-१' : 'Rajya Seva GS-1';
+    if (activeTrack.id === 'rajya_seva_csat') return isMr ? 'राज्यसेवा CSAT' : 'Rajya Seva CSAT';
     return isMr ? activeTrack.postLabel || 'मुख्य परीक्षा' : activeTrack.postLabel || 'Mains';
   })();
 
@@ -707,7 +748,7 @@ export function Dashboard({
         }));
 
   return (
-    <main className="pb-mobile-safe mx-auto max-w-7xl space-y-4 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
+    <main className="pb-mobile-safe mx-auto w-full max-w-7xl space-y-4 overflow-x-clip px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
       {error && (
         <div className="rounded-xl border border-[#EA5455]/50 bg-[#EA5455]/10 px-4 py-3 text-sm font-medium text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/15 dark:text-[#ECDBBA]">
           {error}
@@ -741,7 +782,7 @@ export function Dashboard({
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
             {onSyncProgress && (
               <button
                 type="button"
@@ -788,6 +829,20 @@ export function Dashboard({
               </button>
             )}
 
+            {onOpenCustomBuilder && (
+              <button
+                type="button"
+                onClick={onOpenCustomBuilder}
+                data-testid="open-custom-builder-btn"
+                className="threeui-keycap-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold sm:px-3.5 sm:py-2"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span className={isMr ? 'font-marathi' : ''}>
+                  {isMr ? 'विषय व संदर्भ सराव' : 'Custom Topic Quiz'}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpenPyqAnalyzer}
@@ -816,7 +871,7 @@ export function Dashboard({
                 .querySelector('[data-testid="mock-series-panel"]')
                 ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
-            className="flex aspect-square flex-col justify-between rounded-2xl border border-[#E4DCCF] bg-white/95 p-3.5 text-left transition active:scale-[0.97] dark:border-[#333333] dark:bg-[#222222]/95"
+            className="flex aspect-square min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#E4DCCF] bg-white/95 p-3.5 text-left transition active:scale-[0.97] dark:border-[#333333] dark:bg-[#222222]/95"
           >
             <div className="flex w-full items-start justify-between gap-2">
               <div className="relative h-14 w-14 shrink-0">
@@ -862,8 +917,8 @@ export function Dashboard({
               >
                 {t.bentoProgressLabel(activeShortTitle)}
               </div>
-              <div className="font-mono-tabular mt-0.5 text-[11px] font-semibold text-[#57534E] dark:text-[#A89F91]">
-                {questionCount} Qs
+              <div className={`mt-0.5 text-[11px] font-semibold text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : 'font-mono-tabular'}`}>
+                {isMr ? `${TO_DEVANAGARI_DIGITS(questionCount)} प्रश्न` : `${questionCount} Qs`}
               </div>
             </div>
           </button>
@@ -873,13 +928,13 @@ export function Dashboard({
             type="button"
             data-testid="bento-tricks-square"
             onClick={onOpenTricks}
-            className="flex aspect-square flex-col justify-between rounded-2xl border border-[#EA5455]/35 bg-gradient-to-br from-white via-[#FFF9F5] to-[#EA5455]/10 p-3.5 text-left transition active:scale-[0.97] dark:border-[#C84B31]/40 dark:from-[#222222] dark:via-[#222222] dark:to-[#C84B31]/16"
+            className="flex aspect-square min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#EA5455]/35 bg-gradient-to-br from-white via-[#FFF9F5] to-[#EA5455]/10 p-3.5 text-left transition active:scale-[0.97] dark:border-[#C84B31]/40 dark:from-[#222222] dark:via-[#222222] dark:to-[#C84B31]/16"
           >
             <div className="flex w-full items-start justify-between">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#EA5455]/30 bg-[#EA5455]/12 text-[#EA5455] dark:border-[#C84B31]/40 dark:bg-[#C84B31]/20 dark:text-[#C84B31]">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#EA5455]/30 bg-[#EA5455]/12 text-[#EA5455] dark:border-[#C84B31]/40 dark:bg-[#C84B31]/20 dark:text-[#FDBA74]">
                 <Zap className="h-5 w-5" />
               </span>
-              <span className="rounded-md border border-[#EA5455]/25 bg-white/90 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#EA5455] dark:border-[#C84B31]/35 dark:bg-[#161616] dark:text-[#C84B31]">
+              <span className="rounded-md border border-[#EA5455]/25 bg-white/90 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#EA5455] dark:border-[#C84B31]/35 dark:bg-[#161616] dark:text-[#FDBA74]">
                 -0.25
               </span>
             </div>
@@ -893,7 +948,7 @@ export function Dashboard({
                 {t.bentoTricksTitle}
               </div>
               <div
-                className={`mt-1 text-[11px] font-bold text-[#EA5455] dark:text-[#C84B31] ${
+                className={`mt-1 text-[11px] font-bold text-[#EA5455] dark:text-[#FDBA74] ${
                   isMr ? 'font-marathi' : ''
                 }`}
               >
@@ -1038,17 +1093,16 @@ export function Dashboard({
           </button>
         </div>
 
-        {/* STAGE 1: PRELIMS ONLY — Mobile Bento (Group C & Group B Squares + Rajya Seva Col-Span-2), Desktop 3-Col */}
+        {/* STAGE 1: PRELIMS ONLY — Symmetric 2x2 Square Bento Grid on Mobile, 4-Col on Desktop */}
         {stageTab === 'prelims' && (
           <div
             data-testid="prelims-stage-container"
-            className="grid grid-cols-2 gap-3 lg:grid-cols-3 sm:gap-4"
+            className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4"
           >
             {PRELIMS_IDS.map((id) => {
               const track = trackById(id);
               if (!track) return null;
               const selected = track.id === activeTrack.id;
-              const isWideBento = id === 'rajya_seva';
               const correspondingHub =
                 id === 'group_c'
                   ? mainsHubStatus?.group_c_mains
@@ -1064,17 +1118,27 @@ export function Dashboard({
               );
 
               const pCopy =
-                PRELIMS_TRACK_COPY[id as 'group_c' | 'group_b' | 'rajya_seva'][language];
+                PRELIMS_TRACK_COPY[
+                  id as 'group_c' | 'group_b' | 'rajya_seva' | 'rajya_seva_csat'
+                ][language];
+
+              const negFmt =
+                Math.round(track.negativeMarksPerIncorrect * 1000) % 10 !== 0
+                  ? track.negativeMarksPerIncorrect.toFixed(3)
+                  : track.negativeMarksPerIncorrect.toFixed(2);
 
               return (
                 <button
                   key={track.id}
                   type="button"
                   data-testid={`track-card-${track.id}`}
-                  onClick={() => onSelectTrack(track.id)}
-                  className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition active:scale-[0.97] sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100 ${
-                    isWideBento ? 'col-span-2 lg:col-span-1' : 'aspect-square'
-                  } ${
+                  onClick={() => {
+                    onSelectTrack(track.id);
+                    if (track.defaultQuestionCount === 80 && questionCount === 100) {
+                      onChangeQuestionCount(80);
+                    }
+                  }}
+                  className={`flex aspect-square min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-left transition active:scale-[0.97] sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100 ${
                     selected
                       ? 'border-[#002B5B] bg-white ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#222222] dark:ring-[#C84B31]'
                       : 'border-[#E4DCCF] bg-white/85 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/85 dark:hover:border-[#C84B31]/60'
@@ -1088,12 +1152,9 @@ export function Dashboard({
                           : 'border-[#E4DCCF] bg-[#F9F5EB] text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#C84B31]'
                       }`}
                     >
-                      <span className="sm:hidden">
-                        -{track.negativeMarksPerIncorrect.toFixed(2)}
-                      </span>
+                      <span className="sm:hidden">-{negFmt}</span>
                       <span className="hidden sm:inline">
-                        +{track.marksPerCorrect.toFixed(2)} / -
-                        {track.negativeMarksPerIncorrect.toFixed(2)}
+                        +{track.marksPerCorrect.toFixed(2)} / -{negFmt}
                       </span>
                     </span>
                     <span
@@ -1110,15 +1171,15 @@ export function Dashboard({
 
                   {/* Mobile Center Visual Title */}
                   <div className="my-1.5 sm:hidden">
-                    {!isWideBento && (
-                      <div className="mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]">
-                        {id === 'group_c' ? (
-                          <BookOpenCheck className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
-                        ) : (
-                          <ShieldCheck className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
-                        )}
-                      </div>
-                    )}
+                    <div className="mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]">
+                      {id === 'group_c' ? (
+                        <BookOpenCheck className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
+                      ) : id === 'rajya_seva_csat' ? (
+                        <Calculator className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
+                      ) : (
+                        <ShieldCheck className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
+                      )}
+                    </div>
                     <h2
                       className={`line-clamp-2 text-sm font-bold leading-snug text-[#002B5B] dark:text-[#ECDBBA] ${
                         isMr ? 'font-marathi' : 'font-display'
@@ -1194,7 +1255,7 @@ export function Dashboard({
               >
                 {t.lengthLabel}
               </span>
-              <div className="threeui-rocker inline-flex rounded-lg p-1">
+              <div className="threeui-rocker grid w-full grid-cols-3 rounded-lg p-1 sm:inline-flex sm:w-auto">
                 {([25, 50, 100] as const).map((len) => (
                   <button
                     key={len}
@@ -1217,13 +1278,12 @@ export function Dashboard({
 
             <div
               data-testid="mains-stage-container"
-              className="grid grid-cols-2 gap-3 lg:grid-cols-3 sm:gap-4"
+              className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4"
             >
               {MAINS_HUB_ORDER.map((hubId) => {
                 const hub = mainsHubStatus?.[hubId];
                 if (!hub) return null;
                 const isSelected = activeMainsHub === hubId;
-                const isWideMains = hubId === 'rajya_seva_mains';
                 const hCopy = MAINS_HUB_COPY[hubId][language];
                 const hubUnlockedForLen = Boolean(
                   hub.unlockedByLength?.[questionCount] ?? hub.unlocked
@@ -1234,9 +1294,7 @@ export function Dashboard({
                     key={hub.id}
                     data-testid={`mains-hub-card-${hub.id}`}
                     onClick={() => setActiveMainsHub(hub.id)}
-                    className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3.5 transition active:scale-[0.97] sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100 ${
-                      isWideMains ? 'col-span-2 lg:col-span-1' : 'aspect-square'
-                    } ${
+                    className={`flex aspect-square min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-3.5 transition active:scale-[0.97] sm:aspect-auto sm:rounded-xl sm:p-5 sm:active:scale-100 ${
                       isSelected
                         ? 'border-[#002B5B] bg-white ring-1 ring-[#002B5B] dark:border-[#C84B31] dark:bg-[#222222] dark:ring-[#C84B31]'
                         : 'border-[#E4DCCF] bg-white/85 hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#222222]/85 dark:hover:border-[#C84B31]/60'
@@ -1413,13 +1471,15 @@ export function Dashboard({
             </div>
 
             {(() => {
-              const hubKey = activeMainsHub as 'group_c_mains' | 'group_b_mains';
-              const posts = postsByHub[hubKey];
+              const hubKey = activeMainsHub as 'group_c_mains' | 'group_b_mains' | 'tech_mains';
+              const posts = postsByHub[hubKey] ?? [];
               const chosenPostId = selectedPostByHub[hubKey];
               const activePost = posts.find((p) => p.postId === chosenPostId) ?? posts[0];
               const gridColsClass =
                 hubKey === 'group_c_mains'
                   ? 'grid-cols-2 sm:grid-cols-3'
+                  : hubKey === 'tech_mains'
+                  ? 'grid-cols-1'
                   : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
 
               return (
@@ -1444,7 +1504,9 @@ export function Dashboard({
                               onSelectTrack(post.tracks[0].id);
                             }
                           }}
-                          className={`flex aspect-square flex-col justify-between rounded-2xl border p-3.5 text-left transition active:scale-[0.97] sm:aspect-auto sm:min-h-[44px] sm:rounded-lg sm:p-3 sm:active:scale-100 ${
+                          className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition active:scale-[0.97] sm:aspect-auto sm:min-h-[44px] sm:rounded-lg sm:p-3 sm:active:scale-100 ${
+                            hubKey === 'tech_mains' ? 'min-h-[96px]' : 'aspect-square'
+                          } ${
                             isPostActive
                               ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
                               : 'border-[#E4DCCF] bg-[#F9F5EB]/80 text-[#002B5B] hover:border-[#002B5B]/60 dark:border-[#333333] dark:bg-[#161616]/80 dark:text-[#ECDBBA] dark:hover:border-[#C84B31]/60'
@@ -1538,7 +1600,11 @@ export function Dashboard({
             })()}
           </section>
 
-          {renderMockSeriesPanel(activeTrack, true, isActiveHubUnlocked)}
+          {renderMockSeriesPanel(
+            activeTrack,
+            activeTrack.id !== 'tech_prelims',
+            isActiveHubUnlocked || activeTrack.id === 'tech_prelims'
+          )}
         </div>
       )}
     </main>

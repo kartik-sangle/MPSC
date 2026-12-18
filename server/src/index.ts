@@ -11,6 +11,8 @@ import { pyqRouter } from './routes/pyq.js';
 import { testsRouter } from './routes/tests.js';
 import { mainsRouter } from './routes/mains.js';
 import { tricksRouter } from './routes/tricks.js';
+import { questionsRouter } from './routes/questions.js';
+import { getConfiguredAiProvidersHealth } from './services/aiProviderService.js';
 
 const app = express();
 
@@ -48,6 +50,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     database: usePostgres ? 'postgres' : 'sqlite',
+    aiProviders: getConfiguredAiProvidersHealth(),
     timestamp: new Date().toISOString(),
   });
 });
@@ -56,6 +59,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/pyq', pyqRouter);
 app.use('/api/mains', mainsRouter);
 app.use('/api/tricks', tricksRouter);
+app.use('/api', questionsRouter);
 app.use('/api', testsRouter);
 
 // Serve built client in production if present

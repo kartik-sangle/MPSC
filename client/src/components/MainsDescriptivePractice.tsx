@@ -29,6 +29,7 @@ export function MainsDescriptivePractice({
   onJumpToPrelims,
 }: MainsDescriptivePracticeProps) {
   const { language, toggleLanguage } = useTheme();
+  const isMr = language === 'mr';
   const [selectedPaperId, setSelectedPaperId] = useState<DescriptivePaperId>('GS I');
   const [questionText, setQuestionText] = useState('');
   const [answerText, setAnswerText] = useState('');
@@ -94,7 +95,11 @@ export function MainsDescriptivePractice({
         <div>
           <div className="inline-flex items-center gap-1.5 rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]">
             <Sparkles className="h-3 w-3 text-[#EA5455] dark:text-[#C84B31]" />
-            <span>9 Papers (2026 Descriptive) • Qualifying + 1,750 Merit + 275 Interview = 2,025</span>
+            <span>
+              {isMr
+                ? '९ पेपर (२०२६ वर्णनात्मक) • अर्हता (२५%) + १,७५० मुख्य + २७५ मुलाखत = २,०२५'
+                : '9 Papers (2026 Descriptive) • Qualifying (25%) + 1,750 Merit + 275 Interview = 2,025'}
+            </span>
           </div>
           <h2
             className={`font-display mt-2 text-xl font-bold text-[#002B5B] dark:text-[#ECDBBA] ${
@@ -117,7 +122,7 @@ export function MainsDescriptivePractice({
               className="threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
             >
               <Lock className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
-              <span>Clear Rajya Seva Prelims (≥40%)</span>
+              <span>{isMr ? 'राज्यसेवा पूर्व (≥४०%) उत्तीर्ण करा' : 'Clear Rajya Seva Prelims (≥40%)'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           )}
@@ -175,8 +180,8 @@ export function MainsDescriptivePractice({
               </span>
             </div>
             {activePaper.qualifyingNote && (
-              <div className="mt-1.5 inline-block rounded border border-[#EA5455]/40 bg-[#EA5455]/10 px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/15 dark:text-[#C84B31]">
-                {activePaper.qualifyingNote}
+              <div className="mt-1.5 inline-block rounded border border-[#EA5455]/40 bg-[#EA5455]/10 px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/20 dark:text-[#FDBA74]">
+                {isMr ? 'अर्हता पेपर — किमान २५% (७५/३०० गुण) आवश्यक' : activePaper.qualifyingNote}
               </div>
             )}
             <p className="mt-1.5 text-xs text-[#57534E] dark:text-[#A89F91]">
@@ -186,7 +191,7 @@ export function MainsDescriptivePractice({
             {/* Sample Prompts */}
             <div className="mt-3 space-y-1.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E] dark:text-[#A89F91]">
-                Sample Commission Prompts (Click to Load):
+                {isMr ? 'नमुना आयोगाचे प्रश्न (क्लिक करून निवडा):' : 'Sample Commission Prompts (Click to Load):'}
               </div>
               {activePaper.samplePrompts.map((prompt, idx) => (
                 <button
@@ -211,8 +216,8 @@ export function MainsDescriptivePractice({
 
           <form onSubmit={handleEvaluate} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
-                Mains Question
+              <label className={`block text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
+                {isMr ? 'मुख्य परीक्षा प्रश्न' : 'Mains Question'}
               </label>
               <textarea
                 rows={3}
@@ -229,11 +234,11 @@ export function MainsDescriptivePractice({
 
             <div>
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
-                  Your Written Answer (English or Marathi)
+                <label className={`block text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
+                  {isMr ? 'तुमचे लिखित उत्तर (मराठी किंवा इंग्रजी)' : 'Your Written Answer (English or Marathi)'}
                 </label>
                 <span className="font-mono-tabular text-xs font-medium text-[#57534E] dark:text-[#A89F91]">
-                  {wordCount} / {activePaper.wordLimit} words
+                  {wordCount} / {activePaper.wordLimit} {isMr ? 'शब्द' : 'words'}
                 </span>
               </div>
               <textarea
@@ -269,7 +274,11 @@ export function MainsDescriptivePractice({
                     ? 'उत्तर तपासणी लॉक (पूर्व परीक्षा Mock 1 ≥४०% आवश्यक)'
                     : 'Locked — Clear Prelims Mock 1 (≥40%) to Evaluate'
                   : submitting
-                  ? 'Evaluating against MPSC Rubric...'
+                  ? isMr
+                    ? 'MPSC निकषांनुसार तपासणी सुरू आहे...'
+                    : 'Evaluating against MPSC Rubric...'
+                  : isMr
+                  ? `उत्तर तपासा (${activePaper.maxMarks} गुणांपैकी)`
                   : `Evaluate Answer (Out of ${activePaper.maxMarks} Marks)`}
               </span>
             </button>
@@ -314,8 +323,8 @@ export function MainsDescriptivePractice({
 
               <div className="flex items-center justify-between gap-3 border-b border-[#E4DCCF] pb-4 dark:border-[#333333]">
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#EA5455] dark:text-[#C84B31]">
-                    {activeEval.paper} Evaluation
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#EA5455] dark:text-[#FDBA74]">
+                    {activeEval.paper} {isMr ? 'मूल्यमापन' : 'Evaluation'}
                   </div>
                   <div className="mt-0.5 text-sm font-bold text-[#002B5B] dark:text-[#ECDBBA]">
                     {activeEval.evaluation.gradeLabel}
@@ -335,7 +344,7 @@ export function MainsDescriptivePractice({
               <div>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#1F6F50] dark:text-[#52A882]">
                   <CheckCircle2 className="h-4 w-4" />
-                  <span>Key Strengths</span>
+                  <span>{isMr ? 'जमेच्या बाजू (Strengths)' : 'Key Strengths'}</span>
                 </div>
                 <ul className="mt-1.5 space-y-1 text-xs text-[#002B5B] dark:text-[#ECDBBA]">
                   {activeEval.evaluation.strengths.map((s, idx) => (
@@ -345,9 +354,9 @@ export function MainsDescriptivePractice({
               </div>
 
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#EA5455] dark:text-[#C84B31]">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#EA5455] dark:text-[#FDBA74]">
                   <AlertCircle className="h-4 w-4" />
-                  <span>Missing Articles / Acts / Keywords</span>
+                  <span>{isMr ? 'राहिलेली कलमे / कायदे / मुद्दे' : 'Missing Articles / Acts / Keywords'}</span>
                 </div>
                 <ul className="mt-1.5 space-y-1 text-xs text-[#002B5B] dark:text-[#ECDBBA]">
                   {activeEval.evaluation.missingArticlesKeywords.map((m, idx) => (
@@ -358,7 +367,7 @@ export function MainsDescriptivePractice({
 
               <div>
                 <div className="text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA]">
-                  Improvement Suggestions
+                  {isMr ? 'सुधारणा सूचना' : 'Improvement Suggestions'}
                 </div>
                 <ul className="mt-1.5 space-y-1 text-xs text-[#57534E] dark:text-[#A89F91]">
                   {activeEval.evaluation.improvementSuggestions.map((tip, idx) => (
