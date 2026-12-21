@@ -874,10 +874,17 @@ export function getLocalizedQuestionTypeLabel(qType: string, lang: Language): st
 const TOPIC_MR_MAP: Record<string, string> = {
   'social reformers of maharashtra': 'महाराष्ट्रातील समाजसुधारक',
   'social reformers & organizations': 'महाराष्ट्रातील समाजसुधारक व संस्था',
+  'maharashtra social reformers': 'महाराष्ट्रातील समाजसुधारक',
   '1857 revolt in maharashtra': 'महाराष्ट्रातील १८५७ चा उठाव',
   '1857 revolt & pre-1857 uprisings': '१८५७ चा उठाव व पूर्व बंडे',
   'labour and peasant movements': 'कामगार व शेतकरी चळवळी',
+  'labor & peasant movements': 'कामगार व शेतकरी चळवळी',
   'peasant & labor movements (deccan, aituc)': 'शेतकरी व कामगार चळवळी',
+  'moderate & extremist phase (inc)': 'काँग्रेस: मवाळ व जहाल युग',
+  'gandhian era & pratisarkar': 'गांधी युग व प्रतिसरकार',
+  'inc sessions in maharashtra': 'महाराष्ट्रातील काँग्रेस अधिवेशने',
+  'newspaper founders': 'वृत्तपत्रे व संस्थापक',
+  'newspapers and early social reformers': 'वृत्तपत्रे व समाजसुधारक',
   'revolutionary movements, acts, inc & newspapers': 'क्रांतिकारी चळवळी, कायदे व वृत्तपत्रे',
   'peaks and passes': 'शिखरे व महत्त्वाचे घाट',
   'maharashtra drainage, water dividers & physiography': 'महाराष्ट्राची नदीप्रणाली व प्राकृतिक रचना',
@@ -893,16 +900,54 @@ const TOPIC_MR_MAP: Record<string, string> = {
   'zoology and botany': 'प्राणिशास्त्र व वनस्पतिशास्त्र',
   'chemistry': 'रसायनशास्त्र',
   'chemistry & periodic table': 'रसायनशास्त्र व आवर्तसारणी',
+  'alloys and composition': 'संमिश्र व रासायनिक घटक',
   'percentage': 'शेकडेवारी',
   'profit and loss': 'नफा व तोटा',
   'ratio and proportion & age': 'गुणोत्तर, प्रमाण व वय',
   'simple & compound interest': 'सरळव्याज व चक्रवाढ व्याज',
   'clock angle problem': 'घड्याळाचा कोन',
+  'calendar': 'दिनदर्शिका (कॅलेंडर)',
+  'blood relations': 'नातेसंबंध',
+  'syllogism': 'तर्क व अनुमान (Syllogism)',
+  'time and work': 'काळ व काम',
+  'time & work': 'काळ व काम',
+  'speed, time & distance': 'वेग, वेळ व अंतर',
+  'number series': 'संख्यामाला',
+  'number system': 'संख्या पद्धती',
+  'mensuration': 'क्षेत्रफळ व घनफळ',
   'state awards, schemes & districts': 'राज्य पुरस्कार, योजना व जिल्हे',
   'key appointments, committees & obituaries': 'प्रमुख नियुक्त्या, समित्या व निधनवार्ता',
   'isro missions': 'ISRO अंतराळ मोहिमा',
   'axiom-4 & nisar': 'अ‍ॅक्सिऑम-४ व निसार मोहीम',
 };
+
+const TOPIC_KEYWORD_MR_FALLBACK: [RegExp, string][] = [
+  [/reformer|samaj/i, 'समाजसुधारक व चळवळी'],
+  [/1857|revolt|uprising/i, '१८५७ चा उठाव व बंडे'],
+  [/peasant|labor|labour/i, 'शेतकरी व कामगार चळवळी'],
+  [/gandhi|pratisarkar|quit india/i, 'गांधी युग व प्रतिसरकार'],
+  [/inc|congress|moderate|extremist/i, 'राष्ट्रीय काँग्रेस व अधिवेशने'],
+  [/newspaper|press|darpan|kesari/i, 'वृत्तपत्रे व साहित्य'],
+  [/revolut|act|1935|1919/i, 'क्रांतिकारी चळवळी व ब्रिटिश कायदे'],
+  [/river|drainage|valley|sangam/i, 'नदीप्रणाली व खोरे'],
+  [/peak|pass|ghat|mountain|physiography/i, 'प्राकृतिक रचना, शिखरे व घाट'],
+  [/climate|koppen|köppen|monsoon|forest|mineral|agri/i, 'हवामान, वने, खनिजे व शेती'],
+  [/border|district|census|demograph/i, 'जिल्हे, सीमा व जनगणना २०११'],
+  [/panchayat|gram|73rd|74th/i, 'पंचायती राज व स्थानिक स्वराज्य'],
+  [/fundamental|dpsp|preamble|articles/i, 'मूलभूत हक्क, मार्गदर्शक तत्त्वे व कलमे'],
+  [/president|governor|legislature|vidhan|judiciary|writ|ordinance|cag/i, 'कार्यकारी मंडळ, विधिमंडळ व न्यायव्यवस्था'],
+  [/poverty|unemployment/i, 'दारिद्र्य व बेरोजगारी'],
+  [/tax|gst|finance|frbm|budget/i, 'सार्वजनिक वित्त, कर व GST'],
+  [/rbi|bank|inflation|national income/i, 'बँकिंग, RBI, राष्ट्रीय उत्पन्न व महागाई'],
+  [/biology|zoology|botany|disease|vitamin|cell|blood|plant/i, 'जीवशास्त्र व मानवी आरोग्य'],
+  [/chemistry|acid|metal|alloy|periodic/i, 'रसायनशास्त्र'],
+  [/physics|optics|sound|electricity|radiation|radioact/i, 'भौतिकशास्त्र'],
+  [/percent|profit|loss|interest|ratio|age|average|mensuration|lcm|hcf|number|speed|train|time.*work/i, 'अंकगणित व संख्याशास्त्र'],
+  [/series|coding|blood|direction|syllogism|clock|calendar|counting|statistics/i, 'बुद्धिमत्ता चाचणी'],
+  [/award|padma|bhushan|sahitya/i, 'पुरस्कार व सन्मान'],
+  [/isro|space|missile|defence|navy|coast guard|axiom|nisar|oreshnik/i, 'संरक्षण व अंतराळ घडामोडी'],
+  [/scheme|budget|pay commission|highway|expressway|district|msme|index|report|appointment/i, 'चालू घडामोडी व सरकारी योजना'],
+];
 
 const INTERNAL_META_TOPIC_RE = /^(?:swapping|changing|replacing|mixing|reversing|confusing|altering|modifying|trap|distractor)\b/i;
 
@@ -912,7 +957,12 @@ export function getLocalizedTopicLabel(topic: string, lang: Language): string {
     return lang === 'mr' ? 'अभ्यासक्रम सराव' : 'Syllabus Practice';
   }
   if (lang === 'en') return clean;
-  return TOPIC_MR_MAP[clean.toLowerCase()] ?? clean;
+  const exact = TOPIC_MR_MAP[clean.toLowerCase()];
+  if (exact) return exact;
+  for (const [re, label] of TOPIC_KEYWORD_MR_FALLBACK) {
+    if (re.test(clean)) return label;
+  }
+  return clean;
 }
 
 const DIFFICULTY_MR_MAP: Record<string, string> = {
