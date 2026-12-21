@@ -14,7 +14,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { I18N, TO_DEVANAGARI_DIGITS } from '../i18n/translations';
+import {
+  getLocalizedDifficultyLabel,
+  getLocalizedSubjectName,
+  getLocalizedTopicLabel,
+  I18N,
+  TO_DEVANAGARI_DIGITS,
+} from '../i18n/translations';
 import { ReportQuestionModal } from './ReportQuestionModal';
 import type { AttemptResult, ReviewQuestion } from '../types';
 
@@ -488,12 +494,16 @@ export function ResultScreen({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono-tabular rounded border border-[#001A38] bg-[#002B5B] px-2.5 py-0.5 text-xs font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA]">
-                      Q.{q.questionNumber}
+                      {isMr
+                        ? `प्र. ${TO_DEVANAGARI_DIGITS(q.questionNumber)}`
+                        : `Q.${q.questionNumber}`}
                     </span>
-                    <span className="rounded border border-[#E4DCCF] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA]">
-                      {q.subject}
+                    <span className={`rounded border border-[#E4DCCF] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
+                      {getLocalizedSubjectName(q.subject, language)}
                     </span>
-                    <span className="text-xs text-[#57534E] dark:text-[#A89F91]">{q.topic}</span>
+                    <span className={`text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+                      {getLocalizedTopicLabel(q.topic, language)}
+                    </span>
                     {q.verificationStatus === 'needs_verification' && (
                       <span className="rounded border border-[#D97706]/45 bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E] dark:border-[#D97706]/50 dark:bg-[#78350F]/35 dark:text-[#FDE68A]">
                         {isMr ? 'पडताळणी आवश्यक' : 'Needs Verification'}
@@ -596,8 +606,14 @@ export function ResultScreen({
                   {q.explanation[language]}
                   {(q.source || q.difficulty) && (
                     <div className="mt-2 flex flex-wrap gap-2 border-t border-[#E4DCCF]/70 pt-2 text-[11px] text-[#57534E] dark:border-[#333333] dark:text-[#A89F91]">
-                      {q.difficulty && <span>Difficulty: {q.difficulty}</span>}
-                      {q.source && <span>Source: {q.source}</span>}
+                      {q.difficulty && (
+                        <span>
+                          {isMr
+                            ? `काठिण्य: ${getLocalizedDifficultyLabel(q.difficulty, 'mr')}`
+                            : `Difficulty: ${getLocalizedDifficultyLabel(q.difficulty, 'en')}`}
+                        </span>
+                      )}
+                      {q.source && <span>{isMr ? `स्रोत: ${q.source}` : `Source: ${q.source}`}</span>}
                     </div>
                   )}
                 </div>

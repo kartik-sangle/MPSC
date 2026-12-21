@@ -536,7 +536,7 @@ Strict Anti-Copy, Source & Language Rules:
 1. Return EXACTLY ${totalInBatch} original questions matching the per-subject counts above. NEVER copy or paraphrase close historical PYQs, NEVER write "PYQ" in stems/sources, and avoid repeating the same sub-topic inside one batch.
 2. Provide 4 DISTINCT options in "optionsEn" (clean English) and 4 DISTINCT matching options in "optionsMr" (mostly Marathi Devanagari ONLY — ZERO Latin character bleed inside Marathi words, ZERO Arabic/Urdu digits like '۱۲', ZERO Cyrillic chars, and NEVER leave English option sentences untranslated; only standard proper nouns/acronyms like RBI, GST, ISRO, FRBM, pH may remain in English).
 3. Grounding & Honesty Rule: When drawing facts from the Primary Syllabus Reference Notes above, copy the exact filename into "sourceFile" and page/note into "sourcePage" and set "verificationStatus": "verified_syllabus". If a question relies on facts NOT present in those notes (e.g. an external recent event or fact), NEVER guess dates/committees/pages — set "sourceFile": "needs_verification", "sourcePage": "needs_verification", and "verificationStatus": "needs_verification".
-4. Explanations ("explanationEn" and "explanationMr") must be finalized, exam-oriented, completely bilingual, prove why the single option is right and distractors fail, NEVER emit draft scratchpad thoughts ("Let's recalculate", "Wait:"), and NEVER reference positional numbers like "option 1 is correct" / "पर्याय १ योग्य" (since options may be re-ordered).`;
+5. Self-Contained Columns & Topic Rule: For EVERY "match_the_pairs" question, ALWAYS include the complete List-I (A, B, C, D) and List-II (1, 2, 3, 4) items with newlines inside BOTH "questionEn" AND "questionMr" — NEVER omit the pairs table. For statement/chronological questions, include all labeled items inside BOTH stems. For "topic", always output a real MPSC syllabus sub-topic name — NEVER put trap hints like "Swapping..." in "topic".`;
 
   const response = await callStructuredJsonAcrossProviders({
     explicitApiKey: apiKey,
@@ -1252,7 +1252,8 @@ Strict Output Rules:
 2. Include "sourceFile" and "sourcePage" citing the matched syllabus ref when grounded, plus verificationStatus ("verified_syllabus" or "needs_verification").
 3. Every MCQ MUST have exactly 4 DISTINCT non-empty options in BOTH "optionsEn" and "optionsMr", and a SINGLE valid correctOptionIndex (0, 1, 2, or 3), balanced across A-D.
 4. Maths & Reasoning problems MUST have an exact mathematically verified answer with step-by-step calculation in the explanation.
-5. Marathi text ("questionMr", "optionsMr", "explanationMr") must be natural, idiomatic MPSC-grade Marathi Devanagari.`;
+5. Marathi text ("questionMr", "optionsMr", "explanationMr") must be natural, idiomatic MPSC-grade Marathi Devanagari (ZERO Latin bleed inside Marathi words, ZERO Arabic/Cyrillic chars).
+6. Every "match_the_pairs" or statement-based MCQ MUST embed all List-I (A..D) / List-II (1..4) items or numbered statements inside BOTH "questionEn" and "questionMr". Never output a bare "Match the following:" prompt without the two lists, and never put trap descriptions (like "Swapping...") in "topic".`;
 
   const res = await callStructuredJsonAcrossProviders({
     explicitApiKey: apiKey,

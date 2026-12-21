@@ -91,8 +91,8 @@ export function isMostlyDevanagariText(
   }
 
   if (hasAnyDevanagari) {
-    // Allow short bracketed English technical names/acronyms e.g. "(Carbon Leakage)", "(Primary Deficit)"
-    cleaned = cleaned.replace(/\([^()]{1,36}\)/g, ' ');
+    // Allow short bracketed technical/formula glosses e.g. "(Copper + Zinc)", "(Resistivity ρ)"
+    cleaned = cleaned.replace(/\([A-Za-z0-9\u0370-\u03FF\s.,+\-/%&']{1,36}\)/g, ' ');
   }
 
   const devChars = (cleaned.match(/[\u0900-\u097F]/g) || []).length;
@@ -198,12 +198,44 @@ export function validateMcqStructure(
 
   if (!subject) reasons.push('Missing subject.');
   if (!topic) reasons.push('Missing topic.');
+  if (/^(?:swapping|changing|replacing|mixing|reversing|confusing|altering|modifying|trap|distractor)\b/i.test(topic)) {
+    reasons.push('Topic contains internal trap/distractor instruction instead of a syllabus topic.');
+  }
   if (qEn.length < 10) reasons.push('English question stem too short.');
   if (qMr.length < 10) reasons.push('Marathi question stem too short.');
 
-  // Reject any leftover "[MPSC PYQ]" labels from legacy material
+  // Reject any "[MPSC PYQ]" labels
   if (/mpsc\s*pyq/i.test(qEn) || /mpsc\s*pyq/i.test(qMr) || /mpsc\s*pyq/i.test(source)) {
     reasons.push('Question contains prohibited PYQ label.');
+  }
+
+  // Ensure Match-the-Pairs & code-based questions include full List I & List II inside BOTH stems
+  const optsEnList = Array.isArray(q.options?.en) ? q.options!.en.map((o) => String(o || '')) : [];
+  const optsEnStr = optsEnList.join(' | ');
+  const isMatchQuestion =
+    q.questionType === 'match_the_pairs' ||
+    optsEnList.some((o) => /\b[A-D]\s*-\s*[1-4IivV]+\b/.test(o) || /\b[1-4]\s*-\s*[a-dA-D]\b/.test(o));
+
+  if (isMatchQuestion) {
+    const enHasLeft = /(?:^|\n|\s)(?:[A-Da-d][.)\s:-]|\([A-Da-d]\)|I{1,3}[.)]|1[.)])\s*\S+.*(?:B[.)\s:-]|b[.)\s:-]|\([Bb]\)|II[.)]|2[.)])/s.test(qEn);
+    const enHasRight = /(?:1[.)\s:-]|i[.)\s:-]|I[.)\s:-]|a[.)\s:-]).*(?:2[.)\s:-]|ii[.)\s:-]|II[.)\s:-]|b[.)\s:-])/s.test(qEn);
+    const mrHasLeft = /(?:^|\n|\s)(?:[A-Da-dअ-ड][.)\s:-]|\([A-Da-dअ-ड]\)|I{1,3}[.)]|[1१][.)])\s*\S+.*(?:B[.)\s:-]|b[.)\s:-]|ब[.)\s:-]|\([Bbब]\)|II[.)]|[2२][.)])/s.test(qMr);
+    const mrHasRight = /(?:[1१][.)\s:-]|i[.)\s:-]|I[.)\s:-]|[aअ][.)\s:-]).*(?:[2२][.)\s:-]|ii[.)\s:-]|II[.)\s:-]|[bब][.)\s:-])/s.test(qMr);
+    if (!enHasLeft || !enHasRight || !mrHasLeft || !mrHasRight) {
+      reasons.push('Match-the-pairs stem is missing full List-I / List-II items in English or Marathi.');
+    }
+  }
+
+  // Ensure Statement/Combination options include labeled statements in BOTH stems
+  const hasStmtRefOptions = optsEnList.some((o) =>
+    /^(Only\s+(?:[A-D1-4]|I{1,3}|IV)|Both\s+(?:[A-D1-4]|I|statements|1\s+and\s+2))$/i.test(o.trim())
+  );
+  if (hasStmtRefOptions || /\bOnly [A-D1-4] and [A-D1-4]\b/i.test(optsEnStr)) {
+    const enHasStmts = /(?:A[.)]|1[.)]|I[.)]|a[.)]|\(a\)|Statement\s*I).*(?:B[.)]|2[.)]|II[.)]|b[.)]|\(b\)|Statement\s*II)/s.test(qEn);
+    const mrHasStmts = /(?:[Aअ1१][.)]|I[.)]|\([aअ1१]\)|विधान).*(?:[Bब2२][.)]|II[.)]|\([bब2२]\)|विधान)/s.test(qMr);
+    if (!enHasStmts || !mrHasStmts) {
+      reasons.push('Statement-evaluation stem is missing labeled statements (A/B or 1/2) in English or Marathi.');
+    }
   }
 
   if (!isEnglishLanguageSubject(subject)) {

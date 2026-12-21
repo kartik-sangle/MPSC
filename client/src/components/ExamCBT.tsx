@@ -14,7 +14,13 @@ import {
   X,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { I18N, TO_DEVANAGARI_DIGITS } from '../i18n/translations';
+import {
+  getLocalizedQuestionTypeLabel,
+  getLocalizedSubjectName,
+  getLocalizedTopicLabel,
+  I18N,
+  TO_DEVANAGARI_DIGITS,
+} from '../i18n/translations';
 import { ReportQuestionModal } from './ReportQuestionModal';
 import type { ActiveTestSession } from '../types';
 
@@ -431,22 +437,24 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
           <div>
             {/* Question Metadata */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DCCF] pb-4 dark:border-[#333333]">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono-tabular rounded border border-[#001A38] bg-[#002B5B] px-3 py-1 text-xs font-bold text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA]">
-                  Q.{currentQuestion.questionNumber} / {session.questions.length}
+                  {isMr
+                    ? `प्र. ${TO_DEVANAGARI_DIGITS(currentQuestion.questionNumber)} / ${TO_DEVANAGARI_DIGITS(session.questions.length)}`
+                    : `Q.${currentQuestion.questionNumber} / ${session.questions.length}`}
                 </span>
-                <span className="rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA]">
-                  {currentQuestion.subject}
+                <span className={`rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-semibold text-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
+                  {getLocalizedSubjectName(currentQuestion.subject, language)}
                 </span>
-                <span className="hidden rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-medium text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91] sm:inline-block">
-                  {currentQuestion.topic}
+                <span className={`hidden rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-medium text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91] sm:inline-block ${isMr ? 'font-marathi' : ''}`}>
+                  {getLocalizedTopicLabel(currentQuestion.topic, language)}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 {currentQuestion.groundedWithSearch && (
-                  <span className="rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7]">
-                    Search Grounded
+                  <span className={`rounded border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7] ${isMr ? 'font-marathi' : ''}`}>
+                    {isMr ? 'संदर्भ आधारित' : 'Search Grounded'}
                   </span>
                 )}
                 {currentQuestion.verificationStatus === 'needs_verification' && (
@@ -458,8 +466,8 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                     {isMr ? 'पडताळणी आवश्यक' : 'Needs Verification'}
                   </span>
                 )}
-                <span className="hidden rounded border border-[#E4DCCF] px-2 py-0.5 font-mono-tabular text-[11px] font-medium uppercase text-[#57534E] dark:border-[#333333] dark:text-[#A89F91] sm:inline-block">
-                  {currentQuestion.questionType.replace(/_/g, ' ')}
+                <span className={`hidden rounded border border-[#E4DCCF] px-2 py-0.5 text-[11px] font-medium text-[#57534E] dark:border-[#333333] dark:text-[#A89F91] sm:inline-block ${isMr ? 'font-marathi' : 'font-mono-tabular uppercase'}`}>
+                  {getLocalizedQuestionTypeLabel(currentQuestion.questionType, language)}
                 </span>
                 <button
                   type="button"

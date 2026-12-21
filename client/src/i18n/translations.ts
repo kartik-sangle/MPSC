@@ -830,3 +830,99 @@ export function getLocalizedSubjectName(subject: string, lang: Language): string
   if (lang === 'en') return subject;
   return SUBJECT_MR_MAP[subject] ?? subject;
 }
+
+const QUESTION_TYPE_MR_MAP: Record<string, string> = {
+  direct_factual: 'वस्तुनिष्ठ प्रश्न',
+  application: 'उपयोजित प्रश्न',
+  multi_statement_ab: 'बहु-विधान प्रश्न (अ/ब)',
+  multi_statement_abcd: 'बहु-विधान प्रश्न',
+  statement_evaluation: 'विधान चाचणी प्रश्न',
+  how_many_correct: 'किती विधाने बरोबर?',
+  match_the_pairs: 'जोड्या जुळवा',
+  incorrect_statement_or_pair: 'अयोग्य जोडी / विधान',
+  chronological_or_spatial_order: 'कालक्रमानुसार क्रम लावा',
+  chronological_order: 'कालक्रमानुसार क्रम लावा',
+  chronological: 'कालक्रमानुसार क्रम लावा',
+  odd_one_out: 'गटात न बसणारा घटक',
+  assertion_reason: 'विधान आणि कारण',
+};
+
+const QUESTION_TYPE_EN_MAP: Record<string, string> = {
+  direct_factual: 'Objective MCQ',
+  application: 'Application MCQ',
+  multi_statement_ab: 'Multi-Statement (A/B)',
+  multi_statement_abcd: 'Multi-Statement',
+  statement_evaluation: 'Statement Evaluation',
+  how_many_correct: 'How Many Correct',
+  match_the_pairs: 'Match the Pairs',
+  incorrect_statement_or_pair: 'Incorrect Pair',
+  chronological_or_spatial_order: 'Chronological / Spatial Order',
+  chronological_order: 'Chronological Order',
+  chronological: 'Chronological Order',
+  odd_one_out: 'Odd One Out',
+  assertion_reason: 'Assertion & Reason',
+};
+
+export function getLocalizedQuestionTypeLabel(qType: string, lang: Language): string {
+  const key = (qType || 'direct_factual').trim().toLowerCase();
+  if (lang === 'mr') {
+    return QUESTION_TYPE_MR_MAP[key] ?? qType.replace(/_/g, ' ');
+  }
+  return QUESTION_TYPE_EN_MAP[key] ?? qType.replace(/_/g, ' ');
+}
+
+const TOPIC_MR_MAP: Record<string, string> = {
+  'social reformers of maharashtra': 'महाराष्ट्रातील समाजसुधारक',
+  'social reformers & organizations': 'महाराष्ट्रातील समाजसुधारक व संस्था',
+  '1857 revolt in maharashtra': 'महाराष्ट्रातील १८५७ चा उठाव',
+  '1857 revolt & pre-1857 uprisings': '१८५७ चा उठाव व पूर्व बंडे',
+  'labour and peasant movements': 'कामगार व शेतकरी चळवळी',
+  'peasant & labor movements (deccan, aituc)': 'शेतकरी व कामगार चळवळी',
+  'revolutionary movements, acts, inc & newspapers': 'क्रांतिकारी चळवळी, कायदे व वृत्तपत्रे',
+  'peaks and passes': 'शिखरे व महत्त्वाचे घाट',
+  'maharashtra drainage, water dividers & physiography': 'महाराष्ट्राची नदीप्रणाली व प्राकृतिक रचना',
+  'borders, location, districts & census 2011 demographics': 'सीमा, स्थान, जिल्हे व जनगणना २०११',
+  'climate (köppen), forests, minerals, agriculture & transport': 'हवामान (कोपेन), वने, खनिजे व शेती',
+  'poverty committees': 'दारिद्र्य मोजमाप समित्या',
+  'public finance & gst': 'सार्वजनिक वित्त व GST',
+  'banking, rbi, national income, inflation, agriculture, industry & population': 'बँकिंग, RBI, राष्ट्रीय उत्पन्न व महागाई',
+  'president vs governor & judiciary': 'राष्ट्रपती, राज्यपाल व न्यायव्यवस्था',
+  'governor, state legislature, judiciary & crucial articles': 'राज्यपाल, राज्य विधिमंडळ व महत्त्वाची कलमे',
+  'panchayati raj & urban local bodies (73rd/74th)': 'पंचायती राज (७३ वी व ७४ वी दुरुस्ती)',
+  'fundamental rights, dpsp & duties': 'मूलभूत हक्क, मार्गदर्शक तत्त्वे व कर्तव्ये',
+  'zoology and botany': 'प्राणिशास्त्र व वनस्पतिशास्त्र',
+  'chemistry': 'रसायनशास्त्र',
+  'chemistry & periodic table': 'रसायनशास्त्र व आवर्तसारणी',
+  'percentage': 'शेकडेवारी',
+  'profit and loss': 'नफा व तोटा',
+  'ratio and proportion & age': 'गुणोत्तर, प्रमाण व वय',
+  'simple & compound interest': 'सरळव्याज व चक्रवाढ व्याज',
+  'clock angle problem': 'घड्याळाचा कोन',
+  'state awards, schemes & districts': 'राज्य पुरस्कार, योजना व जिल्हे',
+  'key appointments, committees & obituaries': 'प्रमुख नियुक्त्या, समित्या व निधनवार्ता',
+  'isro missions': 'ISRO अंतराळ मोहिमा',
+  'axiom-4 & nisar': 'अ‍ॅक्सिऑम-४ व निसार मोहीम',
+};
+
+const INTERNAL_META_TOPIC_RE = /^(?:swapping|changing|replacing|mixing|reversing|confusing|altering|modifying|trap|distractor)\b/i;
+
+export function getLocalizedTopicLabel(topic: string, lang: Language): string {
+  const clean = (topic || '').trim();
+  if (!clean || INTERNAL_META_TOPIC_RE.test(clean)) {
+    return lang === 'mr' ? 'अभ्यासक्रम सराव' : 'Syllabus Practice';
+  }
+  if (lang === 'en') return clean;
+  return TOPIC_MR_MAP[clean.toLowerCase()] ?? clean;
+}
+
+const DIFFICULTY_MR_MAP: Record<string, string> = {
+  easy: 'सोपे',
+  medium: 'मध्यम',
+  hard: 'कठीण',
+};
+
+export function getLocalizedDifficultyLabel(difficulty: string, lang: Language): string {
+  const key = (difficulty || '').trim().toLowerCase();
+  if (lang === 'mr') return DIFFICULTY_MR_MAP[key] ?? difficulty;
+  return difficulty ? difficulty.charAt(0).toUpperCase() + difficulty.slice(1) : '';
+}

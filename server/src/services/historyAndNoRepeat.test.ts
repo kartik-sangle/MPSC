@@ -14,6 +14,7 @@ import {
 } from './dedupeAndTopicSpread.js';
 import { getSubjectBlueprint } from '../data/subjectTestBlueprints.js';
 import { buildFallbackQuestionsFromCounts } from '../data/fallbackQuestionsCore.js';
+import { validateMcqStructure } from './questionValidator.js';
 
 function makeSampleMcq(idx: number, subject: string, topic: string): McqQuestion {
   const uniqueEntities = [
@@ -293,5 +294,55 @@ describe('Zero-Repeat Engine, Near-Duplicate Rejection & Option Shuffling', () =
     // Positional "All of the above" / "वरीलपैकी सर्व" stays safely unshuffled at index 3
     assert.equal(outPositional.options.en[3], 'All of the above');
     assert.equal(outPositional.correctOptionIndex, 3);
+  });
+
+  it('rejects unsolvable match_the_pairs missing List-I/List-II and rejects meta-leak topics', () => {
+    const brokenMatch = validateMcqStructure({
+      id: 'broken-match',
+      subject: 'History',
+      topic: 'Swapping founding years',
+      difficulty: 'hard',
+      questionType: 'match_the_pairs',
+      question: {
+        en: 'Match the socio-religious reform organizations with their correct year of establishment:',
+        mr: 'खालील समाजसुधारकांच्या संस्थांना त्यांच्या योग्य स्थापनेच्या वर्षाशी जुळवा:',
+      },
+      options: {
+        en: ['A-3, B-1, C-4, D-2', 'A-1, B-3, C-2, D-4', 'A-2, B-4, C-1, D-3', 'A-4, B-2, C-3, D-1'],
+        mr: ['A-3, B-1, C-4, D-2', 'A-1, B-3, C-2, D-4', 'A-2, B-4, C-1, D-3', 'A-4, B-2, C-3, D-1'],
+      },
+      correctOptionIndex: 0,
+      explanation: {
+        en: 'Prarthana Samaj 1867, Satyashodhak 1873, Arya Samaj 1875, Ramakrishna Mission 1897.',
+        mr: 'प्रार्थना समाज १८६७, सत्यशोधक १८७३, आर्य समाज १८७५, रामकृष्ण मिशन १८९७.',
+      },
+      source: 'MPSC Syllabus Blueprint',
+    });
+    assert.equal(brokenMatch.valid, false);
+    assert.ok(brokenMatch.reasons.some((r) => r.includes('trap/distractor instruction')));
+    assert.ok(brokenMatch.reasons.some((r) => r.includes('missing full List-I / List-II')));
+
+    const fixedMatch = validateMcqStructure({
+      id: 'fixed-match',
+      subject: 'History',
+      topic: 'Social Reformers of Maharashtra',
+      difficulty: 'hard',
+      questionType: 'match_the_pairs',
+      question: {
+        en: 'Match the organizations with years:\nA. Prarthana Samaj — 1. 1873\nB. Satyashodhak Samaj — 2. 1897\nC. Arya Samaj — 3. 1867\nD. Ramakrishna Mission — 4. 1875',
+        mr: 'संस्था व वर्षे जुळवा:\nA. प्रार्थना समाज — 1. १८७३\nB. सत्यशोधक समाज — 2. १८९७\nC. आर्य समाज — 3. १८६७\nD. रामकृष्ण मिशन — 4. १८७५',
+      },
+      options: {
+        en: ['A-3, B-1, C-4, D-2', 'A-1, B-3, C-2, D-4', 'A-2, B-4, C-1, D-3', 'A-4, B-2, C-3, D-1'],
+        mr: ['A-3, B-1, C-4, D-2', 'A-1, B-3, C-2, D-4', 'A-2, B-4, C-1, D-3', 'A-4, B-2, C-3, D-1'],
+      },
+      correctOptionIndex: 0,
+      explanation: {
+        en: 'Prarthana Samaj 1867, Satyashodhak Samaj 1873, Arya Samaj 1875, Ramakrishna Mission 1897.',
+        mr: 'प्रार्थना समाज १८६७, सत्यशोधक समाज १८७३, आर्य समाज १८७५, रामकृष्ण मिशन १८९७.',
+      },
+      source: 'MPSC Syllabus Blueprint',
+    });
+    assert.equal(fixedMatch.valid, true, JSON.stringify(fixedMatch.reasons));
   });
 });
