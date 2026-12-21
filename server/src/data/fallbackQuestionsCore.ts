@@ -1387,6 +1387,8 @@ export function buildFallbackQuestionsFromCounts(
   options?: {
     excludedStems?: Set<string>;
     seed?: number;
+    topicKeywords?: string[];
+    difficultyMode?: 'easy' | 'medium' | 'hard' | 'mixed';
     excludePredicate?: (q: {
       questionEn: string;
       questionMr: string;
@@ -1397,6 +1399,10 @@ export function buildFallbackQuestionsFromCounts(
 ): McqQuestion[] {
   const subjects = Object.keys(counts);
   const excludedStems = options?.excludedStems ?? new Set<string>();
+  const topicKeywords = (options?.topicKeywords ?? [])
+    .map((k) => k.trim().toLowerCase())
+    .filter((k) => k.length >= 2);
+  const difficultyMode = options?.difficultyMode;
   const seed = options?.seed ?? testNumber * 1337;
   const rng = createSeededRng(seed);
 
@@ -1422,9 +1428,21 @@ export function buildFallbackQuestionsFromCounts(
       ? combinedBank
       : [...ORIGINAL_SYLLABUS_SEED_BANK, ...SEED_BANK, ...EXTRA_SEED_BANK];
 
-  // Bias selection order based on testNumber difficulty curve
-  const targetBand =
-    testNumber <= 3 ? 'easy' : testNumber <= 6 ? 'medium' : 'hard';
+  // Bias selection order based on explicit difficultyMode or testNumber curve
+  const targetBand: 'easy' | 'medium' | 'hard' =
+    difficultyMode === 'easy' || difficultyMode === 'medium' || difficultyMode === 'hard'
+      ? difficultyMode
+      : testNumber <= 3
+      ? 'easy'
+      : testNumber <= 6
+      ? 'medium'
+      : 'hard';
+
+  const matchesSelectedTopics = (q: SeedQuestion): boolean => {
+    if (topicKeywords.length === 0) return false;
+    const haystack = `${q.topic} ${q.subSubject ?? ''} ${q.question.en} ${q.question.mr}`.toLowerCase();
+    return topicKeywords.some((kw) => haystack.includes(kw));
+  };
 
   const assembled: McqQuestion[] = [];
   const usedInThisPaper = new Set<string>();
@@ -1453,13 +1471,37 @@ export function buildFallbackQuestionsFromCounts(
       (q) => excludedStems.has(q.question.en.trim()) && !usedInThisPaper.has(q.question.en.trim())
     );
 
-    // Prioritize original syllabus bank items, then tier-matched difficulty
-    const originalFirst = (items: SeedQuestion[]) => [
-      ...shuffleArrayWithRng(items.filter((q) => q.sourceFile && q.difficultyBand === targetBand), rng),
-      ...shuffleArrayWithRng(items.filter((q) => q.sourceFile && q.difficultyBand !== targetBand), rng),
-      ...shuffleArrayWithRng(items.filter((q) => !q.sourceFile && q.difficultyBand === targetBand), rng),
-      ...shuffleArrayWithRng(items.filter((q) => !q.sourceFile && q.difficultyBand !== targetBand), rng),
-    ];
+    // Prioritize topic-matched -> original syllabus bank -> tier-matched difficulty
+    const originalFirst = (items: SeedQuestion[]): SeedQuestion[] => {
+      const topicMatched = topicKeywords.length > 0 ? items.filter(matchesSelectedTopics) : items;
+      const otherItems = topicKeywords.length > 0 ? items.filter((q) => !matchesSelectedTopics(q)) : [];
+
+      const sortGroup = (group: SeedQuestion[]) => {
+        if (difficultyMode === 'mixed') {
+          const easyPool = shuffleArrayWithRng(group.filter((q) => q.difficultyBand === 'easy'), rng);
+          const medPool = shuffleArrayWithRng(group.filter((q) => q.difficultyBand === 'medium'), rng);
+          const hardPool = shuffleArrayWithRng(group.filter((q) => q.difficultyBand === 'hard'), rng);
+          const mixedOrder: SeedQuestion[] = [];
+          // 30% easy, 50% medium, 20% hard cycle (e.g., 3E, 5M, 2H per 10 items)
+          while (easyPool.length || medPool.length || hardPool.length) {
+            for (let m = 0; m < 2 && medPool.length; m++) mixedOrder.push(medPool.shift()!);
+            if (easyPool.length) mixedOrder.push(easyPool.shift()!);
+            for (let m = 0; m < 3 && medPool.length; m++) mixedOrder.push(medPool.shift()!);
+            for (let e = 0; e < 2 && easyPool.length; e++) mixedOrder.push(easyPool.shift()!);
+            for (let h = 0; h < 2 && hardPool.length; h++) mixedOrder.push(hardPool.shift()!);
+          }
+          return mixedOrder;
+        }
+        return [
+          ...shuffleArrayWithRng(group.filter((q) => q.sourceFile && q.difficultyBand === targetBand), rng),
+          ...shuffleArrayWithRng(group.filter((q) => q.sourceFile && q.difficultyBand !== targetBand), rng),
+          ...shuffleArrayWithRng(group.filter((q) => !q.sourceFile && q.difficultyBand === targetBand), rng),
+          ...shuffleArrayWithRng(group.filter((q) => !q.sourceFile && q.difficultyBand !== targetBand), rng),
+        ];
+      };
+
+      return [...sortGroup(topicMatched), ...sortGroup(otherItems)];
+    };
 
     const orderedUnseen = originalFirst(unexcluded);
     const orderedSeen = orderedUnseen.length >= needed ? [] : originalFirst(seenFallback);

@@ -7,6 +7,13 @@ import {
 } from './aiProviderService.js';
 import { formatFriendlyAiError } from './geminiService.js';
 import { buildFallbackQuestions } from '../data/fallbackQuestions.js';
+import { buildFallbackQuestionsFromCounts } from '../data/fallbackQuestionsCore.js';
+import {
+  getSubjectBlueprint,
+  scaleSubjectTestMinutes,
+  SUBJECT_TEST_BLUEPRINTS,
+} from '../data/subjectTestBlueprints.js';
+import { evaluateAttempt } from './scoringEngine.js';
 import {
   isMostlyDevanagariText,
   validateMcqStructure,
@@ -205,6 +212,79 @@ describe('Full 100-Question MPSC Combine Prelims Paper Audit (Marathi + Blueprin
     // Every answer option A-D used meaningfully across the 100-question paper
     for (const bucket of optionCountBuckets) {
       assert.ok(bucket >= 10, `Answer distribution skewed across A-D: ${optionCountBuckets}`);
+    }
+  });
+});
+
+describe('Subject-wise Test Blueprints, Scaling, Seen Exclusion & Evaluation', () => {
+  it('defines all 7 Combine Prelims subjects summing cleanly to 100 questions and scales timers at 0.6 min/Q', () => {
+    assert.equal(SUBJECT_TEST_BLUEPRINTS.length, 7);
+    const totalFullPaper = SUBJECT_TEST_BLUEPRINTS.reduce((sum, bp) => sum + bp.fullCount, 0);
+    assert.equal(totalFullPaper, 100);
+
+    assert.equal(scaleSubjectTestMinutes(10), 6);
+    assert.equal(scaleSubjectTestMinutes(15), 9);
+    assert.equal(scaleSubjectTestMinutes(20), 12);
+    assert.equal(scaleSubjectTestMinutes(25), 15);
+    assert.equal(scaleSubjectTestMinutes(1), 1);
+
+    assert.equal(getSubjectBlueprint('Economy').subject, 'Economics');
+    assert.equal(getSubjectBlueprint('Maths and Reasoning').subject, 'Math & Reasoning');
+  });
+
+  it('builds bilingual Marathi & English sets for all 7 subjects, avoids seen stems, and computes topicBreakdown & negative marking', () => {
+    for (const bp of SUBJECT_TEST_BLUEPRINTS) {
+      const qsFull = buildFallbackQuestionsFromCounts(
+        'group_b',
+        5,
+        { [bp.subject]: bp.fullCount },
+        {
+          seed: 101,
+          topicKeywords: bp.topics[0]?.matchKeywords ?? [],
+          difficultyMode: 'mixed',
+        }
+      );
+      assert.equal(qsFull.length, bp.fullCount, `${bp.subject} did not generate ${bp.fullCount} Qs`);
+
+      const qsFirst5 = buildFallbackQuestionsFromCounts(
+        'group_b',
+        5,
+        { [bp.subject]: 5 },
+        { seed: 101, difficultyMode: 'mixed' }
+      );
+      const seen5 = new Set(qsFirst5.map((q) => q.question.en.trim()));
+      const qsNext5 = buildFallbackQuestionsFromCounts(
+        'group_b',
+        5,
+        { [bp.subject]: 5 },
+        { seed: 202, excludedStems: seen5, difficultyMode: 'mixed' }
+      );
+      assert.equal(qsNext5.length, 5);
+      const overlapCount = qsNext5.filter((q) => seen5.has(q.question.en.trim())).length;
+      assert.equal(overlapCount, 0, `${bp.subject} repeated seen stems when unseen questions remained`);
+
+      const qs1 = qsFull;
+
+      for (const q of qs1) {
+        assert.equal(validateMcqStructure(q as unknown as ValidatableMcq, 'mr').valid, true);
+        assert.equal(validateMcqStructure(q as unknown as ValidatableMcq, 'en').valid, true);
+        assert.equal(/\bPYQ\b/i.test(`${q.question.en} ${q.question.mr} ${q.source || ''}`), false);
+      }
+
+      // Verify exact -0.25 negative marking and topicBreakdown calculation
+      const ans: Record<string, number | null> = {};
+      qs1.forEach((q, idx) => {
+        if (idx === 0) ans[q.id] = q.correctOptionIndex; // +1
+        else if (idx === 1) ans[q.id] = (q.correctOptionIndex + 1) % 4; // -0.25
+        else ans[q.id] = null;
+      });
+      const evaluated = evaluateAttempt('group_b', qs1, ans);
+      assert.equal(evaluated.totalCorrect, 1);
+      assert.equal(evaluated.totalIncorrect, 1);
+      assert.equal(evaluated.finalScore, 0.75);
+      assert.equal(evaluated.accuracyPercentage, 50);
+      assert.ok(evaluated.topicBreakdown && evaluated.topicBreakdown.length >= 1);
+      assert.ok(evaluated.weakTopics && evaluated.weakTopics.length >= 1);
     }
   });
 });

@@ -35,13 +35,13 @@
 
 @layer base {
   body {
-    font-family: 'Noto Sans Devanagari', 'Mukta', 'Plus Jakarta Sans', 'Anek Devanagari', system-ui, -apple-system, sans-serif;
+    font-family: 'Anek Devanagari', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-paper);
     color: var(--text-ink);
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Space Grotesk', 'Noto Sans Devanagari', 'Mukta', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Space Grotesk', 'Anek Devanagari', 'Noto Sans Devanagari', system-ui, sans-serif;
   }
 
   .font-mono-tabular {
@@ -51,9 +51,14 @@
 }
 
 .font-marathi {
-  font-family: 'Noto Sans Devanagari', 'Mukta', 'Anek Devanagari', system-ui, sans-serif;
-  font-weight: 600;
+  font-family: 'Anek Devanagari', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-weight: 500;
   line-height: 1.7;
+}
+
+.font-anek-map,
+.font-anek-map * {
+  font-family: 'Anek Devanagari', 'Noto Sans Devanagari', system-ui, sans-serif;
 }
 
 @layer utilities {

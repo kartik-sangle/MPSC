@@ -6,6 +6,7 @@ export interface LabelCandidate {
   priority: number; // 0 = selected, 1 = primary overview, 2 = medium zoom, 3 = high zoom detail
   minZoom: number;
   cssFontPx: number;
+  fontWeight?: 500 | 700;
   preferredDir?: 'center' | 'top' | 'right' | 'left' | 'bottom';
   allowLeaderLine?: boolean;
   /** Optional rotation degrees (-52..+52) for tangent-aligned river/range labels */
@@ -26,6 +27,7 @@ export interface PlacedLabel {
   text: string;
   displayText: string;
   svgFontSize: number;
+  fontWeight: 500 | 700;
   angleDeg: number;
   needsLeaderLine: boolean;
   box: { x1: number; y1: number; x2: number; y2: number };
@@ -57,9 +59,31 @@ export function truncateMapLabel(text: string, maxChars: number): string {
   return `${clean.slice(0, Math.max(4, maxChars - 1)).trimEnd()}…`;
 }
 
+let cachedMeasureCtx: CanvasRenderingContext2D | null | undefined;
+
+function measureRealMapTextCssWidth(
+  text: string,
+  cssFontPx: number,
+  fontWeight: 500 | 700
+): number | null {
+  if (typeof document === 'undefined') return null;
+  if (cachedMeasureCtx === undefined) {
+    try {
+      const canvas = document.createElement('canvas');
+      cachedMeasureCtx = canvas.getContext('2d');
+    } catch {
+      cachedMeasureCtx = null;
+    }
+  }
+  if (!cachedMeasureCtx) return null;
+  cachedMeasureCtx.font = `${fontWeight} ${cssFontPx}px "Anek Devanagari", "Noto Sans Devanagari", system-ui, sans-serif`;
+  const w = cachedMeasureCtx.measureText(text).width;
+  return w > 0 ? w : null;
+}
+
 /**
- * Converts desired screen-pixel label size into exact SVG viewBox bounding box (accounting for optional rotation),
- * guaranteeing zero CSS-pixel under-sizing or unmeasured overlaps across 390px, 768px, and 1440px screens.
+ * Converts desired screen-pixel label size into exact SVG viewBox bounding box (accounting for real measured
+ * Anek Devanagari font width & optional rotation), guaranteeing accurate collision boxes on 390px/768px/1440px.
  */
 function makeScreenCalibratedBox(
   cx: number,
@@ -68,12 +92,14 @@ function makeScreenCalibratedBox(
   cssFontPx: number,
   svgUnitsPerCssPx: number,
   angleDeg = 0,
-  compact = false
+  compact = false,
+  fontWeight: 500 | 700 = 500
 ): Box {
-  // Devanagari conjuncts + spaces + halo padding typically average ~0.64–0.74 em width per character
-  const charCssW = cssFontPx * (compact ? 0.64 : 0.72);
-  const rawCssW = Math.max(24, text.length * charCssW + 10);
-  const rawCssH = cssFontPx + 7;
+  const measuredW = measureRealMapTextCssWidth(text, cssFontPx, fontWeight);
+  const charCssW = cssFontPx * (compact ? 0.66 : 0.74);
+  const textCssW = measuredW !== null ? measuredW : text.length * charCssW;
+  const rawCssW = Math.max(26, textCssW + 12);
+  const rawCssH = cssFontPx + 8;
 
   const wSvg = rawCssW * svgUnitsPerCssPx;
   const hSvg = rawCssH * svgUnitsPerCssPx;
@@ -120,8 +146,8 @@ export function resolveLabelCollisions(
   const placed: PlacedLabel[] = [];
   let hiddenCount = candidates.length - visible.length;
 
-  const edgePad = 6 * svgUnitsPerCssPx;
-  const colPad = 4 * svgUnitsPerCssPx;
+  const edgePad = 8 * svgUnitsPerCssPx;
+  const colPad = 4.5 * svgUnitsPerCssPx;
 
   for (const cand of visible) {
     const displayText =
@@ -130,6 +156,7 @@ export function resolveLabelCollisions(
         : truncateMapLabel(cand.text, maxCharsPerLabel);
     const angleDeg = cand.angleDeg ?? 0;
     const svgFontSize = cand.cssFontPx * svgUnitsPerCssPx;
+    const fontWeight: 500 | 700 = cand.fontWeight ?? (cand.priority <= 1.2 ? 700 : 500);
 
     // Candidate radial displacement distances in screen CSS px -> SVG units
     const u = svgUnitsPerCssPx;
@@ -181,7 +208,8 @@ export function resolveLabelCollisions(
         cand.cssFontPx,
         svgUnitsPerCssPx,
         angleDeg,
-        cand.compact
+        cand.compact,
+        fontWeight
       );
 
       // Gently pull candidate inside full viewBox (0..840 x 0..704) when near map edges
@@ -202,7 +230,8 @@ export function resolveLabelCollisions(
             cand.cssFontPx,
             svgUnitsPerCssPx,
             angleDeg,
-            cand.compact
+            cand.compact,
+            fontWeight
           );
         }
       }
@@ -232,6 +261,7 @@ export function resolveLabelCollisions(
           text: cand.text,
           displayText,
           svgFontSize,
+          fontWeight,
           angleDeg,
           needsLeaderLine: Boolean(
             cand.allowLeaderLine && cand.offsetX === undefined && distCss > 16

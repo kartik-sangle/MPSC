@@ -49,7 +49,9 @@ import {
   TO_DEVANAGARI_DIGITS,
 } from '../i18n/translations';
 import { MainsDescriptivePractice } from './MainsDescriptivePractice';
+import { SubjectTestPanel } from './SubjectTestPanel';
 import type {
+  ActiveTestSession,
   DescriptiveTrackMeta,
   ExamTrack,
   ExamTrackId,
@@ -66,6 +68,7 @@ interface DashboardProps {
   questionCount: 25 | 50 | 80 | 100 | 150;
   onChangeQuestionCount: (count: 25 | 50 | 80 | 100 | 150) => void;
   onStartTest: (trackId: ExamTrackId, testNumber: number, forceRegenerate?: boolean) => void;
+  onStartSubjectSession: (session: ActiveTestSession) => void;
   onViewAttempt: (attemptId: number) => void;
   onOpenPyqAnalyzer: () => void;
   onOpenTricks: () => void;
@@ -218,6 +221,7 @@ export function Dashboard({
   questionCount,
   onChangeQuestionCount,
   onStartTest,
+  onStartSubjectSession,
   onViewAttempt,
   onOpenPyqAnalyzer,
   onOpenTricks,
@@ -234,8 +238,8 @@ export function Dashboard({
   const t = I18N[language].dashboard;
   const isMr = language === 'mr';
 
-  // Top-level 2-option Stage Switcher: Prelims (default) vs Mains
-  const [stageTab, setStageTab] = useState<'prelims' | 'mains'>('prelims');
+  // Top-level 3-option Stage Switcher: Prelims (default) | Subject-wise | Mains
+  const [stageTab, setStageTab] = useState<'prelims' | 'subject_wise' | 'mains'>('prelims');
   const [activeMainsHub, setActiveMainsHub] = useState<MainsHubId>('group_c_mains');
   const [selectedPostByHub, setSelectedPostByHub] = useState<{
     group_c_mains: string;
@@ -1057,11 +1061,11 @@ export function Dashboard({
           </div>
         </div>
 
-        {/* 2-Option Segmented Stage Switcher (ThreeUI Molded Rocker) */}
+        {/* 3-Option Segmented Stage Switcher (ThreeUI Molded Rocker) */}
         <div
           role="tablist"
           aria-label="Exam Stage Switcher"
-          className="threeui-rocker grid w-full max-w-xl grid-cols-2 rounded-xl p-1"
+          className="threeui-rocker grid w-full max-w-2xl grid-cols-3 rounded-xl p-1"
         >
           <button
             type="button"
@@ -1069,7 +1073,7 @@ export function Dashboard({
             aria-selected={stageTab === 'prelims'}
             data-testid="stage-tab-prelims"
             onClick={() => setStageTab('prelims')}
-            className={`font-marathi min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold transition sm:min-h-0 ${
+            className={`font-marathi min-h-[44px] rounded-lg px-2 py-2 text-xs font-bold transition sm:min-h-0 sm:px-4 sm:text-sm ${
               stageTab === 'prelims'
                 ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
                 : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
@@ -1080,10 +1084,24 @@ export function Dashboard({
           <button
             type="button"
             role="tab"
+            aria-selected={stageTab === 'subject_wise'}
+            data-testid="stage-tab-subject-wise"
+            onClick={() => setStageTab('subject_wise')}
+            className={`font-marathi min-h-[44px] rounded-lg px-2 py-2 text-xs font-bold transition sm:min-h-0 sm:px-4 sm:text-sm ${
+              stageTab === 'subject_wise'
+                ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
+            }`}
+          >
+            {t.stageSubjectWise}
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={stageTab === 'mains'}
             data-testid="stage-tab-mains"
             onClick={() => setStageTab('mains')}
-            className={`font-marathi min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold transition sm:min-h-0 ${
+            className={`font-marathi min-h-[44px] rounded-lg px-2 py-2 text-xs font-bold transition sm:min-h-0 sm:px-4 sm:text-sm ${
               stageTab === 'mains'
                 ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
                 : 'text-[#57534E] hover:text-[#002B5B] dark:text-[#A89F91] dark:hover:text-[#ECDBBA]'
@@ -1386,7 +1404,12 @@ export function Dashboard({
       </section>
 
       {/* LOWER WORKSPACE */}
-      {stageTab === 'prelims' ? (
+      {stageTab === 'subject_wise' ? (
+        <SubjectTestPanel
+          onStartSession={onStartSubjectSession}
+          onViewAttempt={onViewAttempt}
+        />
+      ) : stageTab === 'prelims' ? (
         renderMockSeriesPanel(activeTrack, false, true)
       ) : activeMainsHub === 'rajya_seva_mains' && descriptiveTrack ? (
         /* Rajya Seva Mains Descriptive Hub */

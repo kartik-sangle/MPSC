@@ -1183,7 +1183,8 @@ export async function generateCustomTopicQuestionsWithGemini(params: {
   trackId: ExamTrackId;
   subject: string;
   topic: string;
-  difficulty: QuestionDifficulty;
+  topics?: string[];
+  difficulty: QuestionDifficulty | 'mixed';
   language: 'mr' | 'en';
   count: number;
   referenceTitle?: string;
@@ -1196,6 +1197,7 @@ export async function generateCustomTopicQuestionsWithGemini(params: {
     trackId,
     subject,
     topic,
+    topics,
     difficulty,
     language,
     count,
@@ -1207,30 +1209,40 @@ export async function generateCustomTopicQuestionsWithGemini(params: {
 
   const track = EXAM_TRACKS[trackId];
   const hasReference = Boolean(referenceContent && referenceContent.trim().length >= 30);
+  const syllabusContext = buildSyllabusContextPromptForTrack([subject]);
   const groundedSourceLabel = hasReference
     ? `Reference: ${(referenceTitle || 'User Study Notes').trim()}`
     : `${track.title} Official Syllabus (${subject})`;
 
   const refBlock = hasReference
-    ? `\nMANDATORY FACTUAL REFERENCE MATERIAL ("${referenceTitle || 'Provided Notes'}"):\n"""\n${referenceContent!.trim().slice(0, 16000)}\n"""\nSTRICT GROUNDING RULE: Base factual questions ONLY on the reference material above. Set "source" to "${groundedSourceLabel}". Never invent statistics, dates, or external citations.`
-    : `\nGROUNDING RULE: Generate conceptually sound MPSC ${difficulty.toUpperCase()}-level questions aligned with the official MPSC syllabus for "${subject}" — "${topic}". Set "source" strictly to "${groundedSourceLabel}". Never invent fake page numbers, book editions, or unverified current events.`;
+    ? `\nMANDATORY FACTUAL REFERENCE MATERIAL ("${referenceTitle || 'Provided Notes'}"):\n"""\n${referenceContent!.trim().slice(0, 16000)}\n"""\nSTRICT GROUNDING RULE: Base factual questions ONLY on the reference material above. Set "source" to "${groundedSourceLabel}" and verificationStatus to "verified_syllabus". Never invent statistics, dates, or external citations.`
+    : `\nPRIMARY SYLLABUS FACTS FROM /syllabus NOTES & STRATEGY:\n"""\n${syllabusContext.slice(0, 9000)}\n"""\nGROUNDING & ACCURACY RULE: Generate ORIGINAL MPSC Combine Group B & C questions from the syllabus notes above (do NOT copy PYQ wording or label anything as PYQ). If a factual claim is NOT explicitly verified in the syllabus notes above, set verificationStatus to "needs_verification" instead of guessing dates/articles/committees.`;
+
+  const selectedTopicsLabel =
+    topics && topics.length > 0 ? topics.join(', ') : topic;
+  const difficultyInstruction =
+    difficulty === 'mixed'
+      ? 'Spread difficulty like a real MPSC exam: ~30% easy, ~50% medium, ~20% hard.'
+      : `Match overall "${difficulty}" difficulty cleanly while keeping MPSC Combine Prelims depth.`;
 
   // Request slight buffer (+2) so even if 2nd-AI solver discards a question, we meet count cleanly
   const requestCount = Math.min(25, count + (count >= 5 ? 2 : 1));
 
   const prompt = `You are a senior paper setter for ${track.title} (${track.marathiTitle}).
-Generate ${requestCount} bilingual (English + Marathi Devanagari) MCQs for:
+Generate ${requestCount} ORIGINAL, high-yield bilingual (English + Marathi Devanagari) MCQs for Subject-wise MPSC Prelims Practice:
 - Subject: "${subject}"
-- Topic: "${topic}"
-- Difficulty: "${difficulty}"
-- Primary Candidate Language Focus: ${language === 'mr' ? 'Marathi (मराठी)' : 'English'}
+- Focus Topic(s): "${selectedTopicsLabel}"
+- Difficulty Mix: ${difficultyInstruction}
+- Primary Candidate Language Focus: ${language === 'mr' ? 'Marathi (मराठी Devanagari ONLY for stems, options, and explanations; keep only well-known proper nouns/acronyms where standard)' : 'English'}
+- Blueprint Archetypes to mix across the batch: direct conceptual, multi-statement (A/B), 3-4 statement ("How many are correct?"), Match the Pair (A-B-C-D / I-II-III-IV), and Chronological / North-South Order.
 ${refBlock}
 
 Strict Output Rules:
-1. Return ${requestCount} unique MCQs with subject = "${subject}", topic = "${topic}", difficulty = "${difficulty}", source = "${groundedSourceLabel}".
-2. Every MCQ MUST have exactly 4 DISTINCT non-empty options in BOTH "optionsEn" and "optionsMr", and a SINGLE valid correctOptionIndex (0, 1, 2, or 3).
-3. Marathi text ("questionMr", "optionsMr", "explanationMr") must be natural, idiomatic MPSC-grade Marathi Devanagari (no awkward literal translation).
-4. Explain clearly in both languages why the right option is correct and why distractors fail.`;
+1. Return ${requestCount} unique NEW MCQs (NO "PYQ" tags, NO verbatim copies of past papers) with subject = "${subject}", topic set to the exact matched sub-topic name, source = "${groundedSourceLabel}".
+2. Include "sourceFile" and "sourcePage" citing the matched syllabus ref when grounded, plus verificationStatus ("verified_syllabus" or "needs_verification").
+3. Every MCQ MUST have exactly 4 DISTINCT non-empty options in BOTH "optionsEn" and "optionsMr", and a SINGLE valid correctOptionIndex (0, 1, 2, or 3), balanced across A-D.
+4. Maths & Reasoning problems MUST have an exact mathematically verified answer with step-by-step calculation in the explanation.
+5. Marathi text ("questionMr", "optionsMr", "explanationMr") must be natural, idiomatic MPSC-grade Marathi Devanagari.`;
 
   const res = await callStructuredJsonAcrossProviders({
     explicitApiKey: apiKey,
@@ -1252,13 +1264,17 @@ Strict Output Rules:
     throw new Error('Gemini returned 0 custom questions.');
   }
 
+  const defaultDiff: QuestionDifficulty = difficulty === 'mixed' ? 'medium' : difficulty;
   const candidates = rawList.map((q, idx) =>
     mapRawToValidatableMcq(
       {
         ...q,
         subject,
-        topic: topic || q.topic || subject,
-        difficulty,
+        topic: q.topic || selectedTopicsLabel || subject,
+        difficulty:
+          difficulty === 'mixed' && (q.difficulty === 'easy' || q.difficulty === 'medium' || q.difficulty === 'hard')
+            ? q.difficulty
+            : defaultDiff,
         source: groundedSourceLabel,
         sourceFile: hasReference ? (referenceTitle || 'User Study Notes') : q.sourceFile,
         sourcePage: hasReference ? 'Uploaded Reference' : q.sourcePage,
@@ -1266,7 +1282,7 @@ Strict Output Rules:
       },
       `custom-${seed}-${idx + 1}`,
       idx,
-      difficulty,
+      defaultDiff,
       groundedSourceLabel
     )
   );

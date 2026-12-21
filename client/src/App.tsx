@@ -26,6 +26,7 @@ import type {
   ExamTrack,
   ExamTrackId,
   MainsHubStatusMap,
+  ReviewQuestion,
 } from './types';
 
 function MainApp() {
@@ -51,6 +52,7 @@ function MainApp() {
 
   const [startingTestKey, setStartingTestKey] = useState<string | null>(null);
   const [syncingProgress, setSyncingProgress] = useState(false);
+  const [retryingWrong, setRetryingWrong] = useState(false);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const lastAutoSyncRef = useRef<number>(0);
 
@@ -146,6 +148,29 @@ function MainApp() {
       setActiveResult(result);
     } catch (err) {
       setDashboardError(err instanceof Error ? err.message : 'Could not load attempt.');
+    }
+  };
+
+  const handleRetryWrongQuestions = async (wrongQuestions: ReviewQuestion[]) => {
+    if (!activeResult || wrongQuestions.length === 0) return;
+    setRetryingWrong(true);
+    setDashboardError(null);
+    try {
+      const session = await api.createRetryWrongSession({
+        trackId: activeResult.trackId,
+        subjectLabel: activeResult.trackTitle,
+        language,
+        questions: wrongQuestions,
+      });
+      setActiveResult(null);
+      setActiveTest(null);
+      setPendingSession(session);
+    } catch (err) {
+      setDashboardError(
+        err instanceof Error ? err.message : 'Could not create retry wrong-questions session.'
+      );
+    } finally {
+      setRetryingWrong(false);
     }
   };
 
@@ -262,6 +287,10 @@ function MainApp() {
             setActiveResult(null);
             void refreshDashboardData();
           }}
+          onRetryWrongQuestions={(wrongQs) => {
+            void handleRetryWrongQuestions(wrongQs);
+          }}
+          retryingWrong={retryingWrong}
         />
       ) : adminOpen ? (
         <AdminReportsPage onBack={() => setAdminOpen(false)} />
@@ -314,6 +343,11 @@ function MainApp() {
           questionCount={questionCount}
           onChangeQuestionCount={setQuestionCount}
           onStartTest={handleStartTest}
+          onStartSubjectSession={(session) => {
+            setActiveResult(null);
+            setActiveTest(null);
+            setPendingSession(session);
+          }}
           onViewAttempt={handleViewAttempt}
           onOpenPyqAnalyzer={() => setPyqOpen(true)}
           onOpenTricks={() => {

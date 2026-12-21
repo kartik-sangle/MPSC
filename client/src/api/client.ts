@@ -5,6 +5,7 @@ import type {
   AttemptResult,
   DescriptivePaperId,
   DescriptiveTrackMeta,
+  ExamQuestion,
   ExamTrack,
   ExamTrackId,
   MainsEvaluationRecord,
@@ -12,6 +13,9 @@ import type {
   PdfTrickCardDraft,
   PyqAnalysisRecord,
   ReviewQuestion,
+  SubjectAttemptHistoryItem,
+  SubjectStatItem,
+  SubjectTestBlueprint,
   TrickCardItem,
   TrickSubjectId,
   User,
@@ -408,26 +412,77 @@ export const api = {
     });
   },
 
+  getSubjectBlueprints() {
+    if (shouldUseStaticStandalone()) return staticApi.getSubjectBlueprints();
+    return request<{
+      blueprints: SubjectTestBlueprint[];
+      presetCounts: number[];
+      officialMinutesPerQuestion: number;
+    }>('/api/questions/subject-blueprints');
+  },
+
+  getSubjectHistory() {
+    if (shouldUseStaticStandalone()) return staticApi.getSubjectHistory();
+    return request<{
+      subjectStats: SubjectStatItem[];
+      attempts: SubjectAttemptHistoryItem[];
+    }>('/api/questions/subject-history');
+  },
+
   generateCustomTest(payload: {
     trackId: ExamTrackId;
     subject: string;
-    topic: string;
-    difficulty: 'easy' | 'medium' | 'hard';
+    topic?: string;
+    topics?: string[];
+    difficulty: 'easy' | 'medium' | 'hard' | 'mixed';
     language: 'mr' | 'en';
     count: number;
+    useFullSubjectCount?: boolean;
     referenceMaterialId?: number;
     referenceTitle?: string;
     referenceContent?: string;
     freshOnly?: boolean;
   }) {
     if (shouldUseStaticStandalone()) return staticApi.generateCustomTest(payload);
-    return request<ActiveTestSession & { discardedBySecondAi?: number }>(
+    return request<ActiveTestSession & { discardedBySecondAi?: number; subject?: string }>(
       '/api/questions/custom-generate',
       {
         method: 'POST',
         body: JSON.stringify(payload),
       }
     );
+  },
+
+  generateSubjectTest(payload: {
+    trackId?: ExamTrackId;
+    subject: string;
+    topics?: string[];
+    difficulty: 'easy' | 'medium' | 'hard' | 'mixed';
+    language: 'mr' | 'en';
+    count: number;
+    useFullSubjectCount?: boolean;
+  }) {
+    if (shouldUseStaticStandalone()) return staticApi.generateCustomTest({ trackId: 'group_b', ...payload });
+    return request<ActiveTestSession & { discardedBySecondAi?: number; subject?: string }>(
+      '/api/questions/subject-test',
+      {
+        method: 'POST',
+        body: JSON.stringify({ trackId: 'group_b', ...payload }),
+      }
+    );
+  },
+
+  createRetryWrongSession(payload: {
+    trackId: ExamTrackId;
+    subjectLabel: string;
+    language: 'mr' | 'en';
+    questions: ReviewQuestion[];
+  }) {
+    if (shouldUseStaticStandalone()) return staticApi.createRetryWrongSession(payload);
+    return request<ActiveTestSession>('/api/questions/retry-wrong', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   },
 
   // Question Reports & Admin Review

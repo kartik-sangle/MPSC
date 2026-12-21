@@ -422,3 +422,55 @@ export interface TrickCardItem {
   source?: 'offline_bank' | 'gemini' | 'curated_fallback' | 'pdf_import';
   createdAt?: string;
 }
+
+export interface SubjectTopicMeta {
+  id: string;
+  labelEn: string;
+  labelMr: string;
+  weightPriority: 'high' | 'medium';
+  matchKeywords: string[];
+}
+
+export interface SubjectTestBlueprint {
+  subject: string;
+  labelEn: string;
+  labelMr: string;
+  fullCount: number;
+  officialMinutesPerQuestion: number;
+  blueprintNoteEn: string;
+  blueprintNoteMr: string;
+  topics: SubjectTopicMeta[];
+}
+
+export interface SubjectStatItem {
+  subject: string;
+  labelEn: string;
+  labelMr: string;
+  fullCount: number;
+  attemptsCount: number;
+  avgScorePct: number;
+  avgAccuracyPct: number;
+  bestScorePct: number;
+  latestScorePct: number | null;
+  totalQuestionsAttempted: number;
+}
+
+export interface SubjectAttemptHistoryItem {
+  attemptId: number;
+  testId: string;
+  trackId: ExamTrackId;
+  subject: string;
+  subjectLabelEn: string;
+  subjectLabelMr: string;
+  questionCount: number;
+  totalCorrect: number;
+  totalIncorrect: number;
+  totalUnattempted: number;
+  finalScore: number;
+  maxScore: number;
+  scorePercentage: number;
+  accuracyPercentage: number;
+  passed: boolean;
+  timeTakenSeconds: number;
+  submittedAt: string;
+}

@@ -278,6 +278,9 @@ export function MaharashtraMapsHub({
   const [showQuizHint, setShowQuizHint] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const [fontsReady, setFontsReady] = useState<boolean>(
+    () => typeof document === 'undefined' || !('fonts' in document)
+  );
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1280
   );
@@ -290,6 +293,30 @@ export function MaharashtraMapsHub({
         : 700
       : 700
   );
+
+  // Wait for Anek Devanagari (weights 500 & 700) before measuring & placing SVG labels
+  useEffect(() => {
+    if (typeof document === 'undefined' || !('fonts' in document)) {
+      setFontsReady(true);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      if (active) setFontsReady(true);
+    }, 1500);
+    Promise.allSettled([
+      document.fonts.load('500 14px "Anek Devanagari"'),
+      document.fonts.load('700 14px "Anek Devanagari"'),
+      document.fonts.ready,
+    ]).then(() => {
+      window.clearTimeout(timer);
+      if (active) setFontsReady(true);
+    });
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const updateSizes = () => {
@@ -485,9 +512,9 @@ export function MaharashtraMapsHub({
     [viewBoxBounds]
   );
 
-  // Screen-calibrated SVG scaling so map labels are >=12px on phone and >=13px on desktop/tablet
+  // Screen-calibrated SVG scaling (+0.2px margin so toFixed/scrollbar rounding never dips below 13/14px)
   const isPhoneViewport = viewportWidth < 640;
-  const minCssPx = isPhoneViewport ? 12 : 13;
+  const minCssPx = isPhoneViewport ? 13.2 : 14.2;
   const svgUnitsPerCssPx =
     viewBoxBounds.vw / Math.max(240, svgClientWidth);
 
@@ -806,8 +833,11 @@ export function MaharashtraMapsHub({
     currentQuizEntry.data.quizKind === 'tap_feature' &&
     !quizAnswerState;
 
-  // Unified collision-free label placement engine (>=12px phone, >=13px desktop, zero overlap, zero clipping)
+  // Unified collision-free label placement engine (>=13px phone, >=14px desktop, Anek Devanagari measured after font load)
   const { placedLabelsList, hiddenLabelCount } = useMemo(() => {
+    if (!fontsReady) {
+      return { placedLabelsList: [], hiddenLabelCount: 0 };
+    }
     const cands: LabelCandidate[] = [];
     const markerBoxes: Box[] = [];
     const nonDistrictLayers = Array.from(enabledLayers).filter((l) => l !== 'districts');
@@ -817,14 +847,14 @@ export function MaharashtraMapsHub({
         ? primaryActiveLayer
         : nonDistrictLayers[0] ?? 'districts';
 
-    // Screen-pixel font sizing scaled gently with zoom & never below 12px (phone) / 13px (desktop)
+    // Screen-pixel font sizing scaled gently with zoom & never below 13px (phone) / 14px (desktop)
     const primaryCssPx = Math.max(
       minCssPx,
-      Math.min(16, (isPhoneViewport ? 12.5 : 13.5) + (zoom - 1) * 0.9)
+      Math.min(18, (isPhoneViewport ? 13.5 : 14.5) + (zoom - 1) * 0.9)
     );
     const secondaryCssPx = Math.max(
       minCssPx,
-      Math.min(14.5, minCssPx + (zoom - 1) * 0.6)
+      Math.min(16, minCssPx + (zoom - 1) * 0.65)
     );
 
     // 0. Context State & Sea labels routed through collision detection too so zero overlap at any viewport!
@@ -873,6 +903,7 @@ export function MaharashtraMapsHub({
           priority: 1.05,
           minZoom: 1,
           cssFontPx: primaryCssPx,
+          fontWeight: 700,
           preferredDir: 'center',
         });
       }
@@ -889,7 +920,8 @@ export function MaharashtraMapsHub({
           text: isMr ? dist.nameMr : dist.nameEn,
           priority: isSel ? 0 : 2.6,
           minZoom: isSel ? 1 : distMinZoom,
-          cssFontPx: secondaryCssPx,
+          cssFontPx: isSel ? primaryCssPx : secondaryCssPx,
+          fontWeight: isSel ? 700 : 500,
           preferredDir: 'center',
           allowLeaderLine: true,
         });
@@ -939,6 +971,7 @@ export function MaharashtraMapsHub({
         priority: isSel ? 0 : p.priority + (isActiveLayer ? 0 : 0.4),
         minZoom: isSel ? 1 : p.minZoom,
         cssFontPx: p.priority === 1 ? primaryCssPx : secondaryCssPx,
+        fontWeight: isSel || p.priority === 1 ? 700 : 500,
         allowLeaderLine: true,
         compact: true,
       });
@@ -967,7 +1000,8 @@ export function MaharashtraMapsHub({
           priority: isSel ? 0 : (p.tier === 'main' || p.id === 'range-sahyadri' ? 0.95 : p.priority) + (isActiveLayer ? 0 : 0.45),
           minZoom: isSel ? 1 : p.minZoom,
           cssFontPx: p.tier === 'main' || p.layer === 'mountains' ? primaryCssPx : secondaryCssPx,
-          angleDeg: guide.arcLengthSvg * zoom >= 90 ? guide.angleDeg : 0,
+          fontWeight: isSel || p.tier === 'main' || p.id === 'range-sahyadri' ? 700 : 500,
+          angleDeg: guide.arcLengthSvg * zoom >= 48 ? guide.angleDeg : 0,
           offsetX: guide.normalOffsetX,
           offsetY: guide.normalOffsetY,
           allowLeaderLine: false,
@@ -991,6 +1025,7 @@ export function MaharashtraMapsHub({
       hiddenLabelCount: hiddenCount,
     };
   }, [
+    fontsReady,
     enabledLayers,
     primaryActiveLayer,
     zoom,
@@ -1010,7 +1045,7 @@ export function MaharashtraMapsHub({
   ]);
 
   return (
-    <main className="mx-auto max-w-7xl space-y-4 px-4 py-4 pb-24 sm:px-6 sm:py-6 lg:pb-8">
+    <main className="font-anek-map mx-auto max-w-7xl space-y-4 px-4 py-4 pb-24 sm:px-6 sm:py-6 lg:pb-8">
       {/* Header + Search + Toggleable Layers */}
       <section className="paper-card rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1459,6 +1494,22 @@ export function MaharashtraMapsHub({
               >
                 {isMr ? 'नाशिक' : 'Nashik'}
               </button>
+              <button
+                type="button"
+                data-testid="zoom-preset-kolhapur"
+                onClick={() => focusLonLat(74.35, 16.95, 2.45)}
+                className="min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-bold text-[#002B5B] hover:border-[#002B5B] dark:border-[#3A3A3A] dark:bg-[#1B1B1B] dark:text-[#ECDBBA]"
+              >
+                {isMr ? 'कोल्हापूर–सांगली' : 'Kolhapur–Sangli'}
+              </button>
+              <button
+                type="button"
+                data-testid="zoom-preset-vidarbha"
+                onClick={() => focusLonLat(79.15, 20.35, 2.15)}
+                className="min-h-[44px] sm:min-h-[36px] rounded-lg border border-[#E4DCCF] bg-[#F9F5EB] px-2.5 py-1 text-xs font-bold text-[#002B5B] hover:border-[#002B5B] dark:border-[#3A3A3A] dark:bg-[#1B1B1B] dark:text-[#ECDBBA]"
+              >
+                {isMr ? 'विदर्भ नद्या' : 'Vidarbha Rivers'}
+              </button>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -1875,8 +1926,8 @@ export function MaharashtraMapsHub({
                       textAnchor="middle"
                       dominantBaseline="middle"
                       fontSize={lbl.svgFontSize.toFixed(1)}
-                      fontFamily="'Noto Sans Devanagari', 'Mukta', 'Anek Devanagari', sans-serif"
-                      fontWeight={isDiv || isSangam || isSea ? 800 : 700}
+                      fontFamily="'Anek Devanagari', 'Noto Sans Devanagari', system-ui, sans-serif"
+                      fontWeight={lbl.fontWeight}
                       paintOrder="stroke"
                       strokeWidth={3.4 * svgUnitsPerCssPx}
                       strokeLinejoin="round"

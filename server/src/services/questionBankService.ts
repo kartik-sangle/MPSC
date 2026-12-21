@@ -143,10 +143,45 @@ function mapRowToMcq(row: QuestionBankRow, idx: number): ValidatableMcq {
   };
 }
 
+export async function getUserSeenQuestionStems(userId: number): Promise<Set<string>> {
+  const rows = await dbAll<{ questions_json: unknown }>(
+    `SELECT questions_json
+     FROM mock_tests
+     WHERE user_id = ? AND test_number = 0
+     ORDER BY created_at DESC
+     LIMIT 40`,
+    [userId]
+  );
+
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const qs = parseJsonCol<Array<{ question?: { en?: string; mr?: string } }>>(row.questions_json);
+    if (!Array.isArray(qs)) continue;
+    for (const q of qs) {
+      if (q?.question?.en) seen.add(normalizeStemKey(q.question.en));
+      if (q?.question?.mr) seen.add(normalizeStemKey(q.question.mr));
+    }
+  }
+  return seen;
+}
+
+const SUBJECT_QUERY_ALIASES: Record<string, string[]> = {
+  economics: ['economics', 'economy', 'indian economy'],
+  economy: ['economics', 'economy', 'indian economy'],
+  'math & reasoning': ['math & reasoning', 'maths and reasoning', 'maths & reasoning', 'reasoning & quantitative aptitude', 'quantitative aptitude'],
+  'maths and reasoning': ['math & reasoning', 'maths and reasoning', 'maths & reasoning', 'reasoning & quantitative aptitude'],
+  'general science': ['general science', 'science'],
+  'current affairs': ['current affairs'],
+  polity: ['polity', 'indian polity', 'polity & governance'],
+  history: ['history'],
+  geography: ['geography'],
+};
+
 export async function queryReusableQuestions(params: {
   subject?: string;
   topic?: string;
-  difficulty?: QuestionDifficulty | 'any';
+  topics?: string[];
+  difficulty?: QuestionDifficulty | 'mixed' | 'any';
   language?: 'mr' | 'en';
   excludeStems?: Set<string>;
   limit?: number;
@@ -154,6 +189,7 @@ export async function queryReusableQuestions(params: {
   const {
     subject,
     topic,
+    topics,
     difficulty = 'any',
     language = 'mr',
     excludeStems = new Set(),
@@ -163,16 +199,29 @@ export async function queryReusableQuestions(params: {
   const values: unknown[] = [language];
 
   if (subject && subject !== 'all') {
-    clauses.push('LOWER(subject) = LOWER(?)');
-    values.push(subject.trim());
+    const cleanSub = subject.trim().toLowerCase();
+    const aliases = SUBJECT_QUERY_ALIASES[cleanSub] ?? [cleanSub];
+    clauses.push(`LOWER(subject) IN (${aliases.map(() => '?').join(', ')})`);
+    values.push(...aliases);
   }
-  if (difficulty && difficulty !== 'any') {
+  if (difficulty && difficulty !== 'any' && difficulty !== 'mixed') {
     clauses.push('difficulty = ?');
     values.push(difficulty);
   }
-  if (topic && topic.trim()) {
-    clauses.push('LOWER(topic) LIKE ?');
-    values.push(`%${topic.trim().toLowerCase()}%`);
+
+  const normalizedTopics = [
+    ...(Array.isArray(topics) ? topics : []),
+    ...(topic && topic.trim() ? [topic] : []),
+  ]
+    .map((t) => t.trim().toLowerCase())
+    .filter((t) => t.length >= 2 && t !== 'all topics' && t !== 'all');
+
+  if (normalizedTopics.length > 0) {
+    const orClauses = normalizedTopics.map(() => '(LOWER(topic) LIKE ? OR LOWER(question_en) LIKE ?)');
+    clauses.push(`(${orClauses.join(' OR ')})`);
+    for (const kw of normalizedTopics) {
+      values.push(`%${kw}%`, `%${kw}%`);
+    }
   }
 
   const rows = await dbAll<QuestionBankRow>(
@@ -180,12 +229,12 @@ export async function queryReusableQuestions(params: {
      WHERE ${clauses.join(' AND ')}
      ORDER BY verified_by_second_ai DESC, created_at DESC
      LIMIT ?`,
-    [...values, Math.max(limit * 3, 50)]
+    [...values, Math.max(limit * 4, 70)]
   );
 
   const selected: ValidatableMcq[] = [];
   for (const r of rows) {
-    if (excludeStems.has(normalizeStemKey(r.question_en))) continue;
+    if (excludeStems.has(normalizeStemKey(r.question_en)) || excludeStems.has(normalizeStemKey(r.question_mr))) continue;
     if (/\[MPSC\s*PYQ\]/i.test(r.question_en) || /\[MPSC\s*PYQ\]/i.test(r.question_mr)) continue;
     const mapped = mapRowToMcq(r, selected.length);
     if (!validateMcqStructure(mapped, language).valid) continue;

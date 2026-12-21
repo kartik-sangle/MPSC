@@ -46,6 +46,7 @@ export interface I18nCopy {
     pyqBlueprintBtn: string;
     tricksBtn: string;
     stagePrelims: string;
+    stageSubjectWise: string;
     stageMains: string;
     unlockedCount: (n: number) => string;
     questionsMins: (q: number, m: number) => string;
@@ -254,6 +255,7 @@ const MR: I18nCopy = {
     pyqBlueprintBtn: 'PYQ भारांश व विश्लेषक',
     tricksBtn: 'ट्रिक्स व शॉर्टकट्स',
     stagePrelims: 'पूर्व परीक्षा (Prelims)',
+    stageSubjectWise: 'विषयनिहाय चाचणी',
     stageMains: 'मुख्य परीक्षा (Mains)',
     unlockedCount: (n) => `अनलॉक ${TO_DEVANAGARI_DIGITS(n)}/१०`,
     questionsMins: (q, m) => `${TO_DEVANAGARI_DIGITS(q)} प्रश्न • ${TO_DEVANAGARI_DIGITS(m)} मिनिटे`,
@@ -465,6 +467,7 @@ const EN: I18nCopy = {
     pyqBlueprintBtn: 'PYQ Weightage Blueprint & Analyzer',
     tricksBtn: 'Tricks & Shortcuts',
     stagePrelims: 'Prelims (पूर्व परीक्षा)',
+    stageSubjectWise: 'Subject-wise Test',
     stageMains: 'Mains (मुख्य परीक्षा)',
     unlockedCount: (n) => `${n}/10 Unlocked`,
     questionsMins: (q, m) => `${q} Qs • ${m} min`,

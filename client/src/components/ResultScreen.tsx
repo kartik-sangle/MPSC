@@ -3,9 +3,11 @@ import {
   ArrowLeft,
   Award,
   CheckCircle2,
+  Clock3,
   Flag,
   Languages,
   MinusCircle,
+  RotateCcw,
   Sparkles,
   Target,
   TrendingDown,
@@ -19,12 +21,19 @@ import type { AttemptResult, ReviewQuestion } from '../types';
 interface ResultScreenProps {
   result: AttemptResult;
   onBackToDashboard: () => void;
+  onRetryWrongQuestions?: (wrongQuestions: ReviewQuestion[]) => void;
+  retryingWrong?: boolean;
 }
 
 type ReviewFilter = 'all' | 'incorrect' | 'correct' | 'unattempted';
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
-export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
+export function ResultScreen({
+  result,
+  onBackToDashboard,
+  onRetryWrongQuestions,
+  retryingWrong = false,
+}: ResultScreenProps) {
   const { language, toggleLanguage } = useTheme();
   const t = I18N[language].result;
   const langToggle = I18N[language].brand.langToggleLabel;
@@ -34,6 +43,14 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
   const [reportingQuestion, setReportingQuestion] = useState<ReviewQuestion | null>(null);
 
   const { score } = result;
+  const wrongQuestions = useMemo(
+    () => result.questions.filter((q) => q.status === 'incorrect'),
+    [result.questions]
+  );
+  const secsPerQuestion = useMemo(() => {
+    if (!score.totalQuestions) return 0;
+    return Math.round((result.timeTakenSeconds / score.totalQuestions) * 10) / 10;
+  }, [result.timeTakenSeconds, score.totalQuestions]);
 
   const filteredQuestions = useMemo(() => {
     if (filter === 'all') return result.questions;
@@ -115,10 +132,17 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
               {t.scorecardEyebrow}
             </div>
             <h1 className="font-display mt-1 text-2xl font-bold text-[#002B5B] dark:text-[#ECDBBA]">
-              {result.trackTitle} —{' '}
-              {isMr
-                ? `सराव चाचणी ${TO_DEVANAGARI_DIGITS(result.testNumber)}`
-                : `Mock Test ${result.testNumber}`}
+              {result.testNumber >= 1
+                ? `${result.trackTitle} — ${
+                    isMr
+                      ? `सराव चाचणी ${TO_DEVANAGARI_DIGITS(result.testNumber)}`
+                      : `Mock Test ${result.testNumber}`
+                  }`
+                : `${
+                    score.subjectBreakdown?.[0]?.subject
+                      ? `${score.subjectBreakdown[0].subject} — `
+                      : `${result.trackTitle} — `
+                  }${isMr ? 'विषयनिहाय सराव चाचणी' : 'Subject-wise Practice Test'}`}
             </h1>
             <p className="font-mono-tabular mt-1 text-xs text-[#57534E] dark:text-[#A89F91]">
               +{score.marksPerCorrect.toFixed(2)} Correct | -
@@ -145,7 +169,7 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
         </div>
 
         {/* Key Metrics Grid */}
-        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-8">
           <div className="col-span-2 rounded-xl border border-[#001A38] bg-[#002B5B] p-4 text-[#F9F5EB] dark:border-[#7E2D1C] dark:bg-[#C84B31] dark:text-[#ECDBBA] sm:col-span-2 lg:col-span-1">
             <div className={`text-xs font-medium opacity-85 ${isMr ? 'font-marathi' : ''}`}>
               {t.finalScore}
@@ -165,6 +189,16 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
             </div>
             <div data-testid="result-accuracy" className="font-mono-tabular mt-1 text-xl font-bold text-[#002B5B] dark:text-[#ECDBBA]">
               {score.accuracyPercentage}%
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/70 p-4 dark:border-[#333333] dark:bg-[#161616]/70">
+            <div className={`flex items-center gap-1 text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+              <Clock3 className="h-3.5 w-3.5 text-[#002B5B] dark:text-[#ECDBBA]" />
+              <span>{isMr ? 'वेग / प्रश्न' : 'Time / Q'}</span>
+            </div>
+            <div data-testid="result-time-per-question" className="font-mono-tabular mt-1 text-xl font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+              {isMr ? `${TO_DEVANAGARI_DIGITS(secsPerQuestion.toFixed(1))}s` : `${secsPerQuestion.toFixed(1)}s`}
             </div>
           </div>
 
@@ -213,6 +247,36 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
             </div>
           </div>
         </div>
+
+        {wrongQuestions.length > 0 && onRetryWrongQuestions && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EA5455]/35 bg-[#EA5455]/8 px-4 py-3 dark:border-[#C84B31]/40 dark:bg-[#C84B31]/15">
+            <div className={`text-xs font-medium text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi text-sm' : ''}`}>
+              {isMr
+                ? `तुम्ही ${TO_DEVANAGARI_DIGITS(wrongQuestions.length)} प्रश्न चुकीचे सोडवले आहेत. अचूकता वाढवण्यासाठी फक्त तेच प्रश्न पुन्हा सोडवा.`
+                : `You missed ${wrongQuestions.length} question${wrongQuestions.length > 1 ? 's' : ''}. Drill only your wrong questions in a focused retry round.`}
+            </div>
+            <button
+              type="button"
+              data-testid="retry-wrong-questions-btn"
+              disabled={retryingWrong}
+              onClick={() => onRetryWrongQuestions(wrongQuestions)}
+              className={`threeui-keycap-primary inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-60 ${
+                isMr ? 'font-marathi' : ''
+              }`}
+            >
+              <RotateCcw className={`h-3.5 w-3.5 ${retryingWrong ? 'animate-spin' : ''}`} />
+              <span>
+                {retryingWrong
+                  ? isMr
+                    ? 'चाचणी तयार होत आहे...'
+                    : 'Preparing Retry...'
+                  : isMr
+                  ? `चुकीचे प्रश्न पुन्हा सोडवा (${TO_DEVANAGARI_DIGITS(wrongQuestions.length)})`
+                  : `Retry Wrong Questions (${wrongQuestions.length})`}
+              </span>
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Subject-wise Performance Bar Chart */}
@@ -306,6 +370,65 @@ export function ResultScreen({ result, onBackToDashboard }: ResultScreenProps) {
                 </span>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Topic-wise Breakdown (Granular) */}
+      {score.topicBreakdown && score.topicBreakdown.length > 0 && (
+        <section
+          data-testid="topic-breakdown-card"
+          className="paper-card rounded-xl p-5 sm:p-6"
+        >
+          <h2 className={`text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] sm:text-lg ${isMr ? 'font-marathi' : 'font-display'}`}>
+            {isMr ? 'घटकनिहाय कामगिरी (Topic-wise Breakdown)' : 'Topic-wise Performance Breakdown'}
+          </h2>
+          <p className={`mt-1 text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+            {isMr
+              ? 'प्रत्येक घटकातील अचूकता आणि बरोबर / चूक प्रश्नांचे वर्गीकरण'
+              : 'Accuracy percentage and question split across every tested topic'}
+          </p>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {score.topicBreakdown.map((tb) => {
+              const barColor =
+                tb.accuracyPercentage >= 70
+                  ? 'bg-[#1F6F50] dark:bg-[#346751]'
+                  : tb.accuracyPercentage >= 45
+                  ? 'bg-[#002B5B] dark:bg-[#ECDBBA]'
+                  : 'bg-[#EA5455] dark:bg-[#C84B31]';
+              return (
+                <div
+                  key={`${tb.subject}::${tb.topic}`}
+                  className="rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/60 p-3 dark:border-[#333333] dark:bg-[#161616]/60"
+                >
+                  <div className="flex items-start justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="truncate font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                        {tb.topic}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#57534E] dark:text-[#A89F91]">
+                        {tb.correct}C / {tb.incorrect}W / {tb.unattempted}U •{' '}
+                        {(
+                          tb.correct * score.marksPerCorrect -
+                          tb.incorrect * score.negativeMarksPerIncorrect
+                        ).toFixed(2)}{' '}
+                        marks
+                      </div>
+                    </div>
+                    <span className="font-mono-tabular shrink-0 font-bold text-[#002B5B] dark:text-[#ECDBBA]">
+                      {tb.accuracyPercentage}%
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EFE9DB] dark:bg-[#1B1B1B]">
+                    <div
+                      className={`h-full rounded-full ${barColor}`}
+                      style={{ width: `${Math.max(4, tb.accuracyPercentage)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}

@@ -611,6 +611,55 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       };
     },
 
+    async createAdhocTestSession(payload: {
+      trackId: ExamTrackId;
+      trackTitle: string;
+      subject: string;
+      questions: McqQuestion[];
+      durationMinutes: number;
+      tierNumber: number;
+    }): Promise<ActiveTestSession & { subject?: string }> {
+      const token = getToken();
+      const testId = `sb-adhoc-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const saved = await callRpc<{
+        testId: string;
+        trackId: ExamTrackId;
+        testNumber: number;
+        questionCount: number;
+        durationMinutes: number;
+        source: 'gemini_ai' | 'curated_fallback';
+        cached: boolean;
+        questions: McqQuestion[];
+      }>('mpsc_rpc_start_test', {
+        p_token: token,
+        p_test_id: testId,
+        p_track_id: payload.trackId,
+        p_test_number: 0,
+        p_question_count: payload.questions.length,
+        p_duration_minutes: payload.durationMinutes,
+        p_source: 'curated_fallback',
+        p_questions_json: payload.questions,
+        p_force_regenerate: true,
+      });
+
+      const tierInfo =
+        deps.difficultyTiers.find((t) => t.tier === payload.tierNumber) ?? deps.difficultyTiers[4];
+
+      return {
+        testId: saved.testId,
+        trackId: saved.trackId,
+        trackTitle: payload.trackTitle,
+        subject: payload.subject,
+        testNumber: 0,
+        difficultyTier: tierInfo,
+        questionCount: saved.questionCount,
+        durationMinutes: saved.durationMinutes,
+        source: saved.source,
+        cached: false,
+        questions: deps.sanitizeQuestions(saved.questions),
+      };
+    },
+
     async submitTest(
       testId: string,
       payload: { answers: Record<string, number | null>; timeTakenSeconds: number }

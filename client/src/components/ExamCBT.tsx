@@ -302,10 +302,14 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-base font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
-                  {session.trackTitle} —{' '}
-                  {isMr
-                    ? `सराव प्रश्नपत्रिका ${TO_DEVANAGARI_DIGITS(session.testNumber)}`
-                    : `Practice Paper ${session.testNumber}`}
+                  {session.trackTitle}
+                  {session.testNumber >= 1
+                    ? ` — ${
+                        isMr
+                          ? `सराव प्रश्नपत्रिका ${TO_DEVANAGARI_DIGITS(session.testNumber)}`
+                          : `Practice Paper ${session.testNumber}`
+                      }`
+                    : ''}
                 </span>
                 <span className="font-mono-tabular rounded border border-[#E4DCCF] bg-[#F9F5EB] px-2 py-0.5 text-[11px] font-bold text-[#EA5455] dark:border-[#333333] dark:bg-[#161616] dark:text-[#FDBA74]">
                   {session.source === 'gemini_ai' ? t.geminiAi : t.curatedPyq}
