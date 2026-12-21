@@ -230,7 +230,11 @@ export const api = {
 
   submitTest(
     testId: string,
-    payload: { answers: Record<string, number | null>; timeTakenSeconds: number }
+    payload: {
+      answers: Record<string, number | null>;
+      timeTakenSeconds: number;
+      questionTimings?: Record<string, number>;
+    }
   ) {
     if (shouldUseStaticStandalone()) return staticApi.submitTest(testId, payload);
     return request<AttemptResult>(`/api/tests/${testId}/submit`, {
@@ -483,6 +487,30 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+  },
+
+  async getSeenSummary(): Promise<{ bySubject: Record<string, number>; totalSeen: number }> {
+    if (shouldUseStaticStandalone()) return staticApi.getSeenSummary();
+    const res = await request<{
+      bySubject?: Record<string, number>;
+      seenCountBySubject?: Record<string, number>;
+      totalSeen: number;
+    }>('/api/questions/seen-summary');
+    return {
+      bySubject: res.bySubject ?? res.seenCountBySubject ?? {},
+      totalSeen: res.totalSeen ?? 0,
+    };
+  },
+
+  resetSeenQuestions(subject?: string) {
+    if (shouldUseStaticStandalone()) return staticApi.resetSeenQuestions(subject);
+    return request<{ deletedCount: number; subject: string | null }>(
+      '/api/questions/reset-seen',
+      {
+        method: 'POST',
+        body: JSON.stringify({ subject: subject || null }),
+      }
+    );
   },
 
   // Question Reports & Admin Review

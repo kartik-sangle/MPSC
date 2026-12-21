@@ -7,6 +7,15 @@ import {
   verifyFixedCredential,
 } from '../../../server/src/config/whitelist.ts';
 import { buildFallbackQuestionsFromCounts } from '../../../server/src/data/fallbackQuestionsCore.ts';
+import {
+  addQuestionToSeenIndex,
+  buildSeenFingerprintIndex,
+  computeQuestionContentHash,
+  isNearDuplicateQuestion,
+  normalizeQuestionStem,
+  selectQuestionsWithTopicSpread,
+  shuffleQuestionsAndOptions,
+} from '../../../server/src/services/dedupeAndTopicSpread.ts';
 import type { McqQuestion } from '../../../server/src/types.ts';
 import { supabase } from '../lib/supabase';
 import { createSupabaseCloudApi } from './supabaseRpc';
@@ -25,11 +34,13 @@ import type {
   ExamQuestion,
   ExamTrack,
   ExamTrackId,
+  Language,
   MainsEvaluationRecord,
   MainsEvaluationResult,
   MainsHubId,
   MainsHubStatusMap,
   PdfTrickCardDraft,
+  PerQuestionResult,
   PyqAnalysisRecord,
   ReviewQuestion,
   SubjectAttemptHistoryItem,
@@ -95,6 +106,11 @@ interface StoredMockTest {
   userId: number;
   trackId: ExamTrackId;
   testNumber: number;
+  testType?: 'full' | 'subject';
+  subject?: string;
+  topics?: string[];
+  language?: Language;
+  difficulty?: string;
   questionCount: number;
   difficultyTier: number;
   durationMinutes: number;
@@ -106,6 +122,16 @@ interface StoredMockTest {
 interface StoredAttemptRecord extends AttemptResult {
   userId: number;
   questionCount: number;
+  createdAt?: string;
+}
+
+interface LocalSeenEntry {
+  questionId: string;
+  contentHash: string;
+  normalizedStem: string;
+  subject: string;
+  topic: string;
+  seenAt: string;
 }
 
 interface StandaloneState {
@@ -119,6 +145,7 @@ interface StandaloneState {
   mainsEvaluations: (MainsEvaluationRecord & { userId: number })[];
   trickBookmarks: Record<number, string[]>;
   customTricks: Record<number, TrickCardItem[]>;
+  seenQuestions?: Record<number, LocalSeenEntry[]>;
   nextAttemptId: number;
   nextRecordId: number;
 }
@@ -711,14 +738,27 @@ export const staticApi = {
         attemptId: a.attemptId,
         trackId: a.trackId,
         testNumber: a.testNumber,
+        testType: a.testType ?? (a.testNumber === 0 ? 'subject' : 'full'),
+        subject:
+          a.subject ??
+          (a.testNumber === 0 ? a.score.subjectBreakdown?.[0]?.subject ?? 'Polity' : 'All Subjects'),
+        topics: a.topics ?? [],
+        language: a.language ?? 'mr',
+        difficulty: a.difficulty ?? 'mixed',
         questionCount: a.questionCount,
+        totalCorrect: a.score.totalCorrect,
+        totalIncorrect: a.score.totalIncorrect,
+        totalUnattempted: a.score.totalUnattempted,
         finalScore: a.score.finalScore,
         maxScore: a.score.maxScore,
         scorePercentage: a.score.scorePercentage,
         accuracyPercentage: a.score.accuracyPercentage,
         passed: a.score.passed,
+        subjectBreakdown: a.score.subjectBreakdown ?? [],
+        perQuestionResults: a.perQuestionResults ?? [],
         timeTakenSeconds: a.timeTakenSeconds,
         submittedAt: a.submittedAt,
+        createdAt: a.createdAt ?? a.submittedAt,
       })),
       highestScores,
       unlockedByLength: Object.fromEntries(
@@ -860,7 +900,11 @@ export const staticApi = {
 
   async submitTest(
     testId: string,
-    payload: { answers: Record<string, number | null>; timeTakenSeconds: number }
+    payload: {
+      answers: Record<string, number | null>;
+      timeTakenSeconds: number;
+      questionTimings?: Record<string, number>;
+    }
   ): Promise<AttemptResult> {
     if (supabaseCloud) return supabaseCloud.submitTest(testId, payload);
     const user = getCurrentStaticUser();
@@ -976,6 +1020,22 @@ export const staticApi = {
       }
     }
 
+    const perQuestionResults: PerQuestionResult[] = reviewQuestions.map((rq) => ({
+      questionId: rq.id,
+      subject: rq.subject,
+      topic: rq.topic || 'General',
+      selectedOption: rq.selectedOptionIndex,
+      correctOption: rq.correctOptionIndex,
+      isCorrect: rq.status === 'correct',
+      timeSpentSeconds: Math.max(0, Math.round(payload.questionTimings?.[rq.id] ?? 0)),
+    }));
+
+    const resolvedTestType: 'full' | 'subject' =
+      mock.testType ?? (mock.testNumber === 0 ? 'subject' : 'full');
+    const resolvedSubject =
+      mock.subject ??
+      (resolvedTestType === 'subject' ? reviewQuestions[0]?.subject ?? 'Polity' : 'All Subjects');
+
     const attemptId = state.nextAttemptId++;
     const result: StoredAttemptRecord = {
       userId: user.id,
@@ -985,9 +1045,15 @@ export const staticApi = {
       trackId: mock.trackId,
       trackTitle: meta.title,
       testNumber: mock.testNumber,
+      testType: resolvedTestType,
+      subject: resolvedSubject,
+      topics: mock.topics ?? [],
+      language: mock.language ?? 'mr',
+      difficulty: mock.difficulty ?? 'mixed',
       source: mock.source,
       timeTakenSeconds: payload.timeTakenSeconds,
       submittedAt: now,
+      createdAt: now,
       unlockedNextTest,
       unlockedMainsHub,
       score: {
@@ -1008,6 +1074,7 @@ export const staticApi = {
         passingPercentage: meta.passingPercentage,
         subjectBreakdown,
       },
+      perQuestionResults,
       questions: reviewQuestions,
     };
 
@@ -1044,15 +1111,27 @@ export const staticApi = {
       trackTitle: a.trackTitle,
       trackMarathiTitle: BASE_TRACK_META[a.trackId]?.marathiTitle,
       testNumber: a.testNumber,
+      testType: a.testType ?? (a.testNumber === 0 ? 'subject' : 'full'),
+      subject:
+        a.subject ??
+        (a.testNumber === 0 ? a.score.subjectBreakdown?.[0]?.subject ?? 'Polity' : 'All Subjects'),
+      topics: a.topics ?? [],
+      language: a.language ?? 'mr',
+      difficulty: a.difficulty ?? 'mixed',
       questionCount: a.questionCount,
+      totalCorrect: a.score.totalCorrect,
+      totalIncorrect: a.score.totalIncorrect,
+      totalUnattempted: a.score.totalUnattempted,
       finalScore: a.score.finalScore,
       maxScore: a.score.maxScore,
       scorePercentage: a.score.scorePercentage,
       accuracyPercentage: a.score.accuracyPercentage,
       passed: a.score.passed,
       subjectBreakdown: a.score.subjectBreakdown,
+      perQuestionResults: a.perQuestionResults ?? [],
       timeTakenSeconds: a.timeTakenSeconds,
       submittedAt: a.submittedAt,
+      createdAt: a.createdAt ?? a.submittedAt,
     }));
 
     return { attempts: items };
@@ -1338,28 +1417,40 @@ export const staticApi = {
     subjectStats: SubjectStatItem[];
     attempts: SubjectAttemptHistoryItem[];
   }> {
-    const user = getCurrentStaticUser();
-    const rawAttempts: AttemptHistoryItem[] = supabaseCloud
-      ? (await supabaseCloud.getAttempts({ testNumber: 0 })).attempts
-      : loadState().attempts
-          .filter((a) => a.userId === user.id && a.testNumber === 0)
-          .reverse()
-          .map((a) => ({
-            attemptId: a.attemptId,
-            trackId: a.trackId,
-            trackTitle: BASE_TRACK_META[a.trackId]?.title ?? a.trackId,
-            trackMarathiTitle: BASE_TRACK_META[a.trackId]?.marathiTitle ?? a.trackId,
-            testNumber: a.testNumber,
-            questionCount: a.questionCount,
-            finalScore: a.score.finalScore,
-            maxScore: a.score.maxScore,
-            scorePercentage: a.score.scorePercentage,
-            accuracyPercentage: a.score.accuracyPercentage,
-            passed: a.score.passed,
-            subjectBreakdown: a.score.subjectBreakdown ?? [],
-            timeTakenSeconds: a.timeTakenSeconds,
-            submittedAt: a.submittedAt,
-          }));
+    let rawAttempts: AttemptHistoryItem[] = [];
+    if (supabaseCloud) {
+      rawAttempts = (await supabaseCloud.getAttempts({ testNumber: 0 })).attempts;
+    } else {
+      const user = getCurrentStaticUser();
+      rawAttempts = loadState().attempts
+        .filter((a) => a.userId === user.id && (a.testType === 'subject' || a.testNumber === 0))
+        .map((a) => ({
+          attemptId: a.attemptId,
+          trackId: a.trackId,
+          trackTitle: BASE_TRACK_META[a.trackId]?.title ?? a.trackId,
+          trackMarathiTitle: BASE_TRACK_META[a.trackId]?.marathiTitle ?? a.trackId,
+          testNumber: a.testNumber,
+          testType: a.testType ?? 'subject',
+          subject: a.subject ?? a.score.subjectBreakdown?.[0]?.subject ?? 'Polity',
+          topics: a.topics ?? [],
+          language: a.language ?? 'mr',
+          difficulty: a.difficulty ?? 'mixed',
+          questionCount: a.questionCount,
+          totalCorrect: a.score.totalCorrect,
+          totalIncorrect: a.score.totalIncorrect,
+          totalUnattempted: a.score.totalUnattempted,
+          finalScore: a.score.finalScore,
+          maxScore: a.score.maxScore,
+          scorePercentage: a.score.scorePercentage,
+          accuracyPercentage: a.score.accuracyPercentage,
+          passed: a.score.passed,
+          subjectBreakdown: a.score.subjectBreakdown ?? [],
+          perQuestionResults: a.perQuestionResults ?? [],
+          timeTakenSeconds: a.timeTakenSeconds,
+          submittedAt: a.submittedAt,
+          createdAt: a.createdAt ?? a.submittedAt,
+        }));
+    }
 
     const perSubjectMap = new Map<
       string,
@@ -1392,7 +1483,10 @@ export const staticApi = {
     }
 
     const attempts: SubjectAttemptHistoryItem[] = rawAttempts.map((row) => {
-      const rawSubject = row.subjectBreakdown?.[0]?.subject ?? 'Polity';
+      const rawSubject =
+        (row.subject && row.subject !== 'All Subjects' ? row.subject : undefined) ??
+        row.subjectBreakdown?.[0]?.subject ??
+        'Polity';
       const bp = getSubjectBlueprint(rawSubject);
       const st = perSubjectMap.get(bp.subject);
       if (st) {
@@ -1410,17 +1504,25 @@ export const staticApi = {
         subject: bp.subject,
         subjectLabelEn: bp.labelEn,
         subjectLabelMr: bp.labelMr,
+        topics: row.topics ?? [],
+        language: row.language ?? 'mr',
+        difficulty: row.difficulty ?? 'mixed',
         questionCount: row.questionCount,
-        totalCorrect: row.subjectBreakdown.reduce((acc, s) => acc + s.correct, 0),
-        totalIncorrect: row.subjectBreakdown.reduce((acc, s) => acc + s.incorrect, 0),
-        totalUnattempted: row.subjectBreakdown.reduce((acc, s) => acc + s.unattempted, 0),
+        totalCorrect:
+          row.totalCorrect ?? row.subjectBreakdown.reduce((acc, s) => acc + s.correct, 0),
+        totalIncorrect:
+          row.totalIncorrect ?? row.subjectBreakdown.reduce((acc, s) => acc + s.incorrect, 0),
+        totalUnattempted:
+          row.totalUnattempted ?? row.subjectBreakdown.reduce((acc, s) => acc + s.unattempted, 0),
         finalScore: row.finalScore,
         maxScore: row.maxScore,
         scorePercentage: row.scorePercentage,
         accuracyPercentage: row.accuracyPercentage,
         passed: row.passed,
+        perQuestionResults: row.perQuestionResults ?? [],
         timeTakenSeconds: row.timeTakenSeconds,
         submittedAt: row.submittedAt,
+        createdAt: row.createdAt ?? row.submittedAt,
       };
     });
 
@@ -1453,7 +1555,7 @@ export const staticApi = {
     const bp = getSubjectBlueprint(payload.subject);
     const resolvedSubject = bp.subject;
     const count = payload.useFullSubjectCount ? bp.fullCount : payload.count;
-    const seed = Math.abs((Date.now() + Math.floor(Math.random() * 9999)) % 2147483647) || 1;
+    const seed = Math.abs((Date.now() + Math.floor(Math.random() * 99999)) % 2147483647) || 1;
     const topicInputs = [
       ...(payload.topics ?? []),
       ...(payload.topic ? [payload.topic] : []),
@@ -1464,44 +1566,145 @@ export const staticApi = {
         topicInputs.includes(t.labelEn) ||
         topicInputs.includes(t.labelMr)
     );
+    const activeTopicMetas = matched.length > 0 ? matched : bp.topics;
     const topicKeywords = Array.from(
       new Set(matched.length > 0 ? matched.flatMap((m) => m.matchKeywords) : [])
     );
     const tierNum =
       payload.difficulty === 'easy' ? 2 : payload.difficulty === 'hard' ? 8 : 5;
-    const questions = buildFallbackQuestionsFromCounts(
+
+    let remoteBank: McqQuestion[] = [];
+    let seenStems: string[] = [];
+    let seenHashes: string[] = [];
+
+    if (supabaseCloud) {
+      const unseenData = await supabaseCloud.getUnseenBankQuestions(resolvedSubject, 250);
+      remoteBank = unseenData.questions ?? [];
+      seenStems = unseenData.seenStems ?? [];
+      seenHashes = unseenData.seenHashes ?? [];
+    } else {
+      const user = getCurrentStaticUser();
+      const state = loadState();
+      const seenEntries = (state.seenQuestions?.[user.id] ?? []).filter(
+        (s) => s.subject.toLowerCase() === resolvedSubject.toLowerCase()
+      );
+      seenStems = seenEntries.map((s) => s.normalizedStem);
+      seenHashes = seenEntries.map((s) => s.contentHash);
+    }
+
+    const seenIndex = buildSeenFingerprintIndex(seenStems, seenHashes);
+
+    const languageFilter = (q: McqQuestion) => {
+      if (payload.language === 'mr') {
+        return /[\u0900-\u097F]{4,}/.test(q.question?.mr || '');
+      }
+      return Boolean((q.question?.en || '').trim().length >= 8);
+    };
+
+    const topicMatchFilter = (q: McqQuestion) => {
+      if (topicKeywords.length === 0) return true;
+      const hay = `${q.topic} ${q.subSubject ?? ''} ${q.question?.en ?? ''} ${q.question?.mr ?? ''}`.toLowerCase();
+      return topicKeywords.some((kw) => hay.includes(kw.toLowerCase()));
+    };
+
+    const filteredRemote = remoteBank.filter((q) => languageFilter(q) && topicMatchFilter(q));
+    const localPool = buildFallbackQuestionsFromCounts(
       payload.trackId,
       tierNum,
-      { [resolvedSubject]: count },
+      { [resolvedSubject]: Math.max(count * 6, 80) },
       { seed, topicKeywords, difficultyMode: payload.difficulty }
+    ).filter((q) => languageFilter(q));
+
+    // Combine Supabase unseen bank first, then unseen local fallback candidates
+    const combinedUnseen: McqQuestion[] = [];
+    const previewIndex = buildSeenFingerprintIndex(seenStems, seenHashes);
+    for (const candidate of [...filteredRemote, ...localPool]) {
+      if (!isNearDuplicateQuestion(candidate, previewIndex)) {
+        addQuestionToSeenIndex(candidate, previewIndex);
+        combinedUnseen.push(candidate);
+      }
+    }
+
+    const picked = selectQuestionsWithTopicSpread(
+      combinedUnseen,
+      activeTopicMetas,
+      count,
+      seenIndex
     );
-    const durationMinutes = scaleSubjectTestMinutes(questions.length);
+
+    if (picked.length === 0) {
+      const msg =
+        payload.language === 'mr'
+          ? `"${bp.labelMr}" मधील सर्व उपलब्ध न पाहिलेले प्रश्न पूर्ण झाले आहेत. पुन्हा नवीन सराव सुरू करण्यासाठी "पाहिलेले प्रश्न रीसेट करा" बटणावर क्लिक करा.`
+          : `You have solved all available unseen questions in ${bp.labelEn}. Click "Reset Seen Questions" to practice fresh attempts again.`;
+      throw new Error(`UNSEEN_EXHAUSTED: ${msg}`);
+    }
+
+    const shuffled = shuffleQuestionsAndOptions(picked);
+    const unseenExhausted = shuffled.length < count;
+    const aiNotice = unseenExhausted
+      ? payload.language === 'mr'
+        ? `नोट: निवडलेल्या घटकात फक्त ${shuffled.length} न पाहिलेले प्रश्न उपलब्ध होते. अधिक प्रश्नांसाठी "पाहिलेले प्रश्न रीसेट करा" वापरता येईल.`
+        : `Note: Only ${shuffled.length} unseen questions remained for the selected topic filter. Use "Reset Seen Questions" when ready.`
+      : undefined;
+
+    const durationMinutes = scaleSubjectTestMinutes(shuffled.length);
 
     if (supabaseCloud) {
       return supabaseCloud.createAdhocTestSession({
         trackId: payload.trackId,
         trackTitle: `${payload.language === 'en' ? bp.labelEn : bp.labelMr}`,
         subject: resolvedSubject,
-        questions,
+        questions: shuffled,
         durationMinutes,
         tierNumber: tierNum,
+        testType: 'subject',
+        topics: matched.map((m) => m.labelEn),
+        language: payload.language,
+        difficulty: payload.difficulty,
+        aiNotice,
+        unseenExhausted,
       });
     }
 
     const user = getCurrentStaticUser();
     const state = loadState();
     const testId = `custom-${Date.now()}`;
+    const now = new Date().toISOString();
+    state.seenQuestions = state.seenQuestions ?? {};
+    const existingSeen = state.seenQuestions[user.id] ?? [];
+    for (const q of shuffled) {
+      const stemText = q.question?.en || q.question?.mr || '';
+      const norm = normalizeQuestionStem(stemText);
+      const hash = computeQuestionContentHash(stemText);
+      if (!existingSeen.some((s) => s.contentHash === hash)) {
+        existingSeen.push({
+          questionId: q.id,
+          contentHash: hash,
+          normalizedStem: norm,
+          subject: resolvedSubject,
+          topic: q.topic || 'General',
+          seenAt: now,
+        });
+      }
+    }
+    state.seenQuestions[user.id] = existingSeen;
     state.mockTests[`${user.id}:custom:${testId}`] = {
       id: testId,
       userId: user.id,
       trackId: payload.trackId,
       testNumber: 0,
-      questionCount: questions.length,
+      testType: 'subject',
+      subject: resolvedSubject,
+      topics: matched.map((m) => m.labelEn),
+      language: payload.language,
+      difficulty: payload.difficulty,
+      questionCount: shuffled.length,
       difficultyTier: tierNum,
       durationMinutes,
       source: 'curated_fallback',
-      questions,
-      createdAt: new Date().toISOString(),
+      questions: shuffled,
+      createdAt: now,
     };
     saveState(state);
     return {
@@ -1509,14 +1712,72 @@ export const staticApi = {
       trackId: payload.trackId,
       trackTitle: `${payload.language === 'en' ? bp.labelEn : bp.labelMr}`,
       subject: resolvedSubject,
+      testType: 'subject',
+      topics: matched.map((m) => m.labelEn),
+      language: payload.language,
+      difficulty: payload.difficulty,
+      unseenExhausted,
+      aiNotice,
       testNumber: 0,
       difficultyTier: DIFFICULTY_TIERS[tierNum - 1] ?? DIFFICULTY_TIERS[4],
-      questionCount: questions.length,
+      questionCount: shuffled.length,
       durationMinutes,
       source: 'curated_fallback',
       cached: false,
-      questions: sanitizeQuestionsForExam(questions),
+      questions: sanitizeQuestionsForExam(shuffled),
     };
+  },
+
+  async getSeenSummary(): Promise<{ bySubject: Record<string, number>; totalSeen: number }> {
+    const bySubject: Record<string, number> = {};
+    let totalSeen = 0;
+    if (supabaseCloud) {
+      const results = await Promise.all(
+        SUBJECT_TEST_BLUEPRINTS.map(async (bp) => {
+          try {
+            const res = await supabaseCloud!.getUnseenBankQuestions(bp.subject, 1);
+            return { subject: bp.subject, count: res.seenStems?.length ?? 0 };
+          } catch {
+            return { subject: bp.subject, count: 0 };
+          }
+        })
+      );
+      for (const r of results) {
+        bySubject[r.subject] = r.count;
+        totalSeen += r.count;
+      }
+      return { bySubject, totalSeen };
+    }
+    const user = getCurrentStaticUser();
+    const entries = loadState().seenQuestions?.[user.id] ?? [];
+    for (const e of entries) {
+      bySubject[e.subject] = (bySubject[e.subject] ?? 0) + 1;
+      totalSeen += 1;
+    }
+    return { bySubject, totalSeen };
+  },
+
+  async resetSeenQuestions(
+    subject?: string
+  ): Promise<{ deletedCount: number; subject: string | null }> {
+    if (supabaseCloud) {
+      return supabaseCloud.resetSeenQuestions(subject);
+    }
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    state.seenQuestions = state.seenQuestions ?? {};
+    const current = state.seenQuestions[user.id] ?? [];
+    if (!subject) {
+      state.seenQuestions[user.id] = [];
+      saveState(state);
+      return { deletedCount: current.length, subject: null };
+    }
+    const remaining = current.filter(
+      (s) => s.subject.toLowerCase() !== subject.toLowerCase()
+    );
+    state.seenQuestions[user.id] = remaining;
+    saveState(state);
+    return { deletedCount: current.length - remaining.length, subject };
   },
 
   async createRetryWrongSession(payload: {

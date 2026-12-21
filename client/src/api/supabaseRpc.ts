@@ -1,4 +1,7 @@
-import { ACCESS_RESTRICTED_MESSAGE, getWhitelistedMemberId } from '../../../server/src/config/whitelist.ts';
+import {
+  ACCESS_RESTRICTED_MESSAGE,
+  getWhitelistedMemberId,
+} from '../../../server/src/config/whitelist.ts';
 import { buildFallbackQuestionsFromCounts } from '../../../server/src/data/fallbackQuestionsCore.ts';
 import type { McqQuestion } from '../../../server/src/types.ts';
 import { supabase } from '../lib/supabase';
@@ -11,9 +14,11 @@ import type {
   ExamQuestion,
   ExamTrack,
   ExamTrackId,
+  Language,
   MainsHubId,
   MainsHubStatusMap,
   PdfTrickCardDraft,
+  PerQuestionResult,
   ReviewQuestion,
   SubjectBreakdownItem,
   TrickCardItem,
@@ -52,7 +57,15 @@ interface RpcAttemptRow {
   mockTestId: string;
   trackId: ExamTrackId;
   testNumber: number;
+  testType?: 'full' | 'subject';
+  subject?: string;
+  topics?: string[];
+  language?: Language;
+  difficulty?: string;
   questionCount: number;
+  totalCorrect?: number;
+  totalIncorrect?: number;
+  totalUnattempted?: number;
   finalScore: number;
   maxScore: number;
   scorePercentage: number;
@@ -60,8 +73,10 @@ interface RpcAttemptRow {
   passed: boolean;
   unlockedNextTest: number | null;
   subjectBreakdown: SubjectBreakdownItem[];
+  perQuestionResults?: PerQuestionResult[];
   timeTakenSeconds: number;
   submittedAt: string;
+  createdAt?: string;
 }
 
 interface RpcProgressPayload {
@@ -249,6 +264,17 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
     }
   }
 
+  const sessionMetaCache = new Map<
+    string,
+    {
+      testType: 'full' | 'subject';
+      subject: string;
+      topics: string[];
+      language: Language;
+      difficulty: string;
+    }
+  >();
+
   function buildTracksAndHubs(progress: RpcProgressPayload) {
     const unlockedMapByTrack = new Map<ExamTrackId, Record<number, number>>();
     for (const trackId of Object.keys(deps.baseTrackMeta) as ExamTrackId[]) {
@@ -266,7 +292,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
     }
 
     for (const a of progress.attempts) {
-      if (!a.passed) continue;
+      if (!a.passed || a.testNumber < 1) continue;
       const map = unlockedMapByTrack.get(a.trackId);
       if (!map) continue;
       const nextTarget = Math.min(10, a.testNumber + 1);
@@ -490,14 +516,25 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
           attemptId: a.attemptId,
           trackId: a.trackId,
           testNumber: a.testNumber,
+          testType: a.testType ?? (a.testNumber === 0 ? 'subject' : 'full'),
+          subject: a.subject ?? (a.testNumber === 0 ? a.subjectBreakdown?.[0]?.subject ?? 'Polity' : 'All Subjects'),
+          topics: Array.isArray(a.topics) ? a.topics : [],
+          language: a.language ?? 'mr',
+          difficulty: a.difficulty ?? 'mixed',
           questionCount: a.questionCount,
+          totalCorrect: a.totalCorrect,
+          totalIncorrect: a.totalIncorrect,
+          totalUnattempted: a.totalUnattempted,
           finalScore: a.finalScore,
           maxScore: a.maxScore,
           scorePercentage: a.scorePercentage,
           accuracyPercentage: a.accuracyPercentage,
           passed: a.passed,
+          subjectBreakdown: a.subjectBreakdown ?? [],
+          perQuestionResults: Array.isArray(a.perQuestionResults) ? a.perQuestionResults : [],
           timeTakenSeconds: a.timeTakenSeconds,
           submittedAt: a.submittedAt,
+          createdAt: a.createdAt ?? a.submittedAt,
         })),
         highestScores,
         unlockedByLength: Object.fromEntries(
@@ -592,6 +629,11 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_source: 'curated_fallback',
         p_questions_json: questions,
         p_force_regenerate: forceForLangMismatch,
+        p_test_type: 'full',
+        p_subject: 'All Subjects',
+        p_topics_json: [],
+        p_language: lang,
+        p_difficulty: 'mixed',
       });
 
       const tierInfo =
@@ -602,6 +644,10 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         trackId: saved.trackId,
         trackTitle: track.title,
         testNumber: saved.testNumber,
+        testType: 'full',
+        subject: 'All Subjects',
+        language: lang,
+        difficulty: 'mixed',
         difficultyTier: tierInfo,
         questionCount: saved.questionCount,
         durationMinutes: saved.durationMinutes,
@@ -618,9 +664,19 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       questions: McqQuestion[];
       durationMinutes: number;
       tierNumber: number;
+      testType?: 'full' | 'subject';
+      topics?: string[];
+      language?: Language;
+      difficulty?: 'easy' | 'medium' | 'hard' | 'mixed';
+      aiNotice?: string;
+      unseenExhausted?: boolean;
     }): Promise<ActiveTestSession & { subject?: string }> {
       const token = getToken();
       const testId = `sb-adhoc-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const testType = payload.testType ?? 'subject';
+      const language = payload.language ?? 'mr';
+      const difficulty = payload.difficulty ?? 'mixed';
+      const topics = payload.topics ?? [];
       const saved = await callRpc<{
         testId: string;
         trackId: ExamTrackId;
@@ -640,6 +696,19 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_source: 'curated_fallback',
         p_questions_json: payload.questions,
         p_force_regenerate: true,
+        p_test_type: testType,
+        p_subject: payload.subject,
+        p_topics_json: topics,
+        p_language: language,
+        p_difficulty: difficulty,
+      });
+
+      sessionMetaCache.set(saved.testId, {
+        testType,
+        subject: payload.subject,
+        topics,
+        language,
+        difficulty,
       });
 
       const tierInfo =
@@ -650,6 +719,12 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         trackId: saved.trackId,
         trackTitle: payload.trackTitle,
         subject: payload.subject,
+        testType,
+        topics,
+        language,
+        difficulty,
+        unseenExhausted: payload.unseenExhausted,
+        aiNotice: payload.aiNotice,
         testNumber: 0,
         difficultyTier: tierInfo,
         questionCount: saved.questionCount,
@@ -662,7 +737,11 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
 
     async submitTest(
       testId: string,
-      payload: { answers: Record<string, number | null>; timeTakenSeconds: number }
+      payload: {
+        answers: Record<string, number | null>;
+        timeTakenSeconds: number;
+        questionTimings?: Record<string, number>;
+      }
     ): Promise<AttemptResult> {
       const token = getToken();
       const testRow = await callRpc<{
@@ -755,6 +834,28 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         }
       );
 
+      const sessionMeta = sessionMetaCache.get(testRow.testId);
+      const resolvedTestType: 'full' | 'subject' =
+        sessionMeta?.testType ?? (testRow.testNumber === 0 ? 'subject' : 'full');
+      const resolvedSubject =
+        sessionMeta?.subject ??
+        (resolvedTestType === 'subject'
+          ? reviewQuestions[0]?.subject ?? 'Polity'
+          : 'All Subjects');
+      const resolvedTopics = sessionMeta?.topics ?? [];
+      const resolvedLang: Language = sessionMeta?.language ?? 'mr';
+      const resolvedDiff = sessionMeta?.difficulty ?? 'mixed';
+
+      const perQuestionResults: PerQuestionResult[] = reviewQuestions.map((rq) => ({
+        questionId: rq.id,
+        subject: rq.subject,
+        topic: rq.topic || 'General',
+        selectedOption: rq.selectedOptionIndex,
+        correctOption: rq.correctOptionIndex,
+        isCorrect: rq.status === 'correct',
+        timeSpentSeconds: Math.max(0, Math.round(payload.questionTimings?.[rq.id] ?? 0)),
+      }));
+
       const saved = await callRpc<{
         attemptId: number;
         submittedAt: string;
@@ -779,6 +880,12 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_passed: passed,
         p_subject_breakdown_json: subjectBreakdown,
         p_time_taken_seconds: Math.max(0, Math.round(payload.timeTakenSeconds)),
+        p_test_type: resolvedTestType,
+        p_subject: resolvedSubject,
+        p_topics_json: resolvedTopics,
+        p_language: resolvedLang,
+        p_difficulty: resolvedDiff,
+        p_per_question_results_json: perQuestionResults,
       });
 
       const unlockedMainsHub = saved.unlockedMainsHub
@@ -795,6 +902,11 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         trackId: testRow.trackId,
         trackTitle: meta.title,
         testNumber: testRow.testNumber,
+        testType: resolvedTestType,
+        subject: resolvedSubject,
+        topics: resolvedTopics,
+        language: resolvedLang,
+        difficulty: resolvedDiff,
         source: testRow.source,
         timeTakenSeconds: payload.timeTakenSeconds,
         submittedAt: saved.submittedAt,
@@ -818,6 +930,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
           passingPercentage: meta.passingPercentage,
           subjectBreakdown,
         },
+        perQuestionResults,
         questions: reviewQuestions,
       };
     },
@@ -916,17 +1029,52 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         trackTitle: deps.baseTrackMeta[a.trackId]?.title ?? a.trackId,
         trackMarathiTitle: deps.baseTrackMeta[a.trackId]?.marathiTitle ?? a.trackId,
         testNumber: a.testNumber,
+        testType: a.testType ?? (a.testNumber === 0 ? 'subject' : 'full'),
+        subject: a.subject ?? (a.testNumber === 0 ? a.subjectBreakdown?.[0]?.subject ?? 'Polity' : 'All Subjects'),
+        topics: Array.isArray(a.topics) ? a.topics : [],
+        language: a.language ?? 'mr',
+        difficulty: a.difficulty ?? 'mixed',
         questionCount: a.questionCount,
+        totalCorrect: a.totalCorrect,
+        totalIncorrect: a.totalIncorrect,
+        totalUnattempted: a.totalUnattempted,
         finalScore: a.finalScore,
         maxScore: a.maxScore,
         scorePercentage: a.scorePercentage,
         accuracyPercentage: a.accuracyPercentage,
         passed: a.passed,
         subjectBreakdown: a.subjectBreakdown ?? [],
+        perQuestionResults: Array.isArray(a.perQuestionResults) ? a.perQuestionResults : [],
         timeTakenSeconds: a.timeTakenSeconds,
         submittedAt: a.submittedAt,
+        createdAt: a.createdAt ?? a.submittedAt,
       }));
-      return { attempts: items.reverse() };
+      // mpsc_rpc_get_progress already orders DESC (newest first)
+      return { attempts: items };
+    },
+
+    async getUnseenBankQuestions(subject: string, limit = 150) {
+      const token = getToken();
+      return callRpc<{
+        questions: McqQuestion[];
+        seenHashes: string[];
+        seenStems: string[];
+      }>('mpsc_rpc_get_unseen_bank_questions', {
+        p_token: token,
+        p_subject: subject,
+        p_limit: limit,
+      });
+    },
+
+    async resetSeenQuestions(subject?: string) {
+      const token = getToken();
+      return callRpc<{ deletedCount: number; subject: string | null }>(
+        'mpsc_rpc_reset_seen_questions',
+        {
+          p_token: token,
+          p_subject: subject ?? null,
+        }
+      );
     },
 
     async getTricks() {

@@ -81,10 +81,10 @@ export async function getUnlockedUpToByLength(
     result[len] = found?.unlocked_up_to ?? 1;
   }
 
-  // Consistency backfill from persisted passed test_attempts (single source of truth)
+  // Consistency backfill from persisted passed test_attempts (single source of truth, full mocks only)
   const passedAttempts = await dbAll<{ test_number: number; question_count: number }>(
     `SELECT test_number, question_count FROM test_attempts
-     WHERE user_id = ? AND track_id = ? AND passed = 1`,
+     WHERE user_id = ? AND track_id = ? AND passed = 1 AND test_number >= 1`,
     [userId, trackId]
   );
 

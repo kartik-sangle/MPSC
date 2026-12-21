@@ -29,6 +29,40 @@ import type {
   ReviewQuestion,
 } from './types';
 
+const PENDING_SUBMISSIONS_KEY = 'mpsc_pending_submissions_v1';
+
+interface PendingSubmission {
+  testId: string;
+  userId: number;
+  answers: Record<string, number | null>;
+  timeTakenSeconds: number;
+  questionTimings: Record<string, number>;
+  queuedAt: string;
+}
+
+function readPendingSubmissions(): PendingSubmission[] {
+  try {
+    const raw = localStorage.getItem(PENDING_SUBMISSIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingSubmissions(items: PendingSubmission[]): void {
+  try {
+    if (items.length === 0) {
+      localStorage.removeItem(PENDING_SUBMISSIONS_KEY);
+    } else {
+      localStorage.setItem(PENDING_SUBMISSIONS_KEY, JSON.stringify(items));
+    }
+  } catch {
+    // ignore quota errors
+  }
+}
+
 function MainApp() {
   const { user, loading: authLoading } = useAuth();
   const { darkMode, language } = useTheme();
@@ -54,12 +88,55 @@ function MainApp() {
   const [syncingProgress, setSyncingProgress] = useState(false);
   const [retryingWrong, setRetryingWrong] = useState(false);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
+  const [progressRefreshKey, setProgressRefreshKey] = useState(0);
+  const [pendingSubmissions, setPendingSubmissions] = useState<PendingSubmission[]>(() =>
+    readPendingSubmissions()
+  );
+  const [flushingPending, setFlushingPending] = useState(false);
   const lastAutoSyncRef = useRef<number>(0);
+
+  const flushPendingSubmissions = useCallback(async () => {
+    if (!user) return;
+    const mine = readPendingSubmissions().filter((p) => p.userId === user.id);
+    if (mine.length === 0) {
+      setPendingSubmissions([]);
+      return;
+    }
+    setFlushingPending(true);
+    let currentAll = readPendingSubmissions();
+    let syncedAny = false;
+    try {
+      for (const item of mine) {
+        try {
+          await api.submitTest(item.testId, {
+            answers: item.answers,
+            timeTakenSeconds: item.timeTakenSeconds,
+            questionTimings: item.questionTimings,
+          });
+          localStorage.removeItem(`mpsc_cbt_draft_${item.testId}`);
+          currentAll = currentAll.filter((x) => !(x.testId === item.testId && x.userId === item.userId));
+          writePendingSubmissions(currentAll);
+          syncedAny = true;
+        } catch {
+          // Stop flushing further items if still offline
+          break;
+        }
+      }
+      setPendingSubmissions(currentAll.filter((p) => p.userId === user.id));
+      if (syncedAny) {
+        setProgressRefreshKey((k) => k + 1);
+      }
+    } finally {
+      setFlushingPending(false);
+    }
+  }, [user]);
 
   const refreshDashboardData = useCallback(async () => {
     if (!user) return;
     setSyncingProgress(true);
+    setDashboardError(null);
     try {
+      await flushPendingSubmissions();
       const progress = await api.getUserProgress();
       setTracks(progress.tracks);
       setDescriptiveTrack(progress.descriptiveTrack);
@@ -70,7 +147,7 @@ function MainApp() {
     } finally {
       setSyncingProgress(false);
     }
-  }, [user]);
+  }, [user, flushPendingSubmissions]);
 
   useEffect(() => {
     if (user) {
@@ -94,9 +171,11 @@ function MainApp() {
       void refreshDashboardData();
     };
     window.addEventListener('focus', maybeSync);
+    window.addEventListener('online', maybeSync);
     document.addEventListener('visibilitychange', maybeSync);
     return () => {
       window.removeEventListener('focus', maybeSync);
+      window.removeEventListener('online', maybeSync);
       document.removeEventListener('visibilitychange', maybeSync);
     };
   }, [user, activeTest, refreshDashboardData]);
@@ -128,16 +207,44 @@ function MainApp() {
 
   const handleSubmitExam = async (
     answers: Record<string, number | null>,
-    timeTakenSeconds: number
+    timeTakenSeconds: number,
+    questionTimings: Record<string, number>
   ) => {
-    if (!activeTest) return;
-    const result = await api.submitTest(activeTest.testId, {
-      answers,
-      timeTakenSeconds,
-    });
-    setActiveTest(null);
-    setActiveResult(result);
-    await refreshDashboardData();
+    if (!activeTest || !user) return;
+    try {
+      const result = await api.submitTest(activeTest.testId, {
+        answers,
+        timeTakenSeconds,
+        questionTimings,
+      });
+      const cleaned = readPendingSubmissions().filter(
+        (x) => !(x.testId === activeTest.testId && x.userId === user.id)
+      );
+      writePendingSubmissions(cleaned);
+      setPendingSubmissions(cleaned.filter((x) => x.userId === user.id));
+      setActiveTest(null);
+      setActiveResult(result);
+      setProgressRefreshKey((k) => k + 1);
+      await refreshDashboardData();
+    } catch (err) {
+      const current = readPendingSubmissions().filter(
+        (x) => !(x.testId === activeTest.testId && x.userId === user.id)
+      );
+      const next: PendingSubmission[] = [
+        ...current,
+        {
+          testId: activeTest.testId,
+          userId: user.id,
+          answers,
+          timeTakenSeconds,
+          questionTimings,
+          queuedAt: new Date().toISOString(),
+        },
+      ];
+      writePendingSubmissions(next);
+      setPendingSubmissions(next.filter((x) => x.userId === user.id));
+      throw err;
+    }
   };
 
   const handleViewAttempt = async (attemptId: number) => {
@@ -278,6 +385,36 @@ function MainApp() {
         }}
       />
 
+      {user && pendingSubmissions.some((p) => p.userId === user.id) && (
+        <div
+          data-testid="pending-submissions-banner"
+          className="mx-auto mt-3 max-w-6xl px-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EA5455]/45 bg-[#EA5455]/12 px-4 py-2.5 text-xs font-semibold text-[#002B5B] dark:border-[#C84B31]/60 dark:bg-[#C84B31]/20 dark:text-[#ECDBBA]">
+            <span className={language === 'mr' ? 'font-marathi' : ''}>
+              {language === 'mr'
+                ? `⚠️ ${pendingSubmissions.filter((p) => p.userId === user.id).length} चाचणी निकाल सर्व्हरवर सेव्ह करणे बाकी आहे (लोकल स्टोरेजमध्ये सुरक्षित).`
+                : `⚠️ ${pendingSubmissions.filter((p) => p.userId === user.id).length} completed test result queued locally and awaiting sync.`}
+            </span>
+            <button
+              type="button"
+              data-testid="retry-pending-sync-btn"
+              disabled={flushingPending}
+              onClick={() => void refreshDashboardData()}
+              className="threeui-keycap-primary min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold disabled:opacity-60"
+            >
+              {flushingPending
+                ? language === 'mr'
+                  ? 'सिंक होत आहे...'
+                  : 'Syncing...'
+                : language === 'mr'
+                  ? 'आता सिंक करा'
+                  : 'Retry Sync Now'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {!user ? (
         <AuthPage />
       ) : activeResult ? (
@@ -364,6 +501,7 @@ function MainApp() {
             void refreshDashboardData();
           }}
           syncingProgress={syncingProgress}
+          refreshKey={progressRefreshKey}
           startingTestKey={startingTestKey}
           error={dashboardError}
         />
@@ -429,6 +567,11 @@ function MainApp() {
               open={true}
               tracks={tracks}
               initialTrackId={selectedTrackId}
+              refreshKey={progressRefreshKey}
+              onViewAttempt={(attemptId) => {
+                setChartsOpen(false);
+                void handleViewAttempt(attemptId);
+              }}
               onClose={() => setChartsOpen(false)}
             />
           )}

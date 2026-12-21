@@ -15,7 +15,7 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       'track_length_progress','mains_hub_length_unlocks','mock_tests',
       'test_attempts','pyq_analyses','mains_evaluations','ai_trick_cache',
       'user_custom_tricks','user_trick_bookmarks','custom_tricks',
-      'question_bank','reference_materials','question_reports'
+      'question_bank','reference_materials','question_reports','user_seen_questions'
     ])
     LOOP
       EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
@@ -204,7 +204,15 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       'mockTestId', a.mock_test_id,
       'trackId', a.track_id,
       'testNumber', a.test_number,
+      'testType', COALESCE(NULLIF(a.test_type, ''), CASE WHEN a.test_number = 0 THEN 'subject' ELSE 'full' END),
+      'subject', COALESCE(NULLIF(a.subject, ''), CASE WHEN a.test_number = 0 THEN COALESCE(a.subject_breakdown_json->0->>'subject', 'Polity') ELSE 'All Subjects' END),
+      'topics', COALESCE(a.topics_json, '[]'::jsonb),
+      'language', COALESCE(NULLIF(a.language, ''), 'mr'),
+      'difficulty', COALESCE(NULLIF(a.difficulty, ''), 'mixed'),
       'questionCount', a.question_count,
+      'totalCorrect', a.total_correct,
+      'totalIncorrect', a.total_incorrect,
+      'totalUnattempted', a.total_unattempted,
       'finalScore', a.final_score,
       'maxScore', a.max_score,
       'scorePercentage', a.score_percentage,
@@ -212,8 +220,10 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       'passed', (a.passed = 1),
       'unlockedNextTest', a.unlocked_next_test,
       'subjectBreakdown', a.subject_breakdown_json,
+      'perQuestionResults', COALESCE(a.per_question_results_json, '[]'::jsonb),
       'timeTakenSeconds', a.time_taken_seconds,
-      'submittedAt', to_char(a.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+      'submittedAt', to_char(a.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+      'createdAt', to_char(COALESCE(a.created_at, a.submitted_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
     ) ORDER BY a.id DESC), '[]'::jsonb)
     INTO v_attempts FROM public.test_attempts a WHERE a.user_id = v_uid;
 
@@ -292,6 +302,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   END;
   $$;
 
+  DROP FUNCTION IF EXISTS public.mpsc_rpc_start_test(TEXT, TEXT, TEXT, INTEGER, INTEGER, INTEGER, TEXT, JSONB, BOOLEAN);
+
   CREATE OR REPLACE FUNCTION public.mpsc_rpc_start_test(
     p_token TEXT,
     p_test_id TEXT,
@@ -301,7 +313,12 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     p_duration_minutes INTEGER,
     p_source TEXT,
     p_questions_json JSONB,
-    p_force_regenerate BOOLEAN DEFAULT FALSE
+    p_force_regenerate BOOLEAN DEFAULT FALSE,
+    p_test_type TEXT DEFAULT 'full',
+    p_subject TEXT DEFAULT '',
+    p_topics_json JSONB DEFAULT '[]'::jsonb,
+    p_language TEXT DEFAULT 'mr',
+    p_difficulty TEXT DEFAULT 'mixed'
   )
   RETURNS JSONB
   LANGUAGE plpgsql
@@ -311,13 +328,16 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   DECLARE
     v_uid INTEGER;
     v_existing RECORD;
+    v_elem JSONB;
+    v_stem TEXT;
+    v_hash TEXT;
   BEGIN
     v_uid := public.mpsc_session_user_id(p_token);
     IF v_uid IS NULL THEN
       RAISE EXCEPTION 'UNAUTHORIZED';
     END IF;
 
-    IF NOT COALESCE(p_force_regenerate, FALSE) THEN
+    IF NOT COALESCE(p_force_regenerate, FALSE) AND p_test_number >= 1 THEN
       SELECT id, duration_minutes, source, questions_json
       INTO v_existing
       FROM public.mock_tests
@@ -339,13 +359,39 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     END IF;
 
     INSERT INTO public.mock_tests (
-      id, user_id, track_id, test_number, question_count, difficulty_tier,
-      duration_minutes, source, questions_json, created_at
+      id, user_id, track_id, test_number, question_count, language,
+      test_type, subject, topics_json, difficulty,
+      difficulty_tier, duration_minutes, source, questions_json, created_at
     ) VALUES (
-      p_test_id, v_uid, p_track_id, p_test_number, p_question_count, p_test_number,
-      p_duration_minutes, p_source, p_questions_json, NOW()
+      p_test_id, v_uid, p_track_id, p_test_number, p_question_count, COALESCE(NULLIF(p_language, ''), 'mr'),
+      COALESCE(NULLIF(p_test_type, ''), CASE WHEN p_test_number = 0 THEN 'subject' ELSE 'full' END),
+      COALESCE(p_subject, ''), COALESCE(p_topics_json, '[]'::jsonb), COALESCE(NULLIF(p_difficulty, ''), 'mixed'),
+      p_test_number, p_duration_minutes, p_source, p_questions_json, NOW()
     )
     ON CONFLICT (id) DO NOTHING;
+
+    -- Record served questions into user_seen_questions so repeated sessions never serve them again
+    IF p_questions_json IS NOT NULL AND jsonb_typeof(p_questions_json) = 'array' THEN
+      FOR v_elem IN SELECT * FROM jsonb_array_elements(p_questions_json)
+      LOOP
+        v_stem := lower(regexp_replace(trim(COALESCE(v_elem->'question'->>'en', v_elem->'question'->>'mr', '')), '\s+', ' ', 'g'));
+        IF v_stem <> '' THEN
+          v_hash := md5(v_stem);
+          INSERT INTO public.user_seen_questions (
+            user_id, question_id, content_hash, normalized_stem, subject, topic, seen_at
+          ) VALUES (
+            v_uid,
+            COALESCE(v_elem->>'id', v_hash),
+            v_hash,
+            left(v_stem, 500),
+            COALESCE(NULLIF(v_elem->>'subject', ''), NULLIF(p_subject, ''), 'Polity'),
+            COALESCE(v_elem->>'topic', ''),
+            NOW()
+          )
+          ON CONFLICT (user_id, content_hash) DO NOTHING;
+        END IF;
+      END LOOP;
+    END IF;
 
     RETURN jsonb_build_object(
       'testId', p_test_id,
@@ -398,6 +444,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   END;
   $$;
 
+  DROP FUNCTION IF EXISTS public.mpsc_rpc_submit_attempt(TEXT, TEXT, TEXT, INTEGER, INTEGER, JSONB, INTEGER, INTEGER, INTEGER, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, BOOLEAN, JSONB, INTEGER, TIMESTAMPTZ);
+
   CREATE OR REPLACE FUNCTION public.mpsc_rpc_submit_attempt(
     p_token TEXT,
     p_mock_test_id TEXT,
@@ -417,7 +465,13 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     p_passed BOOLEAN,
     p_subject_breakdown_json JSONB,
     p_time_taken_seconds INTEGER,
-    p_submitted_at TIMESTAMPTZ DEFAULT NULL
+    p_submitted_at TIMESTAMPTZ DEFAULT NULL,
+    p_test_type TEXT DEFAULT NULL,
+    p_subject TEXT DEFAULT NULL,
+    p_topics_json JSONB DEFAULT NULL,
+    p_language TEXT DEFAULT 'mr',
+    p_difficulty TEXT DEFAULT 'mixed',
+    p_per_question_results_json JSONB DEFAULT '[]'::jsonb
   )
   RETURNS JSONB
   LANGUAGE plpgsql
@@ -428,6 +482,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     v_uid INTEGER;
     v_ts TIMESTAMP;
     v_attempt_id INTEGER;
+    v_resolved_type TEXT;
+    v_resolved_subject TEXT;
     v_prev_unlocked INTEGER;
     v_next_target INTEGER;
     v_unlocked_next INTEGER := NULL;
@@ -443,23 +499,32 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
     END IF;
 
     v_ts := COALESCE((p_submitted_at AT TIME ZONE 'UTC'), (NOW() AT TIME ZONE 'UTC'));
+    v_resolved_type := COALESCE(NULLIF(p_test_type, ''), CASE WHEN p_test_number = 0 THEN 'subject' ELSE 'full' END);
+    v_resolved_subject := COALESCE(
+      NULLIF(p_subject, ''),
+      CASE WHEN p_test_number = 0 THEN COALESCE(p_subject_breakdown_json->0->>'subject', 'Polity') ELSE 'All Subjects' END
+    );
 
     INSERT INTO public.test_attempts (
-      user_id, mock_test_id, track_id, test_number, question_count, answers_json,
-      total_correct, total_incorrect, total_unattempted,
+      user_id, mock_test_id, track_id, test_number, question_count,
+      test_type, subject, topics_json, language, difficulty,
+      answers_json, total_correct, total_incorrect, total_unattempted,
       positive_marks, negative_marks, final_score, max_score,
       score_percentage, accuracy_percentage, passed, unlocked_next_test,
-      subject_breakdown_json, time_taken_seconds, submitted_at
+      subject_breakdown_json, per_question_results_json,
+      time_taken_seconds, submitted_at, created_at
     ) VALUES (
-      v_uid, p_mock_test_id, p_track_id, p_test_number, p_question_count, p_answers_json,
-      p_total_correct, p_total_incorrect, p_total_unattempted,
+      v_uid, p_mock_test_id, p_track_id, p_test_number, p_question_count,
+      v_resolved_type, v_resolved_subject, COALESCE(p_topics_json, '[]'::jsonb), COALESCE(NULLIF(p_language, ''), 'mr'), COALESCE(NULLIF(p_difficulty, ''), 'mixed'),
+      p_answers_json, p_total_correct, p_total_incorrect, p_total_unattempted,
       p_positive_marks, p_negative_marks, p_final_score, p_max_score,
       p_score_percentage, p_accuracy_percentage, CASE WHEN p_passed THEN 1 ELSE 0 END, NULL,
-      p_subject_breakdown_json, GREATEST(0, COALESCE(p_time_taken_seconds, 0)), v_ts
+      p_subject_breakdown_json, COALESCE(p_per_question_results_json, '[]'::jsonb),
+      GREATEST(0, COALESCE(p_time_taken_seconds, 0)), v_ts, v_ts
     )
     RETURNING id INTO v_attempt_id;
 
-    IF p_passed THEN
+    IF p_passed AND p_test_number >= 1 THEN
       v_next_target := LEAST(10, p_test_number + 1);
       SELECT COALESCE(unlocked_up_to, 1) INTO v_prev_unlocked
       FROM public.track_length_progress
@@ -497,7 +562,7 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
       ELSIF p_track_id = 'tech_prelims' THEN v_hub_id := 'tech_mains';
       END IF;
 
-      IF v_hub_id IS NOT NULL AND p_test_number >= 1 THEN
+      IF v_hub_id IS NOT NULL THEN
         SELECT COALESCE(unlocked, 0) INTO v_prev_hub
         FROM public.mains_hub_length_unlocks
         WHERE user_id = v_uid AND hub_id = v_hub_id AND question_count = p_question_count;
@@ -526,6 +591,8 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
 
     RETURN jsonb_build_object(
       'attemptId', v_attempt_id,
+      'testType', v_resolved_type,
+      'subject', v_resolved_subject,
       'submittedAt', to_char(v_ts AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
       'unlockedNextTest', v_unlocked_next,
       'unlockedMainsHub', v_unlocked_hub
@@ -829,6 +896,119 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   END;
   $$;
 
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_get_unseen_bank_questions(
+    p_token TEXT,
+    p_subject TEXT,
+    p_limit INTEGER DEFAULT 120
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_clean TEXT;
+    v_aliases TEXT[];
+    v_questions JSONB;
+    v_seen_hashes JSONB;
+    v_seen_stems JSONB;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN RAISE EXCEPTION 'UNAUTHORIZED'; END IF;
+
+    v_clean := lower(trim(COALESCE(p_subject, '')));
+    v_aliases := CASE
+      WHEN v_clean IN ('economics', 'economy', 'indian economy') THEN ARRAY['economics', 'economy', 'indian economy']
+      WHEN v_clean IN ('math & reasoning', 'maths and reasoning', 'maths & reasoning', 'reasoning & quantitative aptitude') THEN ARRAY['math & reasoning', 'maths and reasoning', 'maths & reasoning', 'reasoning & quantitative aptitude', 'quantitative aptitude']
+      WHEN v_clean IN ('general science', 'science') THEN ARRAY['general science', 'science']
+      WHEN v_clean IN ('polity', 'indian polity', 'polity & governance') THEN ARRAY['polity', 'indian polity', 'polity & governance']
+      ELSE ARRAY[v_clean]
+    END;
+
+    SELECT COALESCE(jsonb_agg(q_obj), '[]'::jsonb)
+    INTO v_questions
+    FROM (
+      SELECT jsonb_build_object(
+        'id', qb.id,
+        'subject', qb.subject,
+        'subSubject', qb.sub_subject,
+        'topic', qb.topic,
+        'questionType', qb.question_type,
+        'question', jsonb_build_object('en', qb.question_en, 'mr', qb.question_mr),
+        'options', jsonb_build_object('en', qb.options_en_json, 'mr', qb.options_mr_json),
+        'correctOptionIndex', qb.correct_option_index,
+        'explanation', jsonb_build_object('en', qb.explanation_en, 'mr', qb.explanation_mr),
+        'difficulty', qb.difficulty,
+        'source', qb.source,
+        'sourceFile', qb.source_file,
+        'sourcePage', qb.source_page,
+        'verificationStatus', qb.verification_status,
+        'mathVerifiedByCode', (qb.math_verified_by_code = 1),
+        'contentHash', md5(lower(regexp_replace(trim(qb.question_en), '\s+', ' ', 'g')))
+      ) AS q_obj
+      FROM public.question_bank qb
+      WHERE qb.is_active = 1
+        AND lower(qb.subject) = ANY(v_aliases)
+        AND NOT EXISTS (
+          SELECT 1 FROM public.user_seen_questions us
+          WHERE us.user_id = v_uid
+            AND (
+              us.content_hash = md5(lower(regexp_replace(trim(qb.question_en), '\s+', ' ', 'g')))
+              OR us.question_id = qb.id
+            )
+        )
+      ORDER BY qb.verified_by_second_ai DESC, qb.created_at DESC
+      LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 120), 250))
+    ) sub;
+
+    SELECT COALESCE(jsonb_agg(content_hash), '[]'::jsonb),
+           COALESCE(jsonb_agg(normalized_stem), '[]'::jsonb)
+    INTO v_seen_hashes, v_seen_stems
+    FROM (
+      SELECT content_hash, normalized_stem
+      FROM public.user_seen_questions
+      WHERE user_id = v_uid AND lower(subject) = ANY(v_aliases)
+      ORDER BY seen_at DESC
+      LIMIT 300
+    ) s;
+
+    RETURN jsonb_build_object(
+      'questions', v_questions,
+      'seenHashes', v_seen_hashes,
+      'seenStems', v_seen_stems
+    );
+  END;
+  $$;
+
+  CREATE OR REPLACE FUNCTION public.mpsc_rpc_reset_seen_questions(
+    p_token TEXT,
+    p_subject TEXT DEFAULT NULL
+  )
+  RETURNS JSONB
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = public, extensions
+  AS $$
+  DECLARE
+    v_uid INTEGER;
+    v_deleted INTEGER;
+  BEGIN
+    v_uid := public.mpsc_session_user_id(p_token);
+    IF v_uid IS NULL THEN RAISE EXCEPTION 'UNAUTHORIZED'; END IF;
+
+    IF p_subject IS NULL OR trim(p_subject) = '' THEN
+      DELETE FROM public.user_seen_questions WHERE user_id = v_uid;
+    ELSE
+      DELETE FROM public.user_seen_questions
+      WHERE user_id = v_uid AND lower(subject) = lower(trim(p_subject));
+    END IF;
+    GET DIAGNOSTICS v_deleted = ROW_COUNT;
+
+    RETURN jsonb_build_object('deletedCount', v_deleted, 'subject', p_subject);
+  END;
+  $$;
+
   UPDATE public.users
   SET full_name = 'Kartik Sangle'
   WHERE phone = '+917350170707';
@@ -843,10 +1023,12 @@ export const SUPABASE_RPC_SCHEMA_SQL = `
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_logout(TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_progress(TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_peer_stems(TEXT, TEXT, INTEGER, BOOLEAN) TO anon, authenticated;
-  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_start_test(TEXT, TEXT, TEXT, INTEGER, INTEGER, INTEGER, TEXT, JSONB, BOOLEAN) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_start_test(TEXT, TEXT, TEXT, INTEGER, INTEGER, INTEGER, TEXT, JSONB, BOOLEAN, TEXT, TEXT, JSONB, TEXT, TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_test(TEXT, TEXT) TO anon, authenticated;
-  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_submit_attempt(TEXT, TEXT, TEXT, INTEGER, INTEGER, JSONB, INTEGER, INTEGER, INTEGER, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, BOOLEAN, JSONB, INTEGER, TIMESTAMPTZ) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_submit_attempt(TEXT, TEXT, TEXT, INTEGER, INTEGER, JSONB, INTEGER, INTEGER, INTEGER, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, BOOLEAN, JSONB, INTEGER, TIMESTAMPTZ, TEXT, TEXT, JSONB, TEXT, TEXT, JSONB) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_attempt(TEXT, INTEGER) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_get_unseen_bank_questions(TEXT, TEXT, INTEGER) TO anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.mpsc_rpc_reset_seen_questions(TEXT, TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_get(TEXT) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_bookmark(TEXT, TEXT, BOOLEAN) TO anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.mpsc_rpc_tricks_save(TEXT, TEXT, TEXT, TEXT, JSONB, TEXT) TO anon, authenticated;

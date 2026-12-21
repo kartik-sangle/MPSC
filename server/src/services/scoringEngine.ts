@@ -3,6 +3,7 @@ import type {
   ExamTrackId,
   MarkingRule,
   McqQuestion,
+  PerQuestionResult,
   ScoreResult,
   SubjectBreakdownItem,
   TopicBreakdownItem,
@@ -190,4 +191,25 @@ export function evaluateAttempt(
     topicBreakdown,
     weakTopics,
   };
+}
+
+export function computePerQuestionResults(
+  questions: (Pick<McqQuestion, 'id' | 'subject' | 'correctOptionIndex'> & { topic?: string })[],
+  answersByQuestionId: Record<string, number | null | undefined>,
+  questionTimings?: Record<string, number>
+): PerQuestionResult[] {
+  return questions.map((q) => {
+    const rawSelected = answersByQuestionId[q.id];
+    const selectedOption = isValidOptionIndex(rawSelected) ? rawSelected : null;
+    const rawTime = questionTimings ? Number(questionTimings[q.id] ?? 0) : 0;
+    return {
+      questionId: q.id,
+      subject: q.subject,
+      topic: (q.topic || q.subject).trim(),
+      selectedOption,
+      correctOption: q.correctOptionIndex,
+      isCorrect: selectedOption !== null && selectedOption === q.correctOptionIndex,
+      timeSpentSeconds: Number.isFinite(rawTime) && rawTime > 0 ? Math.round(rawTime) : 0,
+    };
+  });
 }

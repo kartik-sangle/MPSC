@@ -20,7 +20,11 @@ import type { ActiveTestSession } from '../types';
 
 interface ExamCBTProps {
   session: ActiveTestSession;
-  onSubmitExam: (answers: Record<string, number | null>, timeTakenSeconds: number) => Promise<void>;
+  onSubmitExam: (
+    answers: Record<string, number | null>,
+    timeTakenSeconds: number,
+    questionTimings: Record<string, number>
+  ) => Promise<void>;
   onExitWithoutSubmit: () => void;
 }
 
@@ -100,11 +104,34 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const autoSubmittedRef = useRef(false);
+  const questionTimingsRef = useRef<Record<string, number>>(
+    draftState?.questionTimings && typeof draftState.questionTimings === 'object'
+      ? { ...draftState.questionTimings }
+      : {}
+  );
+  const lastQuestionEnterRef = useRef<{ qId: string | null; ts: number }>({
+    qId: session.questions[currentIndex]?.id ?? null,
+    ts: Date.now(),
+  });
 
   const currentQuestion = session.questions[currentIndex];
 
-  // Mark current question as visited
+  const flushCurrentQuestionTime = useCallback(() => {
+    const active = lastQuestionEnterRef.current;
+    const now = Date.now();
+    if (active.qId) {
+      const deltaSec = Math.max(0, Math.round((now - active.ts) / 1000));
+      if (deltaSec > 0) {
+        questionTimingsRef.current[active.qId] =
+          (questionTimingsRef.current[active.qId] ?? 0) + deltaSec;
+      }
+    }
+    lastQuestionEnterRef.current = { qId: currentQuestion?.id ?? null, ts: now };
+  }, [currentQuestion?.id]);
+
+  // Mark current question as visited & accumulate active time per question
   useEffect(() => {
+    flushCurrentQuestionTime();
     if (!currentQuestion) return;
     setVisitedIds((prev) => {
       if (prev.has(currentQuestion.id)) return prev;
@@ -112,9 +139,9 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
       next.add(currentQuestion.id);
       return next;
     });
-  }, [currentQuestion]);
+  }, [currentQuestion, flushCurrentQuestionTime]);
 
-  // Autosave complete draft state (answers, visited, marked, currentIndex & wall-clock expiresAt)
+  // Autosave complete draft state (answers, visited, marked, currentIndex, per-question timings & wall-clock expiresAt)
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -124,6 +151,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
           visited: Array.from(visitedIds),
           marked: Array.from(markedIds),
           currentIndex,
+          questionTimings: questionTimingsRef.current,
           expiresAt,
           secondsLeft,
         })
@@ -138,11 +166,13 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
     setSubmitError(null);
     setSubmitting(true);
     try {
+      flushCurrentQuestionTime();
       const elapsed = Math.ceil((expiresAt - Date.now()) / 1000);
       const timeTakenSeconds = Math.max(1, totalSeconds - Math.max(0, elapsed));
-      await onSubmitExam(answers, timeTakenSeconds);
+      await onSubmitExam(answers, timeTakenSeconds, { ...questionTimingsRef.current });
       localStorage.removeItem(storageKey);
     } catch (err) {
+      setShowConfirmModal(true);
       setSubmitError(
         err instanceof Error
           ? err.message
@@ -150,7 +180,7 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
       );
       setSubmitting(false);
     }
-  }, [submitting, expiresAt, totalSeconds, storageKey, onSubmitExam, answers]);
+  }, [submitting, flushCurrentQuestionTime, expiresAt, totalSeconds, storageKey, onSubmitExam, answers]);
 
   const latestSubmitRef = useRef(performFinalSubmit);
   useEffect(() => {
@@ -726,8 +756,16 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             </div>
 
             {submitError && (
-              <div className="mt-4 rounded-lg border border-[#EA5455]/50 bg-[#EA5455]/10 px-3 py-2 text-xs font-medium text-[#EA5455] dark:text-[#FCA5A5]">
-                {submitError}
+              <div
+                data-testid="cbt-submit-error"
+                className="mt-4 rounded-lg border border-[#EA5455]/50 bg-[#EA5455]/10 px-3 py-2 text-xs font-medium text-[#EA5455] dark:text-[#FCA5A5]"
+              >
+                <p>{submitError}</p>
+                <p className="mt-1 text-[11px] opacity-85">
+                  {isMr
+                    ? 'तुमचा सराव ड्राफ्ट ब्राउझरमध्ये सुरक्षित आहे. इंटरनेट तपासल्यावर खालील बटणाने पुन्हा प्रयत्न करा.'
+                    : 'Your test answers are safely preserved locally. Tap Retry once ready.'}
+                </p>
               </div>
             )}
 
@@ -749,7 +787,15 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                 }`}
               >
                 <CheckCircle2 className="h-4 w-4" />
-                <span>{submitting ? t.evaluating : t.confirmSubmitBtn}</span>
+                <span>
+                  {submitting
+                    ? t.evaluating
+                    : submitError
+                      ? isMr
+                        ? 'पुन्हा सबमिट करा'
+                        : 'Retry Submit'
+                      : t.confirmSubmitBtn}
+                </span>
               </button>
             </div>
           </div>

@@ -77,6 +77,7 @@ interface DashboardProps {
   onOpenCustomBuilder?: () => void;
   onSyncProgress?: () => void;
   syncingProgress?: boolean;
+  refreshKey?: number;
   startingTestKey: string | null;
   error: string | null;
 }
@@ -230,6 +231,7 @@ export function Dashboard({
   onOpenCustomBuilder,
   onSyncProgress,
   syncingProgress = false,
+  refreshKey = 0,
   startingTestKey,
   error,
 }: DashboardProps) {
@@ -1406,6 +1408,7 @@ export function Dashboard({
       {/* LOWER WORKSPACE */}
       {stageTab === 'subject_wise' ? (
         <SubjectTestPanel
+          refreshKey={refreshKey}
           onStartSession={onStartSubjectSession}
           onViewAttempt={onViewAttempt}
         />

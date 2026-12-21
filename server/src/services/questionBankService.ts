@@ -3,6 +3,14 @@ import { dbAll, dbGet, dbInsertReturningId, dbRun, parseJsonCol, toIsoString } f
 import type { BilingualText, ExamTrackId, McqQuestion, QuestionArchetype } from '../types.js';
 import { checkPyqSimilarity } from './pyqAntiCopyService.js';
 import {
+  addQuestionToSeenIndex,
+  buildSeenFingerprintIndex,
+  computeQuestionContentHash,
+  isNearDuplicateQuestion,
+  normalizeQuestionStem,
+  type SeenFingerprintIndex,
+} from './dedupeAndTopicSpread.js';
+import {
   normalizeStemKey,
   validateMcqStructure,
   type QuestionDifficulty,
@@ -143,26 +151,89 @@ function mapRowToMcq(row: QuestionBankRow, idx: number): ValidatableMcq {
   };
 }
 
-export async function getUserSeenQuestionStems(userId: number): Promise<Set<string>> {
-  const rows = await dbAll<{ questions_json: unknown }>(
-    `SELECT questions_json
-     FROM mock_tests
-     WHERE user_id = ? AND test_number = 0
-     ORDER BY created_at DESC
-     LIMIT 40`,
+export async function getUserSeenQuestions(
+  userId: number,
+  subject?: string
+): Promise<{
+  hashes: Set<string>;
+  stems: string[];
+  seenCountBySubject: Record<string, number>;
+}> {
+  const rows = await dbAll<{
+    question_id: string;
+    content_hash: string;
+    normalized_stem: string;
+    subject: string;
+  }>(
+    `SELECT question_id, content_hash, normalized_stem, subject
+     FROM user_seen_questions
+     WHERE user_id = ?
+     ORDER BY seen_at DESC
+     LIMIT 1200`,
     [userId]
   );
 
-  const seen = new Set<string>();
-  for (const row of rows) {
-    const qs = parseJsonCol<Array<{ question?: { en?: string; mr?: string } }>>(row.questions_json);
-    if (!Array.isArray(qs)) continue;
-    for (const q of qs) {
-      if (q?.question?.en) seen.add(normalizeStemKey(q.question.en));
-      if (q?.question?.mr) seen.add(normalizeStemKey(q.question.mr));
+  const hashes = new Set<string>();
+  const stems: string[] = [];
+  const seenCountBySubject: Record<string, number> = {};
+  const cleanFilter = subject ? subject.trim().toLowerCase() : null;
+  const aliases = cleanFilter ? new Set(SUBJECT_QUERY_ALIASES[cleanFilter] ?? [cleanFilter]) : null;
+
+  for (const r of rows) {
+    seenCountBySubject[r.subject] = (seenCountBySubject[r.subject] || 0) + 1;
+    if (!aliases || aliases.has((r.subject || '').trim().toLowerCase())) {
+      hashes.add(r.content_hash);
+      if (r.normalized_stem) stems.push(r.normalized_stem);
     }
   }
-  return seen;
+  return { hashes, stems, seenCountBySubject };
+}
+
+export async function getUserSeenQuestionStems(userId: number): Promise<Set<string>> {
+  const { stems } = await getUserSeenQuestions(userId);
+  return new Set(stems.map((s) => normalizeStemKey(s)));
+}
+
+export async function recordUserSeenQuestions(
+  userId: number,
+  questions: Pick<McqQuestion, 'id' | 'subject' | 'topic' | 'question'>[]
+): Promise<number> {
+  if (!Array.isArray(questions) || questions.length === 0) return 0;
+  const now = new Date().toISOString();
+  let inserted = 0;
+  for (const q of questions) {
+    const rawStem = q.question?.en || q.question?.mr || '';
+    const norm = normalizeQuestionStem(rawStem);
+    if (!norm) continue;
+    const hash = computeQuestionContentHash(norm);
+    const res = await dbRun(
+      `INSERT INTO user_seen_questions (
+        user_id, question_id, content_hash, normalized_stem, subject, topic, seen_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id, content_hash) DO NOTHING`,
+      [userId, q.id || hash, hash, norm.slice(0, 500), q.subject || 'Polity', q.topic || '', now]
+    );
+    inserted += res.changes;
+  }
+  return inserted;
+}
+
+export async function resetUserSeenQuestions(
+  userId: number,
+  subject?: string
+): Promise<number> {
+  if (subject && subject.trim() && subject.trim().toLowerCase() !== 'all') {
+    const cleanSub = subject.trim().toLowerCase();
+    const aliases = SUBJECT_QUERY_ALIASES[cleanSub] ?? [cleanSub];
+    const res = await dbRun(
+      `DELETE FROM user_seen_questions
+       WHERE user_id = ? AND LOWER(subject) IN (${aliases.map(() => '?').join(', ')})`,
+      [userId, ...aliases]
+    );
+    return res.changes;
+  }
+  const res = await dbRun(`DELETE FROM user_seen_questions WHERE user_id = ?`, [userId]);
+  return res.changes;
 }
 
 const SUBJECT_QUERY_ALIASES: Record<string, string[]> = {
@@ -184,6 +255,7 @@ export async function queryReusableQuestions(params: {
   difficulty?: QuestionDifficulty | 'mixed' | 'any';
   language?: 'mr' | 'en';
   excludeStems?: Set<string>;
+  seenIndex?: SeenFingerprintIndex;
   limit?: number;
 }): Promise<ValidatableMcq[]> {
   const {
@@ -193,9 +265,11 @@ export async function queryReusableQuestions(params: {
     difficulty = 'any',
     language = 'mr',
     excludeStems = new Set(),
+    seenIndex,
     limit = 25,
   } = params;
-  const clauses: string[] = ['is_active = 1', 'language = ?'];
+  // Accept explicit target language OR bilingual legacy rows (language = '') validated for target script below
+  const clauses: string[] = ['is_active = 1', "(language = ? OR language = '')"];
   const values: unknown[] = [language];
 
   if (subject && subject !== 'all') {
@@ -229,8 +303,17 @@ export async function queryReusableQuestions(params: {
      WHERE ${clauses.join(' AND ')}
      ORDER BY verified_by_second_ai DESC, created_at DESC
      LIMIT ?`,
-    [...values, Math.max(limit * 4, 70)]
+    [...values, Math.max(limit * 4, 100)]
   );
+
+  // Clone caller seenIndex for intra-pool deduplication so caller's seenIndex is not poisoned before topic-spread selection
+  const batchSeen: SeenFingerprintIndex = seenIndex
+    ? {
+        normalizedStems: new Set(seenIndex.normalizedStems),
+        hashes: new Set(seenIndex.hashes),
+        tokenSets: [...seenIndex.tokenSets],
+      }
+    : buildSeenFingerprintIndex(excludeStems);
 
   const selected: ValidatableMcq[] = [];
   for (const r of rows) {
@@ -238,6 +321,7 @@ export async function queryReusableQuestions(params: {
     if (/\[MPSC\s*PYQ\]/i.test(r.question_en) || /\[MPSC\s*PYQ\]/i.test(r.question_mr)) continue;
     const mapped = mapRowToMcq(r, selected.length);
     if (!validateMcqStructure(mapped, language).valid) continue;
+    if (isNearDuplicateQuestion(mapped, batchSeen)) continue;
     if (
       checkPyqSimilarity({
         questionEn: mapped.question.en,
@@ -248,6 +332,7 @@ export async function queryReusableQuestions(params: {
     ) {
       continue;
     }
+    addQuestionToSeenIndex(mapped, batchSeen);
     selected.push(mapped);
     if (selected.length >= limit) break;
   }

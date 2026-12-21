@@ -1227,6 +1227,16 @@ export async function generateCustomTopicQuestionsWithGemini(params: {
 
   // Request slight buffer (+2) so even if 2nd-AI solver discards a question, we meet count cleanly
   const requestCount = Math.min(25, count + (count >= 5 ? 2 : 1));
+  const sampleAvoidStems = Array.from(excludedStems)
+    .map((s) => String(s).trim())
+    .filter((s) => s.length >= 12)
+    .slice(0, 15);
+  const avoidBlock =
+    sampleAvoidStems.length > 0
+      ? `\nDO NOT REPEAT OR PARAPHRASE ANY OF THESE PREVIOUSLY SEEN QUESTIONS/FACTS:\n${sampleAvoidStems
+          .map((s, idx) => `  ${idx + 1}. ${s.slice(0, 140)}`)
+          .join('\n')}\nPick completely distinct facts, angles, and scenarios within the target syllabus.`
+      : '';
 
   const prompt = `You are a senior paper setter for ${track.title} (${track.marathiTitle}).
 Generate ${requestCount} ORIGINAL, high-yield bilingual (English + Marathi Devanagari) MCQs for Subject-wise MPSC Prelims Practice:
@@ -1235,7 +1245,7 @@ Generate ${requestCount} ORIGINAL, high-yield bilingual (English + Marathi Devan
 - Difficulty Mix: ${difficultyInstruction}
 - Primary Candidate Language Focus: ${language === 'mr' ? 'Marathi (मराठी Devanagari ONLY for stems, options, and explanations; keep only well-known proper nouns/acronyms where standard)' : 'English'}
 - Blueprint Archetypes to mix across the batch: direct conceptual, multi-statement (A/B), 3-4 statement ("How many are correct?"), Match the Pair (A-B-C-D / I-II-III-IV), and Chronological / North-South Order.
-${refBlock}
+${refBlock}${avoidBlock}
 
 Strict Output Rules:
 1. Return ${requestCount} unique NEW MCQs (NO "PYQ" tags, NO verbatim copies of past papers) with subject = "${subject}", topic set to the exact matched sub-topic name, source = "${groundedSourceLabel}".

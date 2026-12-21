@@ -20,15 +20,23 @@ import {
   createReferenceMaterial,
   deleteReferenceMaterial,
   getReferenceMaterialById,
-  getUserSeenQuestionStems,
+  getUserSeenQuestions,
   listBankQuestionsForAdmin,
   listQuestionReportsForAdmin,
   listReferenceMaterials,
   queryReusableQuestions,
+  recordUserSeenQuestions,
+  resetUserSeenQuestions,
   reviewQuestionReport,
   saveApprovedQuestionsToBank,
   submitQuestionReport,
 } from '../services/questionBankService.js';
+import {
+  addQuestionToSeenIndex,
+  buildSeenFingerprintIndex,
+  isNearDuplicateQuestion,
+  selectQuestionsWithTopicSpread,
+} from '../services/dedupeAndTopicSpread.js';
 import { randomizeQuestionsAndOptions } from '../services/questionRandomizer.js';
 import { normalizeStemKey, type QuestionDifficulty, type ValidatableMcq } from '../services/questionValidator.js';
 import type { BilingualText, ExamTrackId, McqQuestion, SubjectBreakdownItem } from '../types.js';
@@ -137,36 +145,79 @@ questionsRouter.get('/questions/subject-blueprints', requireAuth, (_req: Authent
   });
 });
 
+questionsRouter.get('/questions/seen-summary', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    const { seenCountBySubject } = await getUserSeenQuestions(userId);
+    const totalSeen = Object.values(seenCountBySubject).reduce((acc, n) => acc + n, 0);
+    res.json({ totalSeen, seenCountBySubject });
+  } catch (err) {
+    console.error('Seen summary error:', err);
+    res.status(500).json({ error: 'Failed to load seen questions summary.' });
+  }
+});
+
+questionsRouter.post('/questions/reset-seen', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    const { subject } = req.body as { subject?: string };
+    const deletedCount = await resetUserSeenQuestions(userId, subject);
+    const { seenCountBySubject } = await getUserSeenQuestions(userId);
+    const totalSeen = Object.values(seenCountBySubject).reduce((acc, n) => acc + n, 0);
+    res.json({
+      deletedCount,
+      subject: subject || 'all',
+      totalSeen,
+      seenCountBySubject,
+    });
+  } catch (err) {
+    console.error('Reset seen questions error:', err);
+    res.status(500).json({ error: 'Failed to reset seen questions.' });
+  }
+});
+
 questionsRouter.get('/questions/subject-history', requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const userId = req.user!.id;
-    const rows = await dbAll<{
-      id: number;
-      mock_test_id: string;
-      track_id: ExamTrackId;
-      question_count: number;
-      total_correct: number;
-      total_incorrect: number;
-      total_unattempted: number;
-      final_score: number;
-      max_score: number;
-      score_percentage: number;
-      accuracy_percentage: number;
-      passed: number;
-      subject_breakdown_json: unknown;
-      time_taken_seconds: number;
-      submitted_at: unknown;
-    }>(
-      `SELECT id, mock_test_id, track_id, question_count,
-              total_correct, total_incorrect, total_unattempted,
-              final_score, max_score, score_percentage, accuracy_percentage,
-              passed, subject_breakdown_json, time_taken_seconds, submitted_at
-       FROM test_attempts
-       WHERE user_id = ? AND test_number = 0
-       ORDER BY id DESC
-       LIMIT 60`,
-      [userId]
-    );
+    const [rows, seenRes] = await Promise.all([
+      dbAll<{
+        id: number;
+        mock_test_id: string;
+        track_id: ExamTrackId;
+        question_count: number;
+        test_type: string;
+        subject: string;
+        topics_json: unknown;
+        language: string;
+        difficulty: string;
+        total_correct: number;
+        total_incorrect: number;
+        total_unattempted: number;
+        final_score: number;
+        max_score: number;
+        score_percentage: number;
+        accuracy_percentage: number;
+        passed: number;
+        subject_breakdown_json: unknown;
+        per_question_results_json: unknown;
+        time_taken_seconds: number;
+        submitted_at: unknown;
+        created_at: unknown;
+      }>(
+        `SELECT id, mock_test_id, track_id, question_count,
+                test_type, subject, topics_json, language, difficulty,
+                total_correct, total_incorrect, total_unattempted,
+                final_score, max_score, score_percentage, accuracy_percentage,
+                passed, subject_breakdown_json, per_question_results_json,
+                time_taken_seconds, submitted_at, created_at
+         FROM test_attempts
+         WHERE user_id = ? AND (test_number = 0 OR test_type = 'subject')
+         ORDER BY id DESC
+         LIMIT 100`,
+        [userId]
+      ),
+      getUserSeenQuestions(userId),
+    ]);
 
     const perSubjectMap = new Map<
       string,
@@ -200,9 +251,10 @@ questionsRouter.get('/questions/subject-history', requireAuth, async (req: Authe
     }
 
     const attempts = rows.map((row) => {
-      const breakdown = parseJsonCol<SubjectBreakdownItem[]>(row.subject_breakdown_json);
+      const breakdown = parseJsonCol<SubjectBreakdownItem[]>(row.subject_breakdown_json, []);
       const rawSubject =
-        Array.isArray(breakdown) && breakdown.length > 0 ? breakdown[0].subject : 'Polity';
+        (row.subject && row.subject.trim()) ||
+        (Array.isArray(breakdown) && breakdown.length > 0 ? breakdown[0].subject : 'Polity');
       const bp = getSubjectBlueprint(rawSubject);
       const stats = perSubjectMap.get(bp.subject);
       if (stats) {
@@ -220,9 +272,13 @@ questionsRouter.get('/questions/subject-history', requireAuth, async (req: Authe
         attemptId: row.id,
         testId: row.mock_test_id,
         trackId: row.track_id,
+        testType: 'subject' as const,
         subject: bp.subject,
         subjectLabelEn: bp.labelEn,
         subjectLabelMr: bp.labelMr,
+        topics: parseJsonCol<string[]>(row.topics_json, []),
+        language: row.language || 'mr',
+        difficulty: row.difficulty || 'mixed',
         questionCount: row.question_count,
         totalCorrect: row.total_correct,
         totalIncorrect: row.total_incorrect,
@@ -232,8 +288,10 @@ questionsRouter.get('/questions/subject-history', requireAuth, async (req: Authe
         scorePercentage: Number(row.score_percentage),
         accuracyPercentage: Number(row.accuracy_percentage),
         passed: row.passed === 1,
+        perQuestionResults: parseJsonCol(row.per_question_results_json, []),
         timeTakenSeconds: Number(row.time_taken_seconds) || 0,
         submittedAt: toIsoString(row.submitted_at),
+        createdAt: toIsoString(row.created_at || row.submitted_at),
       };
     });
 
@@ -250,7 +308,11 @@ questionsRouter.get('/questions/subject-history', requireAuth, async (req: Authe
       totalQuestionsAttempted: s.totalQuestionsAttempted,
     }));
 
-    res.json({ subjectStats, attempts });
+    res.json({
+      subjectStats,
+      attempts,
+      seenCountBySubject: seenRes.seenCountBySubject,
+    });
   } catch (err) {
     console.error('Subject history error:', err);
     res.status(500).json({ error: 'Failed to load subject test history.' });
@@ -349,20 +411,30 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
     }
 
     const lang: 'mr' | 'en' = language === 'en' ? 'en' : 'mr';
-    const excludedStems = await getUserSeenQuestionStems(userId);
+    const seenData = await getUserSeenQuestions(userId, resolvedSubject);
+    const excludedStems = new Set<string>(seenData.stems.map((s) => normalizeStemKey(s)));
+    const seenIndex = buildSeenFingerprintIndex(seenData.stems, seenData.hashes);
+    const activeSpreadTopics = matchedTopicMetas.length > 0 ? matchedTopicMetas : blueprint.topics;
     const collected: ValidatableMcq[] = [];
 
-    // 1. Reuse validated DB bank questions matching exact target language & topic keywords (excluding seen questions)
+    // 1. Reuse validated DB bank questions (excluding all previously seen & near-duplicates), distributed across syllabus topic weights
     if (!freshOnly && !activeRefContent) {
-      const dbMatches = await queryReusableQuestions({
+      const dbPool = await queryReusableQuestions({
         subject: resolvedSubject,
         topics: topicKeywords.length > 0 ? topicKeywords : undefined,
         difficulty: validDiff,
         language: lang,
         excludeStems: excludedStems,
-        limit: targetCount,
+        seenIndex,
+        limit: Math.max(targetCount * 5, 100),
       });
-      for (const m of dbMatches) {
+      const spreadPicked = selectQuestionsWithTopicSpread(
+        dbPool,
+        activeSpreadTopics,
+        targetCount,
+        seenIndex
+      );
+      for (const m of spreadPicked) {
         collected.push(m);
         excludedStems.add(normalizeStemKey(m.question.en));
         excludedStems.add(normalizeStemKey(m.question.mr));
@@ -374,7 +446,7 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
     let source: 'gemini_ai' | 'curated_fallback' = 'curated_fallback';
     let aiNotice: string | undefined;
 
-    // 2. Generate any remaining questions via AI fallback chain (Gemini -> Claude -> OpenAI) + 2nd-AI blind verification
+    // 2. Generate any remaining questions via AI fallback chain (passing seen stems to avoid repeats) + 2nd-AI blind pass
     if (missing > 0) {
       const { apiKey } = resolveGeminiApiKey();
       if (hasAnyAiProviderKey(apiKey ?? undefined)) {
@@ -395,15 +467,21 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
           });
           discardedCount = genRes.discardedCount;
 
-          if (genRes.approved.length > 0) {
+          const uniqueApproved = genRes.approved.filter((q) => {
+            if (isNearDuplicateQuestion(q, seenIndex)) return false;
+            addQuestionToSeenIndex(q, seenIndex);
+            return true;
+          });
+
+          if (uniqueApproved.length > 0) {
             await saveApprovedQuestionsToBank({
-              questions: genRes.approved,
+              questions: uniqueApproved,
               trackId,
               language: lang,
               referenceMaterialId: resolvedRefId,
             });
-            collected.push(...genRes.approved);
-            for (const q of genRes.approved) {
+            collected.push(...uniqueApproved);
+            for (const q of uniqueApproved) {
               excludedStems.add(normalizeStemKey(q.question.en));
               excludedStems.add(normalizeStemKey(q.question.mr));
             }
@@ -418,14 +496,15 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
       source = collected.some((q) => q.verifiedBySecondAi) ? 'gemini_ai' : 'curated_fallback';
     }
 
-    // 3. Fill any remaining shortfall cleanly from curated /syllabus seed bank with seen exclusion
+    // 3. Fill remaining shortfall from UNSEEN curated /syllabus bank (spread across selected topics, strictly deduped)
+    let unseenExhaustedNotice: string | undefined;
     const stillMissing = targetCount - collected.length;
     if (stillMissing > 0) {
       const tierNum = validDiff === 'easy' ? 2 : validDiff === 'hard' ? 8 : 5;
-      const fallbackQs = buildFallbackQuestionsFromCounts(
+      const fallbackPool = buildFallbackQuestionsFromCounts(
         trackId,
         tierNum,
-        { [resolvedSubject]: stillMissing },
+        { [resolvedSubject]: Math.max(stillMissing * 3, 30) },
         {
           excludedStems,
           topicKeywords,
@@ -433,7 +512,14 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
           seed: (userId * 131 + Date.now()) % 2147483647,
         }
       );
-      for (const fq of fallbackQs) {
+      const strictUnseenFallback = fallbackPool.filter((fq) => !isNearDuplicateQuestion(fq, seenIndex));
+      const spreadFallback = selectQuestionsWithTopicSpread(
+        strictUnseenFallback,
+        activeSpreadTopics,
+        stillMissing,
+        seenIndex
+      );
+      for (const fq of spreadFallback) {
         collected.push({
           ...fq,
           subject: resolvedSubject,
@@ -441,6 +527,25 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
           source: fq.source || 'MPSC Official Syllabus Practice Bank',
         });
       }
+
+      if (collected.length < targetCount) {
+        unseenExhaustedNotice =
+          lang === 'en'
+            ? `Only ${collected.length} unseen question(s) remained for "${resolvedTopicLabel}". Use "Reset Seen Questions" in Subject Tests to practice earlier questions again.`
+            : `"${resolvedTopicLabel}" साठी फक्त ${collected.length} न पाहिलेले प्रश्न उपलब्ध आहेत. आधीचे प्रश्न पुन्हा सोडवण्यासाठी "पाहिलेले प्रश्न रीसेट करा" वापरा.`;
+      }
+    }
+
+    if (collected.length === 0) {
+      res.status(409).json({
+        code: 'UNSEEN_EXHAUSTED',
+        unseenExhausted: true,
+        error:
+          lang === 'en'
+            ? `You have already seen every available question for "${resolvedTopicLabel}". Click "Reset Seen Questions" to start fresh.`
+            : `तुम्ही "${resolvedTopicLabel}" मधील सर्व उपलब्ध प्रश्न आधीच सोडवले आहेत. पुन्हा सराव सुरू करण्यासाठी "पाहिलेले प्रश्न रीसेट करा" वर क्लिक करा.`,
+      });
+      return;
     }
 
     const finalQuestions = randomizeQuestionsAndOptions(
@@ -456,15 +561,19 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
 
     await dbRun(
       `INSERT INTO mock_tests (
-        id, user_id, track_id, test_number, question_count, language, difficulty_tier,
-        duration_minutes, source, questions_json, created_at
-      ) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
+        id, user_id, track_id, test_number, question_count, language,
+        test_type, subject, topics_json, difficulty,
+        difficulty_tier, duration_minutes, source, questions_json, created_at
+      ) VALUES (?, ?, ?, 0, ?, ?, 'subject', ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         testId,
         userId,
         trackId,
         finalQuestions.length,
         lang,
+        resolvedSubject,
+        JSON.stringify(selectedTopicsInput),
+        validDiff,
         tierNum,
         durationMinutes,
         source,
@@ -472,6 +581,8 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
         now,
       ]
     );
+
+    await recordUserSeenQuestions(userId, finalQuestions).catch(() => {});
 
     const trackTitleLabel = `${lang === 'en' ? blueprint.labelEn : blueprint.labelMr} — ${resolvedTopicLabel}`;
     res.json({
@@ -486,7 +597,8 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
       source,
       cached: false,
       discardedBySecondAi: discardedCount,
-      aiNotice,
+      aiNotice: unseenExhaustedNotice || aiNotice,
+      unseenExhausted: Boolean(unseenExhaustedNotice),
       questions: sanitizeForExam(finalQuestions),
     });
   } catch (err) {

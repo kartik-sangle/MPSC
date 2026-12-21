@@ -275,6 +275,10 @@ async function initSqliteSchema(): Promise<void> {
       test_number INTEGER NOT NULL,
       question_count INTEGER NOT NULL,
       language TEXT NOT NULL DEFAULT 'mr',
+      test_type TEXT NOT NULL DEFAULT 'full',
+      subject TEXT NOT NULL DEFAULT '',
+      topics_json TEXT NOT NULL DEFAULT '[]',
+      difficulty TEXT NOT NULL DEFAULT 'mixed',
       difficulty_tier INTEGER NOT NULL,
       duration_minutes INTEGER NOT NULL,
       source TEXT NOT NULL,
@@ -293,6 +297,11 @@ async function initSqliteSchema(): Promise<void> {
       track_id TEXT NOT NULL,
       test_number INTEGER NOT NULL,
       question_count INTEGER NOT NULL,
+      test_type TEXT NOT NULL DEFAULT 'full',
+      subject TEXT NOT NULL DEFAULT '',
+      topics_json TEXT NOT NULL DEFAULT '[]',
+      language TEXT NOT NULL DEFAULT 'mr',
+      difficulty TEXT NOT NULL DEFAULT 'mixed',
       answers_json TEXT NOT NULL,
       total_correct INTEGER NOT NULL,
       total_incorrect INTEGER NOT NULL,
@@ -306,14 +315,32 @@ async function initSqliteSchema(): Promise<void> {
       passed INTEGER NOT NULL,
       unlocked_next_test INTEGER,
       subject_breakdown_json TEXT NOT NULL,
+      per_question_results_json TEXT NOT NULL DEFAULT '[]',
       time_taken_seconds INTEGER NOT NULL,
       submitted_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT '',
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (mock_test_id) REFERENCES mock_tests(id) ON DELETE CASCADE
     );
 
     CREATE INDEX IF NOT EXISTS idx_attempts_user_track
       ON test_attempts(user_id, track_id, test_number);
+
+    CREATE TABLE IF NOT EXISTS user_seen_questions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      question_id TEXT NOT NULL,
+      content_hash TEXT NOT NULL,
+      normalized_stem TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      topic TEXT NOT NULL DEFAULT '',
+      seen_at TEXT NOT NULL,
+      UNIQUE(user_id, content_hash),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_seen_user_subject
+      ON user_seen_questions(user_id, subject);
 
     CREATE TABLE IF NOT EXISTS pyq_analyses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -521,6 +548,10 @@ async function initPostgresSchema(): Promise<void> {
       test_number INTEGER NOT NULL,
       question_count INTEGER NOT NULL,
       language TEXT NOT NULL DEFAULT 'mr',
+      test_type TEXT NOT NULL DEFAULT 'full',
+      subject TEXT NOT NULL DEFAULT '',
+      topics_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      difficulty TEXT NOT NULL DEFAULT 'mixed',
       difficulty_tier INTEGER NOT NULL,
       duration_minutes INTEGER NOT NULL,
       source TEXT NOT NULL,
@@ -529,6 +560,10 @@ async function initPostgresSchema(): Promise<void> {
     );
 
     ALTER TABLE mock_tests ADD COLUMN IF NOT EXISTS language TEXT NOT NULL DEFAULT '';
+    ALTER TABLE mock_tests ADD COLUMN IF NOT EXISTS test_type TEXT NOT NULL DEFAULT 'full';
+    ALTER TABLE mock_tests ADD COLUMN IF NOT EXISTS subject TEXT NOT NULL DEFAULT '';
+    ALTER TABLE mock_tests ADD COLUMN IF NOT EXISTS topics_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+    ALTER TABLE mock_tests ADD COLUMN IF NOT EXISTS difficulty TEXT NOT NULL DEFAULT 'mixed';
 
     CREATE INDEX IF NOT EXISTS idx_mock_tests_lookup
       ON mock_tests(user_id, track_id, test_number, question_count);
@@ -542,6 +577,11 @@ async function initPostgresSchema(): Promise<void> {
       track_id TEXT NOT NULL,
       test_number INTEGER NOT NULL,
       question_count INTEGER NOT NULL,
+      test_type TEXT NOT NULL DEFAULT 'full',
+      subject TEXT NOT NULL DEFAULT '',
+      topics_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      language TEXT NOT NULL DEFAULT 'mr',
+      difficulty TEXT NOT NULL DEFAULT 'mixed',
       answers_json JSONB NOT NULL,
       total_correct INTEGER NOT NULL,
       total_incorrect INTEGER NOT NULL,
@@ -555,12 +595,37 @@ async function initPostgresSchema(): Promise<void> {
       passed INTEGER NOT NULL,
       unlocked_next_test INTEGER,
       subject_breakdown_json JSONB NOT NULL,
+      per_question_results_json JSONB NOT NULL DEFAULT '[]'::jsonb,
       time_taken_seconds INTEGER NOT NULL,
-      submitted_at TIMESTAMP NOT NULL DEFAULT NOW()
+      submitted_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS test_type TEXT NOT NULL DEFAULT 'full';
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS subject TEXT NOT NULL DEFAULT '';
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS topics_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS language TEXT NOT NULL DEFAULT 'mr';
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS difficulty TEXT NOT NULL DEFAULT 'mixed';
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS per_question_results_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT NOW();
 
     CREATE INDEX IF NOT EXISTS idx_attempts_user_track
       ON test_attempts(user_id, track_id, test_number);
+
+    CREATE TABLE IF NOT EXISTS user_seen_questions (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      question_id TEXT NOT NULL,
+      content_hash TEXT NOT NULL,
+      normalized_stem TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      topic TEXT NOT NULL DEFAULT '',
+      seen_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      UNIQUE(user_id, content_hash)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_seen_user_subject
+      ON user_seen_questions(user_id, subject);
 
     CREATE TABLE IF NOT EXISTS pyq_analyses (
       id SERIAL PRIMARY KEY,
@@ -696,8 +761,10 @@ async function initPostgresSchema(): Promise<void> {
       reviewed_at TIMESTAMP
     );
 
-    CREATE OR REPLACE VIEW attempts AS SELECT * FROM test_attempts;
-    CREATE OR REPLACE VIEW cached_tests AS SELECT * FROM mock_tests;
+    DROP VIEW IF EXISTS attempts;
+    CREATE VIEW attempts AS SELECT * FROM test_attempts;
+    DROP VIEW IF EXISTS cached_tests;
+    CREATE VIEW cached_tests AS SELECT * FROM mock_tests;
     CREATE OR REPLACE VIEW saved_tricks AS SELECT * FROM user_custom_tricks;
   `);
 
@@ -880,12 +947,41 @@ export async function initDatabase(): Promise<void> {
     const mtCols = sqliteDb!
       .prepare('PRAGMA table_info(mock_tests)')
       .all() as { name: string }[];
-    if (!new Set(mtCols.map((c) => c.name)).has('language')) {
-      sqliteDb!.exec("ALTER TABLE mock_tests ADD COLUMN language TEXT NOT NULL DEFAULT '';");
+    const mtNames = new Set(mtCols.map((c) => c.name));
+    const missingMtCols: [string, string][] = [
+      ['language', "TEXT NOT NULL DEFAULT ''"],
+      ['test_type', "TEXT NOT NULL DEFAULT 'full'"],
+      ['subject', "TEXT NOT NULL DEFAULT ''"],
+      ['topics_json', "TEXT NOT NULL DEFAULT '[]'"],
+      ['difficulty', "TEXT NOT NULL DEFAULT 'mixed'"],
+    ];
+    for (const [col, def] of missingMtCols) {
+      if (!mtNames.has(col)) {
+        sqliteDb!.exec(`ALTER TABLE mock_tests ADD COLUMN ${col} ${def};`);
+      }
     }
     sqliteDb!.exec(
       'CREATE INDEX IF NOT EXISTS idx_mock_tests_lookup_lang ON mock_tests(user_id, track_id, test_number, question_count, language);'
     );
+
+    const taCols = sqliteDb!
+      .prepare('PRAGMA table_info(test_attempts)')
+      .all() as { name: string }[];
+    const taNames = new Set(taCols.map((c) => c.name));
+    const missingTaCols: [string, string][] = [
+      ['test_type', "TEXT NOT NULL DEFAULT 'full'"],
+      ['subject', "TEXT NOT NULL DEFAULT ''"],
+      ['topics_json', "TEXT NOT NULL DEFAULT '[]'"],
+      ['language', "TEXT NOT NULL DEFAULT 'mr'"],
+      ['difficulty', "TEXT NOT NULL DEFAULT 'mixed'"],
+      ['per_question_results_json', "TEXT NOT NULL DEFAULT '[]'"],
+      ['created_at', "TEXT NOT NULL DEFAULT ''"],
+    ];
+    for (const [col, def] of missingTaCols) {
+      if (!taNames.has(col)) {
+        sqliteDb!.exec(`ALTER TABLE test_attempts ADD COLUMN ${col} ${def};`);
+      }
+    }
 
     const qbCols = sqliteDb!
       .prepare('PRAGMA table_info(question_bank)')
@@ -907,4 +1003,134 @@ export async function initDatabase(): Promise<void> {
     console.log('[DB] Using local SQLite database.');
   }
   await deduplicateUsers();
+  await backfillAttemptMetadataAndSeenQuestions();
+}
+
+async function backfillAttemptMetadataAndSeenQuestions(): Promise<void> {
+  // 1. Backfill test_type & subject & created_at on any legacy/incomplete rows
+  await dbRun(
+    `UPDATE test_attempts
+     SET test_type = CASE WHEN test_number = 0 THEN 'subject' ELSE 'full' END
+     WHERE (test_type IS NULL OR test_type = '' OR (test_number = 0 AND test_type <> 'subject'))`
+  );
+  await dbRun(
+    `UPDATE mock_tests
+     SET test_type = CASE WHEN test_number = 0 THEN 'subject' ELSE 'full' END
+     WHERE (test_type IS NULL OR test_type = '' OR (test_number = 0 AND test_type <> 'subject'))`
+  );
+  await dbRun(
+    `UPDATE test_attempts SET created_at = submitted_at WHERE created_at IS NULL OR created_at = ''`
+  ).catch(() => {});
+
+  const rowsNeedingBackfill = await dbAll<{
+    id: number;
+    user_id: number;
+    mock_test_id: string;
+    test_number: number;
+    subject: string;
+    answers_json: unknown;
+    subject_breakdown_json: unknown;
+    per_question_results_json: unknown;
+    submitted_at: unknown;
+    questions_json: unknown;
+    mt_language: string;
+    mt_topics: unknown;
+    mt_difficulty: string;
+  }>(
+    `SELECT a.id, a.user_id, a.mock_test_id, a.test_number, a.subject,
+            a.answers_json, a.subject_breakdown_json, a.per_question_results_json, a.submitted_at,
+            m.questions_json, m.language AS mt_language, m.topics_json AS mt_topics, m.difficulty AS mt_difficulty
+     FROM test_attempts a
+     JOIN mock_tests m ON m.id = a.mock_test_id
+     WHERE COALESCE(a.subject, '') = ''
+        OR (a.per_question_results_json IS NULL OR CAST(a.per_question_results_json AS TEXT) IN ('[]', ''))
+     LIMIT 300`
+  );
+
+  for (const row of rowsNeedingBackfill) {
+    const breakdown = parseJsonCol<Array<{ subject?: string }>>(row.subject_breakdown_json, []);
+    const questions = parseJsonCol<
+      Array<{ id: string; subject?: string; topic?: string; correctOptionIndex?: number }>
+    >(row.questions_json, []);
+    const answers = parseJsonCol<Record<string, number | null>>(row.answers_json, {});
+
+    const derivedSubject =
+      row.test_number === 0
+        ? breakdown[0]?.subject || questions[0]?.subject || 'Polity'
+        : 'All Subjects';
+    const perQuestionResults = questions.map((q) => {
+      const sel = answers[q.id] ?? null;
+      const corr = typeof q.correctOptionIndex === 'number' ? q.correctOptionIndex : 0;
+      return {
+        questionId: q.id,
+        subject: q.subject || derivedSubject,
+        topic: q.topic || q.subject || derivedSubject,
+        selectedOption: sel,
+        correctOption: corr,
+        isCorrect: sel !== null && sel === corr,
+        timeSpentSeconds: 0,
+      };
+    });
+
+    const topicsArr = parseJsonCol<string[]>(row.mt_topics, []);
+    const derivedTopics =
+      topicsArr.length > 0
+        ? topicsArr
+        : Array.from(new Set(questions.map((q) => q.topic).filter(Boolean))).slice(0, 6);
+
+    await dbRun(
+      `UPDATE test_attempts
+       SET test_type = ?,
+           subject = ?,
+           topics_json = ?,
+           language = COALESCE(NULLIF(?, ''), language),
+           difficulty = COALESCE(NULLIF(?, ''), difficulty),
+           per_question_results_json = ?
+       WHERE id = ?`,
+      [
+        row.test_number === 0 ? 'subject' : 'full',
+        derivedSubject,
+        JSON.stringify(derivedTopics),
+        row.mt_language || 'mr',
+        row.mt_difficulty || 'mixed',
+        JSON.stringify(perQuestionResults),
+        row.id,
+      ]
+    );
+  }
+
+  // 2. Seed user_seen_questions from past submitted test attempts if table is still empty
+  const seenCount = await dbGet<{ cnt: number }>('SELECT COUNT(*) AS cnt FROM user_seen_questions');
+  if (Number(seenCount?.cnt ?? 0) === 0) {
+    const pastTests = await dbAll<{
+      user_id: number;
+      questions_json: unknown;
+      submitted_at: unknown;
+    }>(
+      `SELECT DISTINCT a.user_id, m.questions_json, a.submitted_at
+       FROM test_attempts a
+       JOIN mock_tests m ON m.id = a.mock_test_id
+       ORDER BY a.submitted_at DESC
+       LIMIT 150`
+    );
+    const cryptoMod = await import('node:crypto');
+    for (const pt of pastTests) {
+      const qs = parseJsonCol<Array<{ id?: string; subject?: string; topic?: string; question?: { en?: string; mr?: string } }>>(
+        pt.questions_json,
+        []
+      );
+      const seenIso = toIsoString(pt.submitted_at);
+      for (const q of qs) {
+        const stem = (q?.question?.en || q?.question?.mr || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!stem) continue;
+        const hash = cryptoMod.createHash('md5').update(stem).digest('hex');
+        await dbRun(
+          `INSERT INTO user_seen_questions (user_id, question_id, content_hash, normalized_stem, subject, topic, seen_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(user_id, content_hash) DO NOTHING`,
+          [pt.user_id, q.id || hash, hash, stem.slice(0, 500), q.subject || 'Polity', q.topic || '', seenIso]
+        );
+      }
+    }
+  }
 }

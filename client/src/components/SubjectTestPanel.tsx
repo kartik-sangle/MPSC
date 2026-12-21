@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import {
+  AlertTriangle,
   Atom,
   BarChart3,
   BookOpen,
@@ -20,6 +21,8 @@ import {
   Layers,
   Newspaper,
   Play,
+  RefreshCw,
+  RotateCcw,
   Scale,
   Sparkles,
   TrendingUp,
@@ -36,6 +39,7 @@ import type {
 } from '../types';
 
 interface SubjectTestPanelProps {
+  refreshKey?: number;
   onStartSession: (session: ActiveTestSession) => void;
   onViewAttempt: (attemptId: number) => void;
 }
@@ -53,7 +57,11 @@ const SUBJECT_ICONS: Record<string, typeof BookOpen> = {
 type SubjectLengthChoice = 10 | 20 | 25 | 'full';
 type SubjectDifficultyChoice = 'mixed' | 'easy' | 'medium' | 'hard';
 
-export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestPanelProps) {
+export function SubjectTestPanel({
+  refreshKey = 0,
+  onStartSession,
+  onViewAttempt,
+}: SubjectTestPanelProps) {
   const { language, setLanguage, darkMode } = useTheme();
   const isMr = language === 'mr';
 
@@ -65,15 +73,44 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
   const [testLang, setTestLang] = useState<'mr' | 'en'>(language);
   const [loadingStart, setLoadingStart] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unseenExhausted, setUnseenExhausted] = useState(false);
 
   const [subjectStats, setSubjectStats] = useState<SubjectStatItem[]>([]);
   const [recentAttempts, setRecentAttempts] = useState<SubjectAttemptHistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [seenBySubject, setSeenBySubject] = useState<Record<string, number>>({});
+  const [resettingSeen, setResettingSeen] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
 
   // Sync default testLang when user toggles navbar language unless overridden inside test
   useEffect(() => {
     setTestLang(language);
   }, [language]);
+
+  const loadHistoryAndSeen = useCallback(async () => {
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      const [histRes, seenRes] = await Promise.all([
+        api.getSubjectHistory(),
+        api.getSeenSummary().catch(() => ({ bySubject: {}, totalSeen: 0 })),
+      ]);
+      setSubjectStats(histRes.subjectStats || []);
+      setRecentAttempts(histRes.attempts || []);
+      setSeenBySubject(seenRes.bySubject || {});
+    } catch (err) {
+      setHistoryError(
+        err instanceof Error
+          ? err.message
+          : isMr
+            ? 'विषयनिहाय इतिहास लोड करताना त्रुटी आली.'
+            : 'Could not load subject history.'
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [isMr]);
 
   useEffect(() => {
     let active = true;
@@ -87,26 +124,14 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
       .catch(() => {
         // Optimistic static SUBJECT_TEST_BLUEPRINTS remain active
       });
-
-    setHistoryLoading(true);
-    void api
-      .getSubjectHistory()
-      .then((res) => {
-        if (!active) return;
-        setSubjectStats(res.subjectStats || []);
-        setRecentAttempts(res.attempts || []);
-      })
-      .catch(() => {
-        // History stays empty safely if offline
-      })
-      .finally(() => {
-        if (active) setHistoryLoading(false);
-      });
-
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    void loadHistoryAndSeen();
+  }, [loadHistoryAndSeen, refreshKey]);
 
   const activeBlueprint = useMemo(
     () => blueprints.find((b) => b.subject === selectedSubject) ?? blueprints[0],
@@ -152,10 +177,40 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
     setSelectedSubject(subjectName);
     setSelectedTopics([]);
     setError(null);
+    setUnseenExhausted(false);
+    setResetNotice(null);
+  };
+
+  const handleResetSeenQuestions = async (subjectOnly?: string) => {
+    setResettingSeen(true);
+    setError(null);
+    setResetNotice(null);
+    try {
+      const res = await api.resetSeenQuestions(subjectOnly);
+      setUnseenExhausted(false);
+      setResetNotice(
+        isMr
+          ? `${subjectOnly ? `${subjectOnly} चे ` : 'सर्व '}${TO_DEVANAGARI_DIGITS(res.deletedCount)} पाहिलेले प्रश्न रीसेट झाले.`
+          : `Reset ${res.deletedCount} seen questions${subjectOnly ? ` for ${subjectOnly}` : ' across all subjects'}.`
+      );
+      await loadHistoryAndSeen();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : isMr
+            ? 'पाहिलेले प्रश्न रीसेट करताना त्रुटी आली.'
+            : 'Could not reset seen questions.'
+      );
+    } finally {
+      setResettingSeen(false);
+    }
   };
 
   const handleStart = async () => {
     setError(null);
+    setUnseenExhausted(false);
+    setResetNotice(null);
     setLoadingStart(true);
     try {
       if (language !== testLang) {
@@ -172,13 +227,16 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
       });
       onStartSession(session);
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error
           ? err.message
           : isMr
-          ? 'विषयनिहाय चाचणी सुरू करताना त्रुटी आली.'
-          : 'Could not prepare subject-wise test.'
-      );
+            ? 'विषयनिहाय चाचणी सुरू करताना त्रुटी आली.'
+            : 'Could not prepare subject-wise test.';
+      if (msg.includes('UNSEEN_EXHAUSTED')) {
+        setUnseenExhausted(true);
+      }
+      setError(msg.replace(/^UNSEEN_EXHAUSTED:\s*/, ''));
     } finally {
       setLoadingStart(false);
     }
@@ -258,15 +316,24 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
                 </div>
 
                 <div
-                  className={`font-mono-tabular mt-1.5 text-[10px] ${
+                  className={`font-mono-tabular mt-1.5 flex items-center justify-between text-[10px] ${
                     active ? 'text-[#F9F5EB]/85' : 'text-[#57534E] dark:text-[#A89F91]'
                   }`}
                 >
-                  {stat && stat.attemptsCount > 0
-                    ? `${stat.attemptsCount}x • Best ${stat.bestScorePct}%`
-                    : isMr
-                    ? 'अद्याप ० सराव'
-                    : '0 attempts yet'}
+                  <span>
+                    {stat && stat.attemptsCount > 0
+                      ? `${stat.attemptsCount}x • Best ${stat.bestScorePct}%`
+                      : isMr
+                        ? 'अद्याप ० सराव'
+                        : '0 attempts'}
+                  </span>
+                  {(seenBySubject[bp.subject] ?? 0) > 0 && (
+                    <span className="opacity-80">
+                      {isMr
+                        ? `${TO_DEVANAGARI_DIGITS(seenBySubject[bp.subject])} पाहिले`
+                        : `${seenBySubject[bp.subject]} seen`}
+                    </span>
+                  )}
                 </div>
               </button>
             );
@@ -442,9 +509,35 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
           </div>
         </div>
 
+        {resetNotice && (
+          <div
+            data-testid="reset-seen-notice"
+            className="mt-4 rounded-xl border border-[#1F6F50]/40 bg-[#1F6F50]/10 px-4 py-2.5 text-xs font-semibold text-[#1F6F50] dark:border-[#346751]/60 dark:bg-[#346751]/25 dark:text-[#6EE7B7]"
+          >
+            {resetNotice}
+          </div>
+        )}
+
         {error && (
-          <div className="mt-4 rounded-xl border border-[#EA5455]/45 bg-[#EA5455]/10 px-4 py-2.5 text-xs font-semibold text-[#EA5455] dark:text-[#FCA5A5]">
-            {error}
+          <div
+            data-testid="subject-start-error"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EA5455]/45 bg-[#EA5455]/10 px-4 py-2.5 text-xs font-semibold text-[#EA5455] dark:text-[#FCA5A5]"
+          >
+            <span>{error}</span>
+            {unseenExhausted && (
+              <button
+                type="button"
+                data-testid="exhausted-reset-seen-btn"
+                disabled={resettingSeen}
+                onClick={() => void handleResetSeenQuestions(activeBlueprint.subject)}
+                className="threeui-keycap-primary inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>
+                  {isMr ? 'या विषयाचे प्रश्न रीसेट करा' : `Reset ${activeBlueprint.subject}`}
+                </span>
+              </button>
+            )}
           </div>
         )}
 
@@ -462,9 +555,27 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
             <span className="font-mono-tabular text-[#57534E] dark:text-[#A89F91]">
               • +1.00 / -0.25
             </span>
-            <span className={`text-[#1F6F50] dark:text-[#6EE7B7] font-semibold ${isMr ? 'font-marathi' : ''}`}>
+            <span className={`font-semibold text-[#1F6F50] dark:text-[#6EE7B7] ${isMr ? 'font-marathi' : ''}`}>
               {isMr ? '✓ न पाहिलेले प्रश्न प्राधान्य' : '✓ Unseen questions prioritized'}
             </span>
+            <button
+              type="button"
+              data-testid="reset-seen-subject-btn"
+              disabled={resettingSeen}
+              onClick={() => void handleResetSeenQuestions(activeBlueprint.subject)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E4DCCF] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#57534E] transition hover:border-[#EA5455] hover:text-[#EA5455] disabled:opacity-50 dark:border-[#333333] dark:bg-[#222222] dark:text-[#A89F91]"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>
+                {resettingSeen
+                  ? isMr
+                    ? 'रीसेट होत आहे...'
+                    : 'Resetting...'
+                  : isMr
+                    ? `पाहिलेले प्रश्न रीसेट (${TO_DEVANAGARI_DIGITS(seenBySubject[activeBlueprint.subject] ?? 0)})`
+                    : `Reset Seen (${seenBySubject[activeBlueprint.subject] ?? 0})`}
+              </span>
+            </button>
           </div>
 
           <button
@@ -503,83 +614,136 @@ export function SubjectTestPanel({ onStartSession, onViewAttempt }: SubjectTestP
               {isMr ? 'विषयनिहाय प्रगती आलेख (७ विषय)' : 'Per-Subject Progress Chart (7 Subjects)'}
             </h3>
           </div>
-          <span className="font-mono-tabular text-xs text-[#57534E] dark:text-[#A89F91]">
-            {recentAttempts.length} {isMr ? 'सराव पूर्ण' : 'completed tests'}
-          </span>
-        </div>
-
-        <div data-testid="subject-progress-chart" className="mt-4 h-60 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 10, right: 10, left: -16, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-              <XAxis
-                dataKey="name"
-                tick={{ fill: axisColor, fontSize: 11 }}
-                interval={0}
-                angle={-15}
-                textAnchor="end"
-                height={42}
-              />
-              <YAxis domain={[0, 100]} tick={{ fill: axisColor, fontSize: 11 }} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: darkMode ? '#1E1E1E' : '#F9F5EB',
-                  borderColor: darkMode ? '#333333' : '#E4DCCF',
-                  borderRadius: '10px',
-                  fontSize: '12px',
-                }}
-              />
-              <Bar
-                dataKey="bestPct"
-                name={isMr ? 'सर्वोत्तम स्कोर %' : 'Best Score %'}
-                fill={darkMode ? '#C84B31' : '#002B5B'}
-                radius={[6, 6, 0, 0]}
-              />
-              <Bar
-                dataKey="avgAccuracy"
-                name={isMr ? 'सरासरी अचूकता %' : 'Avg Accuracy %'}
-                fill="#1F6F50"
-                radius={[6, 6, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {!historyLoading && recentAttempts.length > 0 && (
-          <div className="mt-4 space-y-2 border-t border-[#E4DCCF] pt-4 dark:border-[#333333]">
-            <div className={`text-xs font-bold text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
-              {isMr ? 'अलीकडील विषयनिहाय चाचण्या' : 'Recent Subject Test History'}
-            </div>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {recentAttempts.slice(0, 6).map((item) => (
-                <button
-                  key={item.attemptId}
-                  type="button"
-                  data-testid={`subject-attempt-${item.attemptId}`}
-                  onClick={() => onViewAttempt(item.attemptId)}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/70 px-3.5 py-2.5 text-left text-xs transition hover:border-[#002B5B] dark:border-[#333333] dark:bg-[#161616]/70 dark:hover:border-[#C84B31]"
-                >
-                  <div className="min-w-0">
-                    <div className={`truncate font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
-                      {isMr ? item.subjectLabelMr.split('(')[0].trim() : item.subject}
-                    </div>
-                    <div className="font-mono-tabular text-[11px] text-[#57534E] dark:text-[#A89F91]">
-                      {item.questionCount} Qs • {item.finalScore.toFixed(2)}/{item.maxScore.toFixed(0)} • {item.accuracyPercentage}% acc
-                    </div>
-                  </div>
-                  <span
-                    className={`font-mono-tabular shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                      item.passed
-                        ? 'bg-[#1F6F50]/15 text-[#1F6F50] dark:bg-[#346751]/30 dark:text-[#6EE7B7]'
-                        : 'bg-[#EA5455]/15 text-[#EA5455] dark:bg-[#C84B31]/25 dark:text-[#FDBA74]'
-                    }`}
-                  >
-                    {item.scorePercentage}%
-                  </span>
-                </button>
-              ))}
-            </div>
+          <div className="flex items-center gap-2">
+            <span
+              data-testid="subject-completed-count"
+              className="font-mono-tabular text-xs text-[#57534E] dark:text-[#A89F91]"
+            >
+              {historyLoading ? '...' : `${recentAttempts.length} ${isMr ? 'सराव पूर्ण' : 'completed tests'}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => void loadHistoryAndSeen()}
+              aria-label="Refresh subject history"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#E4DCCF] bg-white text-[#57534E] hover:text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#A89F91]"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${historyLoading ? 'animate-spin' : ''}`} />
+            </button>
           </div>
+        </div>
+
+        {historyLoading ? (
+          <div
+            data-testid="subject-history-loading"
+            className="mt-4 flex h-44 items-center justify-center rounded-xl border border-dashed border-[#E4DCCF] text-xs font-semibold text-[#57534E] dark:border-[#333333] dark:text-[#A89F91]"
+          >
+            {isMr ? 'विषयनिहाय प्रगती लोड होत आहे...' : 'Loading subject analytics...'}
+          </div>
+        ) : historyError ? (
+          <div
+            data-testid="subject-history-error"
+            className="mt-4 flex flex-col items-center justify-center gap-3 rounded-xl border border-[#EA5455]/40 bg-[#EA5455]/10 p-5 text-center"
+          >
+            <AlertTriangle className="h-6 w-6 text-[#EA5455] dark:text-[#FCA5A5]" />
+            <p className="text-xs font-semibold text-[#EA5455] dark:text-[#FCA5A5]">
+              {historyError}
+            </p>
+            <button
+              type="button"
+              data-testid="subject-history-retry-btn"
+              onClick={() => void loadHistoryAndSeen()}
+              className="threeui-keycap-primary min-h-[36px] rounded-lg px-4 py-1.5 text-xs font-bold"
+            >
+              {isMr ? 'पुन्हा लोड करा' : 'Retry Loading History'}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div data-testid="subject-progress-chart" className="mt-4 h-60 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 10, right: 10, left: -16, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: axisColor, fontSize: 11 }}
+                    interval={0}
+                    angle={-15}
+                    textAnchor="end"
+                    height={42}
+                  />
+                  <YAxis domain={[0, 100]} tick={{ fill: axisColor, fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: darkMode ? '#1E1E1E' : '#F9F5EB',
+                      borderColor: darkMode ? '#333333' : '#E4DCCF',
+                      borderRadius: '10px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar
+                    dataKey="bestPct"
+                    name={isMr ? 'सर्वोत्तम स्कोर %' : 'Best Score %'}
+                    fill={darkMode ? '#C84B31' : '#002B5B'}
+                    radius={[6, 6, 0, 0]}
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    dataKey="avgAccuracy"
+                    name={isMr ? 'सरासरी अचूकता %' : 'Avg Accuracy %'}
+                    fill="#1F6F50"
+                    radius={[6, 6, 0, 0]}
+                    isAnimationActive={false}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {recentAttempts.length === 0 ? (
+              <div
+                data-testid="subject-history-empty"
+                className="mt-4 rounded-xl border border-dashed border-[#E4DCCF] bg-[#F9F5EB]/60 px-4 py-4 text-center text-xs text-[#57534E] dark:border-[#333333] dark:bg-[#161616]/60 dark:text-[#A89F91]"
+              >
+                {isMr
+                  ? 'तुम्ही अद्याप कोणतीही विषयनिहाय चाचणी दिलेली नाही. वरील विषयांमधून पहिली चाचणी सुरू करा!'
+                  : 'No subject-wise tests completed yet. Pick any subject above to start your first test!'}
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2 border-t border-[#E4DCCF] pt-4 dark:border-[#333333]">
+                <div className={`text-xs font-bold text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
+                  {isMr ? 'अलीकडील विषयनिहाय चाचण्या' : 'Recent Subject Test History'}
+                </div>
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {recentAttempts.slice(0, 6).map((item) => (
+                    <button
+                      key={item.attemptId}
+                      type="button"
+                      data-testid={`subject-attempt-${item.attemptId}`}
+                      onClick={() => onViewAttempt(item.attemptId)}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/70 px-3.5 py-2.5 text-left text-xs transition hover:border-[#002B5B] dark:border-[#333333] dark:bg-[#161616]/70 dark:hover:border-[#C84B31]"
+                    >
+                      <div className="min-w-0">
+                        <div className={`truncate font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : ''}`}>
+                          {isMr ? item.subjectLabelMr.split('(')[0].trim() : item.subject}
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#57534E] dark:text-[#A89F91]">
+                          {item.questionCount} Qs • {item.finalScore.toFixed(2)}/{item.maxScore.toFixed(0)} • {item.accuracyPercentage}% acc
+                        </div>
+                      </div>
+                      <span
+                        className={`font-mono-tabular shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                          item.passed
+                            ? 'bg-[#1F6F50]/15 text-[#1F6F50] dark:bg-[#346751]/30 dark:text-[#6EE7B7]'
+                            : 'bg-[#EA5455]/15 text-[#EA5455] dark:bg-[#C84B31]/25 dark:text-[#FDBA74]'
+                        }`}
+                      >
+                        {item.scorePercentage}%
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>

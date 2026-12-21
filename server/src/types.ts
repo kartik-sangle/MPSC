@@ -109,6 +109,16 @@ export interface TopicBreakdownItem {
   accuracyPercentage: number;
 }
 
+export interface PerQuestionResult {
+  questionId: string;
+  subject: string;
+  topic: string;
+  selectedOption: number | null;
+  correctOption: number;
+  isCorrect: boolean;
+  timeSpentSeconds: number;
+}
+
 export interface ScoreResult {
   trackId: ExamTrackId;
   totalQuestions: number;

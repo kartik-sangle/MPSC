@@ -153,6 +153,16 @@ export interface MainsHubStatusItem {
 
 export type MainsHubStatusMap = Record<MainsHubId, MainsHubStatusItem>;
 
+export interface PerQuestionResult {
+  questionId: string;
+  subject: string;
+  topic: string;
+  selectedOption: number | null;
+  correctOption: number;
+  isCorrect: boolean;
+  timeSpentSeconds: number;
+}
+
 export interface UserProgressPayload {
   user: User;
   tracks: ExamTrack[];
@@ -162,14 +172,25 @@ export interface UserProgressPayload {
     attemptId: number;
     trackId: ExamTrackId;
     testNumber: number;
+    testType?: 'full' | 'subject';
+    subject?: string;
+    topics?: string[];
+    language?: Language;
+    difficulty?: string;
     questionCount: number;
+    totalCorrect?: number;
+    totalIncorrect?: number;
+    totalUnattempted?: number;
     finalScore: number;
     maxScore: number;
     scorePercentage: number;
     accuracyPercentage: number;
     passed: boolean;
+    subjectBreakdown?: SubjectBreakdownItem[];
+    perQuestionResults?: PerQuestionResult[];
     timeTakenSeconds: number;
     submittedAt: string;
+    createdAt?: string;
   }[];
   highestScores: Record<string, number>;
   unlockedByLength: Record<string, Record<number, number>>;
@@ -247,6 +268,12 @@ export interface ActiveTestSession {
   trackId: ExamTrackId;
   trackTitle: string;
   testNumber: number;
+  testType?: 'full' | 'subject';
+  subject?: string;
+  topics?: string[];
+  language?: Language;
+  difficulty?: 'easy' | 'medium' | 'hard' | 'mixed';
+  unseenExhausted?: boolean;
   difficultyTier: DifficultyTierInfo;
   questionCount: number;
   durationMinutes: number;
@@ -290,6 +317,11 @@ export interface AttemptResult {
   trackId: ExamTrackId;
   trackTitle: string;
   testNumber: number;
+  testType?: 'full' | 'subject';
+  subject?: string;
+  topics?: string[];
+  language?: Language;
+  difficulty?: string;
   source: string;
   timeTakenSeconds: number;
   submittedAt: string;
@@ -319,6 +351,7 @@ export interface AttemptResult {
     topicBreakdown?: TopicBreakdownItem[];
     weakTopics?: TopicBreakdownItem[];
   };
+  perQuestionResults?: PerQuestionResult[];
   questions: ReviewQuestion[];
 }
 
@@ -328,15 +361,25 @@ export interface AttemptHistoryItem {
   trackTitle: string;
   trackMarathiTitle?: string;
   testNumber: number;
+  testType?: 'full' | 'subject';
+  subject?: string;
+  topics?: string[];
+  language?: Language;
+  difficulty?: string;
   questionCount: number;
+  totalCorrect?: number;
+  totalIncorrect?: number;
+  totalUnattempted?: number;
   finalScore: number;
   maxScore: number;
   scorePercentage: number;
   accuracyPercentage: number;
   passed: boolean;
   subjectBreakdown: SubjectBreakdownItem[];
+  perQuestionResults?: PerQuestionResult[];
   timeTakenSeconds: number;
   submittedAt: string;
+  createdAt?: string;
 }
 
 export interface PyqAnalysisRecord {
@@ -462,6 +505,9 @@ export interface SubjectAttemptHistoryItem {
   subject: string;
   subjectLabelEn: string;
   subjectLabelMr: string;
+  topics?: string[];
+  language?: Language;
+  difficulty?: string;
   questionCount: number;
   totalCorrect: number;
   totalIncorrect: number;
@@ -471,6 +517,8 @@ export interface SubjectAttemptHistoryItem {
   scorePercentage: number;
   accuracyPercentage: number;
   passed: boolean;
+  perQuestionResults?: PerQuestionResult[];
   timeTakenSeconds: number;
   submittedAt: string;
+  createdAt?: string;
 }
