@@ -1,6 +1,7 @@
 import type { McqQuestion } from '../types.js';
 import { checkPyqSimilarity } from './pyqAntiCopyService.js';
 import { verifyMathReasoningQuestion } from './mathReasoningVerifier.js';
+import { validateStyleGuideConformance } from './styleExampleRetriever.js';
 
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -380,6 +381,16 @@ export async function validateAndVerifyQuestionsWithSecondAi(params: {
         id: cand.id,
         stem: cand.question?.en?.slice(0, 80) || '',
         reason: struct.reasons.join('; '),
+      });
+      continue;
+    }
+
+    const styleCheck = validateStyleGuideConformance(cand, targetLanguage);
+    if (!styleCheck.valid) {
+      discarded.push({
+        id: cand.id,
+        stem: cand.question?.en?.slice(0, 80) || '',
+        reason: styleCheck.reasons.join('; '),
       });
       continue;
     }

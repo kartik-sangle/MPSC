@@ -55,7 +55,7 @@ export function BottomNav({
     },
     {
       id: 'pyq',
-      label: 'PYQ',
+      label: isMr ? 'भारांश' : 'Pattern',
       icon: FileSearch,
       onClick: onSelectPyq,
     },

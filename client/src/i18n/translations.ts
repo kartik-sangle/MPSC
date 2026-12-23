@@ -207,7 +207,7 @@ const MR: I18nCopy = {
     langToggleCompact: 'मराठी',
     chartsBtn: 'आलेख',
     tricksBtn: 'ट्रिक्स',
-    pyqAnalyzer: 'PYQ विश्लेषक',
+    pyqAnalyzer: 'भारांश व पॅटर्न',
     loading: 'मायनस ०.२५ लोड होत आहे...',
   },
   auth: {
@@ -252,7 +252,7 @@ const MR: I18nCopy = {
     heroTitle: 'मायनस ०.२५ • महाराष्ट्र लोकसेवा आयोग २०२६',
     heroDesc:
       'अधिकृत २०२६ अभ्यासक्रमानुसार १/४ नकारात्मक गुणांकन (+१.००/-०.२५ व +२.००/-०.५०). सर्व मुख्य परीक्षा विभाग पाहता येतील; चाचणी सुरू करण्यासाठी संबंधित पूर्व सराव चाचणी १ (≥४०%) आवश्यक.',
-    pyqBlueprintBtn: 'PYQ भारांश व विश्लेषक',
+    pyqBlueprintBtn: 'अभ्यासक्रम भारांश व पॅटर्न विश्लेषक',
     tricksBtn: 'ट्रिक्स व शॉर्टकट्स',
     stagePrelims: 'पूर्व परीक्षा (Prelims)',
     stageSubjectWise: 'विषयनिहाय चाचणी',
@@ -419,7 +419,7 @@ const EN: I18nCopy = {
     langToggleCompact: 'EN',
     chartsBtn: 'Charts',
     tricksBtn: 'Tricks',
-    pyqAnalyzer: 'PYQ Analyzer',
+    pyqAnalyzer: 'Pattern & Weightage',
     loading: 'Loading Minus 0.25...',
   },
   auth: {
@@ -464,7 +464,7 @@ const EN: I18nCopy = {
     heroTitle: 'Minus 0.25 (मायनस ०.२५) • MPSC 2026 Arena',
     heroDesc:
       'Strict 2026 MPSC 1/4th negative-marking engine (+1.00/-0.25 & +2.00/-0.50). Browse all Mains papers openly; clear Prelims Mock Test 1 (≥40%) to enable Start Test buttons.',
-    pyqBlueprintBtn: 'PYQ Weightage Blueprint & Analyzer',
+    pyqBlueprintBtn: 'Syllabus Weightage Blueprint & Analyzer',
     tricksBtn: 'Tricks & Shortcuts',
     stagePrelims: 'Prelims (पूर्व परीक्षा)',
     stageSubjectWise: 'Subject-wise Test',

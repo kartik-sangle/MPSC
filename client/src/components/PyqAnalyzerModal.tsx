@@ -70,7 +70,7 @@ export function PyqAnalyzerModal({
       setTitle('');
       setSelectedFile(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to analyze PYQ.');
+      setError(err instanceof Error ? err.message : 'Failed to analyze pattern.');
     } finally {
       setAnalyzing(false);
     }
@@ -90,12 +90,12 @@ export function PyqAnalyzerModal({
             </div>
             <div>
               <h2 className={`text-lg font-bold text-[#002B5B] dark:text-[#ECDBBA] ${isMr ? 'font-marathi' : 'font-display'}`}>
-                {isMr ? 'मायनस ०.२५ • MPSC २०२६ PYQ ब्ल्यूप्रिंट व विश्लेषक' : 'मायनस ०.२५ • MPSC 2026 PYQ Blueprint & Analyzer'}
+                {isMr ? 'मायनस ०.२५ • MPSC २०२६ भारांश व पॅटर्न विश्लेषक' : 'मायनस ०.२५ • MPSC 2026 Weightage & Pattern Analyzer'}
               </h2>
               <p className={`text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
                 {isMr
-                  ? 'अभ्यासक्रम भारांश, PYQ कल आणि कस्टम प्रश्नपत्रिका PDF/मजकूर विश्लेषण'
-                  : 'Syllabus blueprint, topic frequency trends & custom PYQ PDF/text analyzer'}
+                  ? 'अभ्यासक्रम भारांश, प्रश्नांचा कल आणि कस्टम नोट्स/अभ्यासक्रम PDF विश्लेषण'
+                  : 'Syllabus blueprint, topic frequency trends & custom notes/syllabus PDF analyzer'}
               </p>
             </div>
           </div>
@@ -137,7 +137,7 @@ export function PyqAnalyzerModal({
                   : 'text-[#57534E] dark:text-[#A89F91]'
               }`}
             >
-              {isMr ? 'अभ्यासक्रम व PYQ भारांश' : 'Syllabus & PYQ Blueprint'}
+              {isMr ? 'अभ्यासक्रम व विषय भारांश' : 'Syllabus & Topic Blueprint'}
             </button>
             <button
               type="button"
@@ -149,7 +149,7 @@ export function PyqAnalyzerModal({
               }`}
             >
               <Sparkles className="h-3 w-3" />
-              {isMr ? 'कस्टम PYQ विश्लेषण' : 'Analyze Custom PYQ'}
+              {isMr ? 'कस्टम पॅटर्न विश्लेषण' : 'Analyze Syllabus / Notes'}
             </button>
           </div>
         </div>
@@ -216,7 +216,7 @@ export function PyqAnalyzerModal({
 
                     <div className="mt-3 rounded-lg border border-[#E4DCCF] bg-[#F9F5EB]/70 px-3 py-2 text-[11px] text-[#57534E] dark:border-[#333333] dark:bg-[#161616] dark:text-[#A89F91]">
                       <span className="font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
-                        PYQ Trend:
+                        Pattern Insight:
                       </span>{' '}
                       {sub.pyqTrendNote}
                     </div>
@@ -250,7 +250,7 @@ export function PyqAnalyzerModal({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
-                    Upload PYQ PDF / Text File (Max 10 MB)
+                    Upload Syllabus / Reference PDF or Text (Max 10 MB)
                   </label>
                   <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#002B5B]/40 bg-[#F9F5EB]/70 px-4 py-4 text-xs font-medium text-[#002B5B] transition hover:border-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] dark:hover:border-[#C84B31]">
                     <Upload className="h-4 w-4 text-[#EA5455] dark:text-[#C84B31]" />
@@ -266,13 +266,13 @@ export function PyqAnalyzerModal({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#002B5B] dark:text-[#ECDBBA]">
-                    Or Paste PYQ Questions / Syllabus Notes
+                    Or Paste Syllabus Topics / Sample Notes
                   </label>
                   <textarea
                     rows={6}
                     value={textContent}
                     onChange={(e) => setTextContent(e.target.value)}
-                    placeholder="Paste past MPSC questions or topic text here..."
+                    placeholder="Paste syllabus notes or topic text here..."
                     className="mt-1 w-full rounded-lg border border-[#E4DCCF] bg-[#F9F5EB]/50 p-3 text-xs text-[#002B5B] outline-none focus:border-[#002B5B] dark:border-[#333333] dark:bg-[#161616] dark:text-[#ECDBBA] dark:focus:border-[#C84B31]"
                   />
                 </div>
@@ -371,7 +371,7 @@ export function PyqAnalyzerModal({
                   </div>
                 ) : (
                   <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-[#E4DCCF] text-center text-xs text-[#57534E] dark:border-[#333333] dark:text-[#A89F91]">
-                    Upload a PYQ PDF or paste question text to generate AI topic weightage insights.
+                    Upload a syllabus PDF or paste topic text to generate AI weightage insights.
                   </div>
                 )}
               </div>

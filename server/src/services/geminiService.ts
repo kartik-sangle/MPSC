@@ -10,8 +10,11 @@ import {
   type ValidatableMcq,
 } from './questionValidator.js';
 import { saveApprovedQuestionsToBank } from './questionBankService.js';
+import { checkPyqSimilarity } from './pyqAntiCopyService.js';
 import { buildFallbackQuestionsFromCounts } from '../data/fallbackQuestionsCore.js';
 import { buildSyllabusContextPromptForTrack } from '../data/syllabusNotesReference.js';
+import { buildStyleGuidePromptBlock } from '../data/styleGuideRules.js';
+import { formatStyleExamplesForPrompt } from './styleExampleRetriever.js';
 import {
   allocateSubjectCounts,
   EXAM_TRACKS,
@@ -48,7 +51,7 @@ const clientCache = new Map<string, GoogleGenAI>();
 function getClientForKey(apiKey: string): GoogleGenAI {
   let client = clientCache.get(apiKey);
   if (!client) {
-    client = new GoogleGenAI({ apiKey, httpOptions: { timeout: 45000 } });
+    client = new GoogleGenAI({ apiKey, httpOptions: { timeout: 65000 } });
     clientCache.set(apiKey, client);
   }
   return client;
@@ -135,11 +138,15 @@ async function callGeminiWithFallback<T>(
     throw new Error('No Gemini API keys configured on backend.');
   }
 
+  const runtimeModelChain = Array.from(
+    new Set([...GEMINI_MODEL_CHAIN, 'gemini-3.1-flash-lite'])
+  );
+
   let lastError: unknown;
-  for (let round = 0; round < 1; round++) {
+  for (let round = 0; round < 2; round++) {
     for (let kIdx = 0; kIdx < keys.length; kIdx++) {
       const ai = getClientForKey(keys[kIdx]);
-      for (const model of GEMINI_MODEL_CHAIN) {
+      for (const model of runtimeModelChain) {
         try {
           return await fn(ai, model);
         } catch (err) {
@@ -152,7 +159,7 @@ async function callGeminiWithFallback<T>(
             err instanceof Error ? err.message : String(err)
           );
           if (transient) {
-            await new Promise((r) => setTimeout(r, 700));
+            await new Promise((r) => setTimeout(r, 900 + round * 1200));
           }
         }
       }
@@ -244,7 +251,7 @@ const MCQ_BATCH_SCHEMA = {
           questionType: {
             type: Type.STRING,
             description:
-              'One of: direct_factual, multi_statement_ab, multi_statement_abcd, match_the_pairs, incorrect_statement_or_pair, chronological_or_spatial_order, odd_one_out, assertion_reason',
+              'One of: direct_factual, multi_statement_ab, multi_statement_abcd, statement_pick, match_the_pairs, fill_blank, chronological_order, odd_one_out, math_reasoning, how_many_correct',
           },
           questionEn: {
             type: Type.STRING,
@@ -496,8 +503,18 @@ async function generateMultiSubjectBatch(params: {
   );
 
   const syllabusNotesSection = syllabusReferenceContext
-    ? `\nPRIMARY SYLLABUS REFERENCE FACTS & TOPIC WEIGHTAGE (Use these verified facts & exact Ref filenames/pages as primary source — paraphrase freshly, NEVER copy coaching sentences or historical PYQs):\n${syllabusReferenceContext.slice(0, 14000)}`
+    ? `\nPRIMARY SYLLABUS REFERENCE FACTS & TOPIC WEIGHTAGE (Use these verified facts & exact Ref filenames/pages as primary source — paraphrase freshly, NEVER copy coaching sentences or historical papers):\n${syllabusReferenceContext.slice(0, 14000)}`
     : '';
+
+  const styleRulesBlock = buildStyleGuidePromptBlock({
+    subjects: slices.map((s) => s.subjectMeta.subject),
+    targetLanguage,
+  });
+  const styleModelsBlock = formatStyleExamplesForPrompt({
+    subjects: slices.map((s) => s.subjectMeta.subject),
+    perSubject: 2,
+    seed,
+  });
 
   const languageMandate =
     targetLanguage === 'mr'
@@ -508,6 +525,15 @@ async function generateMultiSubjectBatch(params: {
       : `\nEXPLICIT TARGET LANGUAGE = "en" (ENGLISH MEDIUM):
 - Primary candidate view is English ("questionEn", "optionsEn", "explanationEn") alongside full accurate Marathi translations ("questionMr", "optionsMr", "explanationMr").`;
 
+  const mathInBatch = slices
+    .filter((s) => /math|reason/i.test(s.subjectMeta.subject))
+    .reduce((sum, s) => sum + s.count, 0);
+  const nonMathInBatch = Math.max(0, totalInBatch - mathInBatch);
+  const quotaAbcd = Math.max(1, Math.round(nonMathInBatch * 0.24));
+  const quotaAb = Math.max(1, Math.round(nonMathInBatch * 0.14));
+  const quotaMatch = Math.max(1, Math.round(nonMathInBatch * 0.11));
+  const quotaNegativeOrPick = Math.max(1, Math.round(nonMathInBatch * 0.14));
+
   const prompt = `You are a senior official paper setter for ${track.title} (${track.marathiTitle}).${postContext}
 TARGET CANDIDATE LANGUAGE: ${targetLanguage === 'mr' ? 'Marathi (मराठी)' : 'English'}
 Generate a single consolidated batch of EXACTLY ${totalInBatch} BRAND-NEW, ORIGINAL, factually verified, bilingual (English + Marathi Devanagari) Practice MCQs following the exact subject distribution below:
@@ -515,6 +541,8 @@ ${languageMandate}
 
 ${subjectDistributionText}
 ${syllabusNotesSection}
+${styleRulesBlock}
+${styleModelsBlock}
 
 Sub-Subject & Blueprint Proportions (Follow closely whenever the subject appears in this batch):
 - History (10 in full paper): ~50% Maharashtra + ~50% India (cover social reformers, 1857, peasant/labor movements, INC, Gandhian & revolutionary movements without repeating one topic).
@@ -525,15 +553,21 @@ Sub-Subject & Blueprint Proportions (Follow closely whenever the subject appears
 - Math & Reasoning (20 in full paper): ~50% Arithmetic (Number system, %, Profit-Loss, Ratio, Age, Time-Work, Speed-Train, SI/CI, Mensuration) + ~50% Reasoning (Series, Coding, Blood Relations, Direction, Syllogism, Clock angle, Calendar, Counting figures). Every numerical MUST be uniquely solvable and show exact steps/equations in explanationEn/explanationMr.
 - Current Affairs (15 in full paper): Last 12–18 months across Awards, Sports, Appointments, Obituaries, Schemes, Indices, Defence & Space.
 
-Difficulty & Pattern Distribution:
-- Difficulty Spread across the batch: target strictly ~30% "easy", ~50% "medium", ~20% "hard" across every multi-subject batch.
-- Mix question styles realistically like real MPSC papers (DO NOT make >50% direct_factual): across every batch, aim for ~35–45% direct_factual, ~25% multi_statement_ab / multi_statement_abcd ("Which statements are correct" / "How many of these are correct"), ~15% match_the_pairs, ~10% incorrect_statement_or_pair ("अयोग्य विधान / जोडी ओळखा"), ~5–10% chronological_or_spatial_order, and ~5–10% odd_one_out ("गटात न बसणारा पर्याय"):
+Difficulty & EXACT Question-Type Quotas for THIS Batch (${totalInBatch} Qs):
+- Difficulty Spread: ~30% "easy", ~50% "medium", ~20% "hard".
+- HARD STYLE QUOTA (DO NOT collapse non-Math items into simple 1-liners): Among the ${nonMathInBatch} GS/Current Affairs items in this batch, produce AT LEAST:
+  • ${quotaAbcd} "multi_statement_abcd" items with 4 Marathi statements formatted on newlines as "अ) ... \\n ब) ... \\n क) ... \\n ड) ..." and Marathi combination options ("फक्त अ, क", "फक्त ब, ड", "वरीलपैकी सर्व", etc.)
+  • ${quotaAb} "multi_statement_ab" items with 2 Marathi statements ("अ) ... \\n ब) ...") and standard pair options ("फक्त अ", "फक्त ब", "अ व ब दोन्ही", "यापैकी नाही")
+  • ${quotaMatch} "match_the_pairs" items with full List-I ("अ, ब, क, ड") & List-II ("i, ii, iii, iv") columns in BOTH stems and code options ("अ-iii, ब-i, क-iv, ड-ii")
+  • ${quotaNegativeOrPick} negative-polarity / "statement_pick" items ("खालीलपैकी अयोग्य / अचूक नसणारे विधान निवडा.") with balanced 4 full-sentence options
+  • Remaining GS items as crisp "direct_factual" / "fill_blank" / "chronological_order".
+- Use Western ASCII numerals (0-9, e.g. 1857, 2025, कलम 112, 10%) inside stems/options rather than Devanagari digits.
 ${archetypeRules}
 - Spread correctOptionIndex cleanly across 0, 1, 2, and 3 (do NOT bias toward 0 or 1).
 ${searchDirective}${pyqContext}${exclusionList}
 
 Strict Anti-Copy, Source & Language Rules:
-1. Return EXACTLY ${totalInBatch} original questions matching the per-subject counts above. NEVER copy or paraphrase close historical PYQs, NEVER write "PYQ" in stems/sources, and avoid repeating the same sub-topic inside one batch.
+1. Return EXACTLY ${totalInBatch} original questions matching the per-subject counts above. NEVER copy or paraphrase close historical archive items, NEVER write "PYQ" in stems/sources, and avoid repeating the same sub-topic inside one batch.
 2. Provide 4 DISTINCT options in "optionsEn" (clean English) and 4 DISTINCT matching options in "optionsMr" (mostly Marathi Devanagari ONLY — ZERO Latin character bleed inside Marathi words, ZERO Arabic/Urdu digits like '۱۲', ZERO Cyrillic chars, and NEVER leave English option sentences untranslated; only standard proper nouns/acronyms like RBI, GST, ISRO, FRBM, pH may remain in English).
 3. Grounding & Honesty Rule: When drawing facts from the Primary Syllabus Reference Notes above, copy the exact filename into "sourceFile" and page/note into "sourcePage" and set "verificationStatus": "verified_syllabus". If a question relies on facts NOT present in those notes (e.g. an external recent event or fact), NEVER guess dates/committees/pages — set "sourceFile": "needs_verification", "sourcePage": "needs_verification", and "verificationStatus": "needs_verification".
 5. Self-Contained Columns & Topic Rule: For EVERY "match_the_pairs" question, ALWAYS include the complete List-I (A, B, C, D) and List-II (1, 2, 3, 4) items with newlines inside BOTH "questionEn" AND "questionMr" — NEVER omit the pairs table. For statement/chronological questions, include all labeled items inside BOTH stems. For "topic", always output a real MPSC syllabus sub-topic name — NEVER put trap hints like "Swapping..." in "topic".`;
@@ -1088,7 +1122,7 @@ export async function generateMockTestWithGemini(params: {
   };
 
   const generationStartedAt = Date.now();
-  const refillDeadlineMs = generationStartedAt + 75_000;
+  const refillDeadlineMs = generationStartedAt + 155_000;
 
   // Pass 1: Initial batched generation
   for (let bIdx = 0; bIdx < batches.length; bIdx++) {
@@ -1163,6 +1197,7 @@ export async function generateMockTestWithGemini(params: {
       ? buildFallbackQuestionsFromCounts(trackId, testNumber, finalMissingCounts, {
           excludedStems: excludedStemSet,
           seed: seed + 777,
+          excludePredicate: (q) => checkPyqSimilarity(q).isTooSimilar,
         })
       : [];
 
@@ -1238,14 +1273,28 @@ export async function generateCustomTopicQuestionsWithGemini(params: {
           .join('\n')}\nPick completely distinct facts, angles, and scenarios within the target syllabus.`
       : '';
 
+  const styleRulesBlock = buildStyleGuidePromptBlock({
+    subjects: [subject],
+    targetLanguage: language,
+    requestedDifficulty: difficulty,
+  });
+  const styleModelsBlock = formatStyleExamplesForPrompt({
+    subjects: [subject],
+    topics: topics && topics.length > 0 ? topics : [topic],
+    perSubject: 4,
+    seed,
+  });
+
   const prompt = `You are a senior paper setter for ${track.title} (${track.marathiTitle}).
 Generate ${requestCount} ORIGINAL, high-yield bilingual (English + Marathi Devanagari) MCQs for Subject-wise MPSC Prelims Practice:
 - Subject: "${subject}"
 - Focus Topic(s): "${selectedTopicsLabel}"
 - Difficulty Mix: ${difficultyInstruction}
 - Primary Candidate Language Focus: ${language === 'mr' ? 'Marathi (मराठी Devanagari ONLY for stems, options, and explanations; keep only well-known proper nouns/acronyms where standard)' : 'English'}
-- Blueprint Archetypes to mix across the batch: direct conceptual, multi-statement (A/B), 3-4 statement ("How many are correct?"), Match the Pair (A-B-C-D / I-II-III-IV), and Chronological / North-South Order.
-${refBlock}${avoidBlock}
+- Blueprint Archetypes to mix across the batch matching the MPSC style guide proportions below.
+${refBlock}
+${styleRulesBlock}
+${styleModelsBlock}${avoidBlock}
 
 Strict Output Rules:
 1. Return ${requestCount} unique NEW MCQs (NO "PYQ" tags, NO verbatim copies of past papers) with subject = "${subject}", topic set to the exact matched sub-topic name, source = "${groundedSourceLabel}".

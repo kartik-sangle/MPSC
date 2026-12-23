@@ -15,8 +15,9 @@ client/dist/
 server/dist/
 *.tsbuildinfo
 
-# SQLite local database & logs
+# SQLite local database, logs & private held-out blind evaluation
 server/data/
+docs/blind-quiz-*.md
 *.db
 *.db-shm
 *.db-wal

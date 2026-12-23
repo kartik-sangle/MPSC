@@ -1149,7 +1149,7 @@ export const staticApi = {
     const user = getCurrentStaticUser();
     const state = loadState();
     const trackId = (String(formData.get('trackId') || 'group_c') as ExamTrackId) || 'group_c';
-    const title = String(formData.get('title') || 'PYQ Blueprint Analysis');
+    const title = String(formData.get('title') || 'Syllabus Weightage & Pattern Analysis');
     const meta = BASE_TRACK_META[trackId] ?? BASE_TRACK_META.group_c;
 
     const record: PyqAnalysisRecord & { userId: number } = {
@@ -1300,8 +1300,8 @@ export const staticApi = {
         en: `1) Condense '${clean}' into Core Rule + Key Articles/Formulas + Exceptions on a 3-line card.\n2) Highlight the single anchor difference between lookalike facts.`,
       },
       example: {
-        mr: `'${clean}' वरील मागील ५ वर्षांच्या PYQ प्रश्नांमध्ये प्रत्येक पर्याय 'का बरोबर' व इतर ३ 'का चूक' ते तपासा.`,
-        en: `Take 3 MPSC PYQs on '${clean}' and note why 1 option fits AND the exact flaw in the 3 distractors.`,
+        mr: `'${clean}' वरील सराव प्रश्नांमध्ये प्रत्येक पर्याय 'का बरोबर' व इतर ३ 'का चूक' ते तपासा.`,
+        en: `Compare 3 practice questions on '${clean}' and note why 1 option fits AND the exact flaw in the 3 distractors.`,
       },
       howMpscAsks: {
         mr: `MPSC '${clean}' वर अ-ब बहु-विधान प्रश्न, ४ जोड्या जुळवा किंवा 'अयोग्य जोडी ओळखा' विचारते.`,

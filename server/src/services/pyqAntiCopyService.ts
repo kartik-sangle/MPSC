@@ -5,9 +5,17 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '../../..');
 const indexPath = path.join(projectRoot, 'server', 'src', 'data', 'pyqFingerprintIndex.json');
+const privatePapersIndexPath = path.join(
+  projectRoot,
+  'server',
+  'src',
+  'data',
+  'privatePaperFingerprints.json'
+);
 
 interface FingerprintPayload {
   count: number;
+  stemHashes?: string[];
   fingerprints: string[][];
 }
 
@@ -19,7 +27,15 @@ const STOP_WORDS = new Set([
   'will','would','their','there','into','between','under','during','after','before',
   'other','some','more','most','such','than','then','also','does','did','are','was',
   'for','and','the','not','but','you','can','one','two','three','four',
+  'खालीलपैकी','कोणते','विधान','विधाने','योग्य','अयोग्य','बरोबर','चूक','निवडा','ओळखा',
+  'फक्त','दोन्ही','वरीलपैकी','सर्व','एकही','नाही','यापैकी','आहे','आहेत','होते','असते','कधी','कोणी','कोणत्या'
 ]);
+
+function normalizeExactStem(s: string): string {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0900-\u097f]/g, '');
+}
 
 function fnv1a(str: string): string {
   let h = 0x811c9dc5;
@@ -51,22 +67,37 @@ export function extractComparisonShingles(text: string): Set<string> {
 }
 
 let cachedSets: Set<string>[] | null = null;
+let cachedStemHashes: Set<string> | null = null;
 
-function loadPyqSets(): Set<string>[] {
-  if (cachedSets) return cachedSets;
-  try {
-    const raw = JSON.parse(fs.readFileSync(indexPath, 'utf-8')) as FingerprintPayload;
-    cachedSets = (raw.fingerprints || []).map((arr) => new Set(arr));
-  } catch {
-    cachedSets = [];
+function loadBankFingerprints(): { sets: Set<string>[]; stemHashes: Set<string> } {
+  if (cachedSets && cachedStemHashes) {
+    return { sets: cachedSets, stemHashes: cachedStemHashes };
   }
-  return cachedSets;
+  const sets: Set<string>[] = [];
+  const hashes = new Set<string>();
+  for (const p of [indexPath, privatePapersIndexPath]) {
+    try {
+      if (!fs.existsSync(p)) continue;
+      const raw = JSON.parse(fs.readFileSync(p, 'utf-8')) as FingerprintPayload;
+      for (const arr of raw.fingerprints || []) {
+        sets.push(new Set(arr));
+      }
+      for (const h of raw.stemHashes || []) {
+        hashes.add(h);
+      }
+    } catch {
+      // Ignore optional missing index
+    }
+  }
+  cachedSets = sets;
+  cachedStemHashes = hashes;
+  return { sets, stemHashes: hashes };
 }
 
 /**
- * Checks whether a newly generated question matches any historical PYQ closely in
- * wording, option entities, or core fact structure. Rejects at >= 0.44 Jaccard
- * or >= 5 shared bigram/entity fingerprints so no PYQ copies slip through.
+ * Checks whether a newly generated question matches any historical/private bank question
+ * closely in normalized stem hash, wording, option entities, or core fact structure.
+ * Rejects exact normalized matches, >= 0.45 stem Jaccard, or >= 5/8 shared shingles.
  */
 export function checkPyqSimilarity(params: {
   questionEn: string;
@@ -74,14 +105,23 @@ export function checkPyqSimilarity(params: {
   optionsEn: string[];
   optionsMr: string[];
 }): { isTooSimilar: boolean; maxSimilarity: number; sharedTokens: number } {
-  const stemSet = extractComparisonShingles(params.questionEn);
+  const { sets: pyqSets, stemHashes } = loadBankFingerprints();
+  const enNorm = normalizeExactStem(params.questionEn);
+  const mrNorm = normalizeExactStem(params.questionMr);
+  if (
+    (enNorm.length >= 16 && stemHashes.has(fnv1a(enNorm))) ||
+    (mrNorm.length >= 16 && stemHashes.has(fnv1a(mrNorm)))
+  ) {
+    return { isTooSimilar: true, maxSimilarity: 1.0, sharedTokens: 99 };
+  }
+
+  const stemSet = extractComparisonShingles(`${params.questionEn} ${params.questionMr}`);
   const combinedText = `${params.questionEn} ${params.questionMr} ${params.optionsEn.join(' ')} ${params.optionsMr.join(' ')}`;
   const combinedSet = extractComparisonShingles(combinedText);
   if (combinedSet.size < 4) {
     return { isTooSimilar: false, maxSimilarity: 0, sharedTokens: 0 };
   }
 
-  const pyqSets = loadPyqSets();
   let maxSim = 0;
   let maxShared = 0;
 

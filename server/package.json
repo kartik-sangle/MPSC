@@ -11,7 +11,7 @@
     "build": "tsc",
     "lint": "tsc --noEmit",
     "start": "node dist/index.js",
-    "test": "tsx --test src/services/scoringEngine.test.ts src/services/antiCheat.test.ts src/services/aiProviderService.test.ts src/services/historyAndNoRepeat.test.ts"
+    "test": "tsx --test src/services/scoringEngine.test.ts src/services/antiCheat.test.ts src/services/aiProviderService.test.ts src/services/historyAndNoRepeat.test.ts src/services/styleGeneratorChecks.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
