@@ -301,9 +301,9 @@ export async function queryReusableQuestions(params: {
   const rows = await dbAll<QuestionBankRow>(
     `SELECT * FROM question_bank
      WHERE ${clauses.join(' AND ')}
-     ORDER BY verified_by_second_ai DESC, created_at DESC
+     ORDER BY CASE WHEN language = ? THEN 0 ELSE 1 END, verified_by_second_ai DESC, created_at DESC
      LIMIT ?`,
-    [...values, Math.max(limit * 4, 100)]
+    [...values, language, Math.max(limit * 4, 100)]
   );
 
   // Clone caller seenIndex for intra-pool deduplication so caller's seenIndex is not poisoned before topic-spread selection

@@ -211,7 +211,8 @@ questionsRouter.get('/questions/subject-history', requireAuth, async (req: Authe
                 passed, subject_breakdown_json, per_question_results_json,
                 time_taken_seconds, submitted_at, created_at
          FROM test_attempts
-         WHERE user_id = ? AND (test_number = 0 OR test_type = 'subject')
+         WHERE user_id = ?
+           AND (test_type = 'subject' OR (test_number = 0 AND (test_type IS NULL OR test_type = '')))
          ORDER BY id DESC
          LIMIT 100`,
         [userId]
@@ -509,6 +510,7 @@ async function handleSubjectOrCustomGenerate(req: AuthenticatedRequest, res: Res
           excludedStems,
           topicKeywords,
           difficultyMode: validDiff,
+          language: lang,
           seed: (userId * 131 + Date.now()) % 2147483647,
         }
       );

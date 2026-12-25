@@ -5,6 +5,7 @@ import {
 import { buildFallbackQuestionsFromCounts } from '../../../server/src/data/fallbackQuestionsCore.ts';
 import type { McqQuestion } from '../../../server/src/types.ts';
 import { supabase } from '../lib/supabase';
+import { isStrictMarathiQuestion } from '../utils/marathiValidator';
 import type {
   ActiveTestSession,
   AttemptHistoryItem,
@@ -57,7 +58,8 @@ interface RpcAttemptRow {
   mockTestId: string;
   trackId: ExamTrackId;
   testNumber: number;
-  testType?: 'full' | 'subject';
+  testType?: 'full' | 'subject' | 'lokseva_practice';
+  paperId?: string;
   subject?: string;
   topics?: string[];
   language?: Language;
@@ -267,7 +269,9 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
   const sessionMetaCache = new Map<
     string,
     {
-      testType: 'full' | 'subject';
+      testType: 'full' | 'subject' | 'lokseva_practice';
+      paperId?: string;
+      sourceCredit?: string;
       subject: string;
       topics: string[];
       language: Language;
@@ -517,6 +521,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
           trackId: a.trackId,
           testNumber: a.testNumber,
           testType: a.testType ?? (a.testNumber === 0 ? 'subject' : 'full'),
+          paperId: a.paperId || (a.testType === 'lokseva_practice' ? a.topics?.[0] || '' : ''),
           subject: a.subject ?? (a.testNumber === 0 ? a.subjectBreakdown?.[0]?.subject ?? 'Polity' : 'All Subjects'),
           topics: Array.isArray(a.topics) ? a.topics : [],
           language: a.language ?? 'mr',
@@ -599,7 +604,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         payload.trackId,
         payload.testNumber,
         counts,
-        { excludedStems, seed }
+        { excludedStems, seed, language: lang }
       );
       const durationMinutes = Math.max(
         5,
@@ -608,9 +613,8 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       const testId = `sb-${progress.user.id}-${payload.trackId}-t${payload.testNumber}-${lang}-${Date.now()}`;
       const forceForLangMismatch =
         Boolean(payload.forceRegenerate) ||
-        (lang === 'mr' &&
-          questions.some((q) => !/[\u0900-\u097F]{4,}/.test(q.question?.mr || '')));
-      const saved = await callRpc<{
+        (lang === 'mr' && questions.some((q) => !isStrictMarathiQuestion(q)));
+      let saved = await callRpc<{
         testId: string;
         trackId: ExamTrackId;
         testNumber: number;
@@ -635,6 +639,30 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_language: lang,
         p_difficulty: 'mixed',
       });
+
+      // Defense-in-depth: if an older cached paper in Supabase failed strict Marathi checks, force refresh once
+      if (
+        lang === 'mr' &&
+        saved.cached &&
+        (!Array.isArray(saved.questions) || saved.questions.some((q) => !isStrictMarathiQuestion(q)))
+      ) {
+        saved = await callRpc<typeof saved>('mpsc_rpc_start_test', {
+          p_token: token,
+          p_test_id: `${testId}-mrfix`,
+          p_track_id: payload.trackId,
+          p_test_number: payload.testNumber,
+          p_question_count: questions.length,
+          p_duration_minutes: durationMinutes,
+          p_source: 'curated_fallback',
+          p_questions_json: questions,
+          p_force_regenerate: true,
+          p_test_type: 'full',
+          p_subject: 'All Subjects',
+          p_topics_json: [],
+          p_language: lang,
+          p_difficulty: 'mixed',
+        });
+      }
 
       const tierInfo =
         deps.difficultyTiers.find((t) => t.tier === payload.testNumber) ?? deps.difficultyTiers[0];
@@ -664,7 +692,10 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       questions: McqQuestion[];
       durationMinutes: number;
       tierNumber: number;
-      testType?: 'full' | 'subject';
+      testType?: 'full' | 'subject' | 'lokseva_practice';
+      paperId?: string;
+      displayLanguageMode?: 'bilingual' | 'mr' | 'en';
+      sourceCredit?: string;
       topics?: string[];
       language?: Language;
       difficulty?: 'easy' | 'medium' | 'hard' | 'mixed';
@@ -676,7 +707,10 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       const testType = payload.testType ?? 'subject';
       const language = payload.language ?? 'mr';
       const difficulty = payload.difficulty ?? 'mixed';
-      const topics = payload.topics ?? [];
+      const topics =
+        payload.paperId && testType === 'lokseva_practice'
+          ? [payload.paperId]
+          : (payload.topics ?? []);
       const saved = await callRpc<{
         testId: string;
         trackId: ExamTrackId;
@@ -705,6 +739,8 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
 
       sessionMetaCache.set(saved.testId, {
         testType,
+        paperId: payload.paperId,
+        sourceCredit: payload.sourceCredit,
         subject: payload.subject,
         topics,
         language,
@@ -720,6 +756,9 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         trackTitle: payload.trackTitle,
         subject: payload.subject,
         testType,
+        paperId: payload.paperId,
+        displayLanguageMode: payload.displayLanguageMode,
+        sourceCredit: payload.sourceCredit,
         topics,
         language,
         difficulty,
@@ -802,6 +841,13 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
           selectedOptionIndex: selected,
           status,
           explanation: q.explanation,
+          source: q.source,
+          sourceFile: q.sourceFile,
+          sourcePage: q.sourcePage,
+          verificationStatus: q.verificationStatus,
+          mathVerifiedByCode: q.mathVerifiedByCode,
+          figureUrl: q.figureUrl,
+          ocrConfidence: q.ocrConfidence,
         };
       });
 
@@ -835,8 +881,9 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       );
 
       const sessionMeta = sessionMetaCache.get(testRow.testId);
-      const resolvedTestType: 'full' | 'subject' =
+      const resolvedTestType: 'full' | 'subject' | 'lokseva_practice' =
         sessionMeta?.testType ?? (testRow.testNumber === 0 ? 'subject' : 'full');
+      const resolvedPaperId = sessionMeta?.paperId;
       const resolvedSubject =
         sessionMeta?.subject ??
         (resolvedTestType === 'subject'
@@ -900,9 +947,11 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         attemptId: saved.attemptId,
         testId: testRow.testId,
         trackId: testRow.trackId,
-        trackTitle: meta.title,
+        trackTitle: resolvedTestType === 'lokseva_practice' ? 'Lokseva Academy — Comprehensive Test 1' : meta.title,
         testNumber: testRow.testNumber,
         testType: resolvedTestType,
+        paperId: resolvedPaperId,
+        sourceCredit: resolvedTestType === 'lokseva_practice' ? (sessionMeta?.sourceCredit || 'Source: Lokseva Academy, Pune') : undefined,
         subject: resolvedSubject,
         topics: resolvedTopics,
         language: resolvedLang,
@@ -987,6 +1036,9 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         trackId: row.trackId,
         trackTitle: meta.title,
         testNumber: row.testNumber,
+        testType: (row as { testType?: 'full' | 'subject' | 'lokseva_practice' }).testType,
+        paperId: (row as { paperId?: string }).paperId,
+        sourceCredit: (row as { testType?: string }).testType === 'lokseva_practice' ? 'Source: Lokseva Academy, Pune' : undefined,
         source: row.source,
         timeTakenSeconds: row.timeTakenSeconds,
         submittedAt: row.submittedAt,
@@ -1030,6 +1082,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         trackMarathiTitle: deps.baseTrackMeta[a.trackId]?.marathiTitle ?? a.trackId,
         testNumber: a.testNumber,
         testType: a.testType ?? (a.testNumber === 0 ? 'subject' : 'full'),
+        paperId: a.paperId || (a.testType === 'lokseva_practice' ? a.topics?.[0] || '' : ''),
         subject: a.subject ?? (a.testNumber === 0 ? a.subjectBreakdown?.[0]?.subject ?? 'Polity' : 'All Subjects'),
         topics: Array.isArray(a.topics) ? a.topics : [],
         language: a.language ?? 'mr',
@@ -1053,7 +1106,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
       return { attempts: items };
     },
 
-    async getUnseenBankQuestions(subject: string, limit = 150) {
+    async getUnseenBankQuestions(subject: string, limit = 150, language: Language = 'mr') {
       const token = getToken();
       return callRpc<{
         questions: McqQuestion[];
@@ -1063,6 +1116,7 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
         p_token: token,
         p_subject: subject,
         p_limit: limit,
+        p_language: language,
       });
     },
 
@@ -1074,6 +1128,22 @@ export function createSupabaseCloudApi(deps: SupabaseBridgeDeps) {
           p_token: token,
           p_subject: subject ?? null,
         }
+      );
+    },
+
+    async getLoksevaVisibility() {
+      const token = getToken();
+      return callRpc<{ visibility: 'private' | 'public'; canEdit: boolean; canAccess: boolean }>(
+        'mpsc_rpc_get_lokseva_visibility',
+        { p_token: token }
+      );
+    },
+
+    async setLoksevaVisibility(visibility: 'private' | 'public') {
+      const token = getToken();
+      return callRpc<{ visibility: 'private' | 'public'; canEdit: boolean; canAccess: boolean }>(
+        'mpsc_rpc_set_lokseva_visibility',
+        { p_token: token, p_visibility: visibility }
       );
     },
 

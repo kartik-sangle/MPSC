@@ -180,6 +180,7 @@ export async function callStructuredJsonAcrossProviders(params: {
   jsonSchemaDescription: string;
   temperature?: number;
   seed?: number;
+  targetLanguage?: 'mr' | 'en';
 }): Promise<{ text: string; providerUsed: AiProviderId; modelUsed: string }> {
   const {
     explicitApiKey,
@@ -188,10 +189,11 @@ export async function callStructuredJsonAcrossProviders(params: {
     jsonSchemaDescription,
     temperature = 0.25,
     seed,
+    targetLanguage,
   } = params;
 
   const result = await executeWithProviderFallback(
-    { prompt, temperature, jsonSchemaDescription },
+    { prompt, temperature, jsonSchemaDescription, targetLanguage },
     {
       runGemini: async () => {
         let usedModel = GEMINI_MODEL_CHAIN[0] || env.geminiModel;
@@ -518,10 +520,11 @@ async function generateMultiSubjectBatch(params: {
 
   const languageMandate =
     targetLanguage === 'mr'
-      ? `\nEXPLICIT TARGET LANGUAGE = "mr" (MARATHI MEDIUM):
+      ? `\nEXPLICIT TARGET LANGUAGE = "mr" (STRICT MARATHI MEDIUM — ZERO ENGLISH PROSE ALLOWED):
 - The candidate is taking this exam in MARATHI.
-- "questionMr", ALL 4 "optionsMr", and "explanationMr" MUST be written mostly (>70%) in crisp, idiomatic Marathi Devanagari script.
-- Only well-known acronyms/proper nouns/units/symbols (e.g. RBI, GST, ISRO, NASA, GDP, pH, km/h, 1992) may remain in English. NEVER leave full English clauses or English option choices like "Only A", "Both A and B", "All of the above" untranslated inside Marathi fields!`
+- "questionMr", ALL 4 "optionsMr", and "explanationMr" MUST be written in crisp, idiomatic Marathi Devanagari script (>=75% Devanagari).
+- ALL organism names (e.g. मोलुस्का, आर्थ्रोपोडा, जिवाणू, विषाणू, कवक), diseases (हिवताप, क्षयरोग, स्कर्व्ही), organs (यकृत, वृक्क, मेंदू, प्लीहा), and scientific processes (प्रकाशसंश्लेषण, श्वसन, परावर्तन, अपवर्तन) MUST be written in Marathi Devanagari! Do NOT put English translations in parentheses after Marathi words, and NEVER write English options like "Liver", "Brain", "Zinc", "Only A", "Both A and B".
+- Allow ONLY unavoidable items in English: SI units (m/s, km/h, Hz, dB, cm, kg), chemical formulas/symbols (CO2, H2O, NaCl, pH, Zn, Fe), and abbreviations (DNA, RNA, ATP, RBC, WBC, RBI, GST, ISRO, GDP).`
       : `\nEXPLICIT TARGET LANGUAGE = "en" (ENGLISH MEDIUM):
 - Primary candidate view is English ("questionEn", "optionsEn", "explanationEn") alongside full accurate Marathi translations ("questionMr", "optionsMr", "explanationMr").`;
 
@@ -580,6 +583,7 @@ Strict Anti-Copy, Source & Language Rules:
       '{"questions":[{"subject":"string","topic":"string","questionType":"string","questionEn":"string","questionMr":"string","optionsEn":["string","string","string","string"],"optionsMr":["string","string","string","string"],"correctOptionIndex":0,"explanationEn":"string","explanationMr":"string","difficulty":"easy|medium|hard","source":"string","sourceFile":"string","sourcePage":"string","verificationStatus":"verified_syllabus|needs_verification"}]}',
     temperature: 0.75,
     seed,
+    targetLanguage,
   });
 
   const text = response.text;
@@ -910,6 +914,7 @@ ${JSON.stringify(payload)}`;
     jsonSchemaDescription:
       '{"rewrites":[{"id":"string","questionMr":"string","optionsMr":["string","string","string","string"],"explanationMr":"string"}]}',
     temperature: 0.2,
+    targetLanguage: 'mr',
   });
 
   if (res.text) {
@@ -1197,6 +1202,7 @@ export async function generateMockTestWithGemini(params: {
       ? buildFallbackQuestionsFromCounts(trackId, testNumber, finalMissingCounts, {
           excludedStems: excludedStemSet,
           seed: seed + 777,
+          language: targetLanguage,
           excludePredicate: (q) => checkPyqSimilarity(q).isTooSimilar,
         })
       : [];
@@ -1290,7 +1296,11 @@ Generate ${requestCount} ORIGINAL, high-yield bilingual (English + Marathi Devan
 - Subject: "${subject}"
 - Focus Topic(s): "${selectedTopicsLabel}"
 - Difficulty Mix: ${difficultyInstruction}
-- Primary Candidate Language Focus: ${language === 'mr' ? 'Marathi (मराठी Devanagari ONLY for stems, options, and explanations; keep only well-known proper nouns/acronyms where standard)' : 'English'}
+- Primary Candidate Language Focus: ${
+    language === 'mr'
+      ? 'Marathi ONLY (questionMr, ALL 4 optionsMr, and explanationMr MUST be written in pure Marathi Devanagari script. Organism names, diseases, organs, and scientific processes MUST be in Marathi — NO English parenthetical translations; ONLY unavoidable SI units, chemical formulas like CO2/H2O/NaCl, and abbreviations like DNA, RNA, pH, ATP, RBI, GST may stay in English!)'
+      : 'English primary ("questionEn", "optionsEn", "explanationEn") + Marathi translations'
+  }
 - Blueprint Archetypes to mix across the batch matching the MPSC style guide proportions below.
 ${refBlock}
 ${styleRulesBlock}
@@ -1312,6 +1322,7 @@ Strict Output Rules:
       '{"questions":[{"subject":"string","topic":"string","questionType":"string","questionEn":"string","questionMr":"string","optionsEn":["string","string","string","string"],"optionsMr":["string","string","string","string"],"correctOptionIndex":0,"explanationEn":"string","explanationMr":"string","difficulty":"easy|medium|hard","source":"string","sourceFile":"string","sourcePage":"string","verificationStatus":"verified_syllabus|needs_verification"}]}',
     temperature: hasReference ? 0.35 : 0.65,
     seed,
+    targetLanguage: language,
   });
 
   if (!res.text) {

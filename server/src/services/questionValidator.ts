@@ -2,6 +2,12 @@ import type { McqQuestion } from '../types.js';
 import { checkPyqSimilarity } from './pyqAntiCopyService.js';
 import { verifyMathReasoningQuestion } from './mathReasoningVerifier.js';
 import { validateStyleGuideConformance } from './styleExampleRetriever.js';
+import {
+  isMostlyDevanagariText,
+  isValidMarathiOption,
+} from '../data/marathiScriptCheck.js';
+
+export { isMostlyDevanagariText, isValidMarathiOption };
 
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -58,83 +64,6 @@ export function hasNaturalDevanagari(text: string): boolean {
   return Boolean(matches && matches.length >= 4);
 }
 
-const STANDARD_MPSC_TERMS_RE =
-  /\b(?:RBI|GST|ISRO|NASA|ESA|UNESCO|UNICEF|WHO|IMF|WTO|OECD|BRICS|SAARC|ASEAN|COP\d*|CBAM|GDP|GNP|NNP|NDP|FRBM|SEBI|NABARD|MPC|CPI|WPI|MCLR|SLR|CRR|UPI|CBDT|CBIC|FDI|MSME|MGNREGA|PMJDY|NITI|EU|USA|UK|UN|SC|HC|ECI|UPSC|MPSC|CAG|DPSP|RTI|RTS|IPC|BNS|BNSS|BSA|CrPC|CPC|PSI|STI|ASO|AMVI|CSAT|DNA|RNA|ATP|NADP|RBC|WBC|AIDS|HIV|TB|ECG|EEG|MRI|CT|LASER|RADAR|SONAR|LED|UV|IR|FM|AM|AC|DC|SI|CI|LCM|HCF|BODMAS|km\/?hr?|m\/?s|cm|mm|kg|mg|ml|kWh|MW|GW|Hz|dB|pH|CO2|H2O|O2|O3|N2|CH4|NH3|SO2|NO2|NaCl|HCl|H2SO4|NaOH|Fe|Mg|Cu|Zn|Pb|Sn|Cr|Ni|Ca|Na|Cl|Ag|Au|U-?235|ICGS|INS|IRBM|MIRV|AI|IT|ICT|EVM|VVPAT|NH-?\d+|SH-?\d+|Rs\.?|Cr)\b/gi;
-
-const COMMON_ENGLISH_PROSE_WORDS_RE =
-  /\b(?:the|and|for|with|only|both|neither|none|all|from|which|what|who|whom|whose|when|where|why|how|was|were|are|is|been|have|has|had|into|under|above|below|most|more|less|between|among|following|statements|statement|correct|incorrect|true|false|option|options|consider|identify|arrange|match|percentage|calculate|find|price|speed|train|work|days|years|river|constitution|article|amendment|committee)\b/i;
-
-/**
- * Verifies that Marathi text (stem, explanation, or option) is predominantly
- * written in Devanagari script while permitting numerals, formulas, pair-codes,
- * well-known MPSC acronyms (RBI, GST, ISRO, GDP, pH, etc.) and short proper nouns.
- */
-export function isMostlyDevanagariText(
-  text: string,
-  mode: 'stem_or_exp' | 'option'
-): boolean {
-  const trimmed = text.trim();
-  if (!trimmed) return false;
-  if (hasCorruptedMarathiScript(trimmed)) return false;
-
-  // Remove list markers like "A.", "B.", "I.", "II.", "अ.", "1." and short parenthetical terms inside Marathi context
-  const hasAnyDevanagari = /[\u0900-\u097F]/.test(trimmed);
-  let cleaned = trimmed
-    .replace(/(?:^|\n)\s*(?:[A-Da-d1-4]|I{1,3}|IV)[.)]\s*/g, ' ')
-    .replace(STANDARD_MPSC_TERMS_RE, ' ');
-
-  if (mode === 'option') {
-    // Allow pair-matching tokens like "1-b, 2-c, 3-d, 4-a" or "१-i, २-ii, ३-iii, ४-iv"
-    cleaned = cleaned.replace(
-      /(?:^|[\s,(])(?:[1-4\u0967-\u096A]|[a-dA-D]|[अ-ड])\s*[-:]\s*(?:iv|i{1,3}|[1-4\u0967-\u096A]|[a-dA-D]|[अ-ड])(?=$|[\s,)])/gi,
-      ' '
-    );
-  }
-
-  if (hasAnyDevanagari) {
-    // Allow short bracketed technical/formula glosses e.g. "(Copper + Zinc)", "(Resistivity ρ)"
-    cleaned = cleaned.replace(/\([A-Za-z0-9\u0370-\u03FF\s.,+\-/%&']{1,36}\)/g, ' ');
-  }
-
-  const devChars = (cleaned.match(/[\u0900-\u097F]/g) || []).length;
-  const latinWords = cleaned.match(/[A-Za-z]{2,}/g) || [];
-  const latinChars = latinWords.join('').length;
-
-  // Reject multi-word English prose clauses inside Marathi fields
-  if (/\b[a-z]{3,}\s+[a-z]{2,}\s+[a-z]{2,}\b/.test(cleaned)) {
-    return false;
-  }
-
-  if (mode === 'stem_or_exp') {
-    if (devChars < 8) return false;
-    const total = devChars + latinChars;
-    return total > 0 && devChars / total >= 0.65;
-  }
-
-  // Option validation
-  if (devChars >= 2) {
-    if (/\b[a-z]{3,}\s+[a-z]{3,}\b/.test(cleaned)) return false;
-    const total = devChars + latinChars;
-    return total > 0 && devChars / total >= 0.58;
-  }
-
-  // Pure numeric / unit / formula / match-pair code (e.g. "41%", "a-2, b-1", "1873", "pH < 7")
-  if (latinWords.length === 0) return true;
-  if (COMMON_ENGLISH_PROSE_WORDS_RE.test(trimmed)) return false;
-
-  // Short standalone proper noun / scientific term (<= 2 words, <= 26 chars, e.g. "NITI Aayog", "Homo sapiens")
-  const rawWords = trimmed.split(/\s+/).filter(Boolean);
-  return rawWords.length <= 2 && trimmed.length <= 26;
-}
-
-/**
- * Checks whether a Marathi option string is genuinely Marathi (or an acceptable
- * numeric/symbol/pair-code/short standard acronym expression like "41%", "a-II, b-I",
- * "GDP", "RBI", "GST"). Rejects untranslated multi-word English prose inside Marathi options.
- */
-export function isValidMarathiOption(opt: string): boolean {
-  return isMostlyDevanagariText(opt, 'option');
-}
 
 /**
  * Rejects token-bleed glitches commonly seen in multilingual LLM outputs:

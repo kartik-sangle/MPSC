@@ -6,6 +6,7 @@ import {
   randomizeQuestionsAndOptions,
   shuffleArrayWithRng,
 } from '../services/questionRandomizer.js';
+import { isStrictMarathiQuestion } from './marathiScriptCheck.js';
 
 type SeedQuestion = Omit<McqQuestion, 'id' | 'questionNumber' | 'questionType'> & {
   questionType:
@@ -422,7 +423,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'hard',
     question: {
       en: 'With reference to the Tenth Schedule (Anti-Defection Law) of the Constitution, consider:\nA. It was inserted by the 52nd Constitutional Amendment Act, 1985.\nB. The Presiding Officer of the House decides disqualification questions, and their decision is immune from Judicial Review.\nWhich statement(s) is/are correct?',
-      mr: 'राज्यघटनेच्या १० व्या परिशिष्टाबाबत (पक्षांतर बंदी कायदा) खालील विधाने विचारात घ्या:\nअ. हे परिशिष्ट ५२ व्या घटनादुरुस्ती कायद्याने (१९८५) समाविष्ट केले गेले.\nब. सभागृहाचे पीठासीन अधिकारी अपात्रतेचा निर्णय घेतात व त्यांचा निर्णय न्यायालयीन पुनर्विलोकनाच्या (Judicial Review) कक्षेबाहेर आहे.\nकोणते विधान बरोबर आहे?',
+      mr: 'राज्यघटनेच्या १० व्या परिशिष्टाबाबत (पक्षांतर बंदी कायदा) खालील विधाने विचारात घ्या:\nअ. हे परिशिष्ट ५२ व्या घटनादुरुस्ती कायद्याने (१९८५) समाविष्ट केले गेले.\nब. सभागृहाचे पीठासीन अधिकारी अपात्रतेचा निर्णय घेतात व त्यांचा निर्णय न्यायालयीन पुनर्विलोकनाच्या कक्षेबाहेर आहे.\nकोणते विधान बरोबर आहे?',
     },
     options: {
       en: ['Only A', 'Only B', 'Both A and B', 'Neither A nor B'],
@@ -500,7 +501,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'medium',
     question: {
       en: 'When the Reserve Bank of India increases the Repo Rate to control inflation, what is its immediate expected effect on the economy?',
-      mr: 'महागाई नियंत्रित करण्यासाठी भारतीय रिझर्व्ह बँकेने (RBI) रेपो दर (Repo Rate) वाढवल्यास अर्थव्यवस्थेवर त्याचा तत्काळ अपेक्षित परिणाम काय होतो?',
+      mr: 'महागाई नियंत्रित करण्यासाठी भारतीय रिझर्व्ह बँकेने (RBI) रेपो दर वाढवल्यास अर्थव्यवस्थेवर त्याचा तत्काळ अपेक्षित परिणाम काय होतो?',
     },
     options: {
       en: [
@@ -548,7 +549,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'hard',
     question: {
       en: 'Consider the following statements about India\'s Five Year Plans:\nA. The First Five Year Plan (1951–56) was based on the Harrod-Domar model.\nB. The Second Five Year Plan (1956–61) prioritized heavy industry based on the P. C. Mahalanobis model.\nC. The Rolling Plan was introduced during 1978–80.\nWhich statements are correct?',
-      mr: 'भारताच्या पंचवार्षिक योजनांबाबत खालील विधाने विचारात घ्या:\nअ. पहिली पंचवार्षिक योजना (१९५१–५६) हॅरोड-डोमर प्रतिमानावर आधारित होती.\nब. दुसऱ्या पंचवार्षिक योजनेत (१९५६–६१) पी. सी. महालनोबिस प्रतिमानानुसार अवजड उद्योगांना प्राधान्य दिले गेले.\nक. १९७८–८० दरम्यान सरकती योजना (Rolling Plan) राबविण्यात आली.\nकोणती विधाने बरोबर आहेत?',
+      mr: 'भारताच्या पंचवार्षिक योजनांबाबत खालील विधाने विचारात घ्या:\nअ. पहिली पंचवार्षिक योजना (१९५१–५६) हॅरोड-डोमर प्रतिमानावर आधारित होती.\nब. दुसऱ्या पंचवार्षिक योजनेत (१९५६–६१) पी. सी. महालनोबिस प्रतिमानानुसार अवजड उद्योगांना प्राधान्य दिले गेले.\nक. १९७८–८० दरम्यान सरकती योजना राबविण्यात आली.\nकोणती विधाने बरोबर आहेत?',
     },
     options: {
       en: ['A and B only', 'B and C only', 'A and C only', 'All A, B and C'],
@@ -567,7 +568,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'hard',
     question: {
       en: 'What does "Primary Deficit" equal in Indian Union Budget terminology?',
-      mr: 'भारतीय केंद्रीय अर्थसंकल्पीय परिभाषेत "प्राथमिक तूट" (Primary Deficit) म्हणजे काय?',
+      mr: 'भारतीय केंद्रीय अर्थसंकल्पीय परिभाषेत "प्राथमिक तूट" म्हणजे काय?',
     },
     options: {
       en: [
@@ -577,7 +578,7 @@ const SEED_BANK: SeedQuestion[] = [
         'Fiscal Deficit plus Grants for Creation of Capital Assets',
       ],
       mr: [
-        'राजकोषीय तूट वजा व्याज देणी (Fiscal Deficit - Interest Payments)',
+        'राजकोषीय तूट वजा व्याज देणी',
         'महसुली तूट वजा भांडवली खर्च',
         'एकूण खर्च वजा एकूण प्राप्ती',
         'राजकोषीय तूट अधिक भांडवली अनुदान',
@@ -600,12 +601,12 @@ const SEED_BANK: SeedQuestion[] = [
     },
     options: {
       en: ['Narasimham Committee', 'B. Sivaraman Committee (CRAFICARD)', 'Gadgil Committee', 'Kelkar Committee'],
-      mr: ['नरसिंहम समिती', 'बी. शिवरामन समिती (CRAFICARD)', 'गाडगीळ समिती', 'केळकर समिती'],
+      mr: ['नरसिंहम समिती', 'बी. शिवरामन समिती', 'गाडगीळ समिती', 'केळकर समिती'],
     },
     correctOptionIndex: 1,
     explanation: {
       en: 'NABARD was set up on 12 July 1982 (HQ: Mumbai) based on the recommendations of the B. Sivaraman Committee (CRAFICARD) via the NABARD Act, 1981.',
-      mr: 'बी. शिवरामन समितीच्या (CRAFICARD) शिफारशीवरून १२ जुलै १९८२ रोजी नाबार्डची (मुख्यालय: मुंबई) स्थापना झाली.',
+      mr: 'बी. शिवरामन समितीच्या शिफारशीवरून १२ जुलै १९८२ रोजी नाबार्डची (मुख्यालय: मुंबई) स्थापना झाली.',
     },
   },
 
@@ -617,7 +618,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'easy',
     question: {
       en: 'Match the following Vitamins with their deficiency diseases:\n1. Vitamin A — i. Night Blindness (Nyctalopia)\n2. Vitamin B1 — ii. Beriberi\n3. Vitamin C — iii. Scurvy\n4. Vitamin D — iv. Rickets',
-      mr: 'जीवनसत्त्वे व त्यांच्या कमतरतेमुळे होणारे रोग यांच्या जोड्या जुळवा:\n१. जीवनसत्त्व अ (A) — i. रातआंधळेपणा\n२. जीवनसत्त्व ब१ (B1) — ii. बेरीबेरी\n३. जीवनसत्त्व क (C) — iii. स्कर्वी\n४. जीवनसत्त्व ड (D) — iv. मुडदूस (Rickets)',
+      mr: 'जीवनसत्त्वे व त्यांच्या कमतरतेमुळे होणारे रोग यांच्या जोड्या जुळवा:\n१. जीवनसत्त्व अ — i. रातआंधळेपणा\n२. जीवनसत्त्व ब१ — ii. बेरीबेरी\n३. जीवनसत्त्व क — iii. स्कर्वी\n४. जीवनसत्त्व ड — iv. मुडदूस',
     },
     options: {
       en: ['1-i, 2-ii, 3-iii, 4-iv', '1-ii, 2-i, 3-iii, 4-iv', '1-i, 2-iii, 3-ii, 4-iv', '1-iv, 2-ii, 3-iii, 4-i'],
@@ -636,7 +637,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'easy',
     question: {
       en: 'What is the SI unit of Power of a Lens?',
-      mr: 'भिंगाच्या शक्तीचे (Power of Lens) SI एकक कोणते आहे?',
+      mr: 'भिंगाच्या शक्तीचे SI एकक कोणते आहे?',
     },
     options: {
       en: ['Candela', 'Dioptre', 'Lux', 'Decibel'],
@@ -645,7 +646,7 @@ const SEED_BANK: SeedQuestion[] = [
     correctOptionIndex: 1,
     explanation: {
       en: 'Power of a lens P = 1 / f (where focal length f is in meters). Its SI unit is Dioptre (D). Convex lenses have positive power and concave lenses have negative power.',
-      mr: 'भिंगाची शक्ती P = 1 / f (मीटरमध्ये नाभीय अंतर) असून तिचे SI एकक डायऑप्टर (Dioptre) आहे. बहिर्वक्र भिंगाची शक्ती धन (+) तर अंतर्वक्र भिंगाची ऋण (-) असते.',
+      mr: 'भिंगाची शक्ती P = 1 / f (मीटरमध्ये नाभीय अंतर) असून तिचे SI एकक डायऑप्टर आहे. बहिर्वक्र भिंगाची शक्ती धन (+) तर अंतर्वक्र भिंगाची ऋण (-) असते.',
     },
   },
   {
@@ -666,7 +667,7 @@ const SEED_BANK: SeedQuestion[] = [
       ],
       mr: [
         'गॉल्गी काय आणि लयकारिका',
-        'तंतुकणिका (Mitochondria) आणि हरितलवक (Chloroplasts)',
+        'तंतुकणिका आणि हरितलवक',
         'आंतरद्रव्यजालिका आणि रिक्तिका',
         'ताराकेंद्र आणि पेरॉक्सिसोम',
       ],
@@ -674,7 +675,7 @@ const SEED_BANK: SeedQuestion[] = [
     correctOptionIndex: 1,
     explanation: {
       en: 'Both Mitochondria and Chloroplasts (plastids) possess their own circular DNA and 70S ribosomes (endosymbiotic origin), allowing them to synthesize some of their own proteins.',
-      mr: 'तंतुकणिका (Mitochondria) आणि हरितलवक (Chloroplasts) या दोन्ही अंगकांकडे स्वतःचा वर्तुळाकार DNA आणि 70S रायबोसोम्स असतात, म्हणून त्यांना अर्ध-स्वायत्त अंगके म्हणतात.',
+      mr: 'तंतुकणिका आणि हरितलवक या दोन्ही अंगकांकडे स्वतःचा वर्तुळाकार DNA आणि 70S रायबोसोम्स असतात, म्हणून त्यांना अर्ध-स्वायत्त अंगके म्हणतात.',
     },
   },
   {
@@ -684,7 +685,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'medium',
     question: {
       en: 'What is the chemical name and formula of Baking Soda?',
-      mr: 'खाण्याचा सोडा (Baking Soda) याचे रासायनिक नाव आणि सूत्र काय आहे?',
+      mr: 'खाण्याचा सोडा याचे रासायनिक नाव आणि सूत्र काय आहे?',
     },
     options: {
       en: [
@@ -713,7 +714,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'hard',
     question: {
       en: 'Consider the following statements about an electric fuse wire:\nA. A fuse wire must have high resistance and low melting point.\nB. It is always connected in parallel with the live appliance circuit.\nWhich statement(s) is/are correct?',
-      mr: 'विद्युत वितळतारेबाबत (Fuse wire) खालील विधाने विचारात घ्या:\nअ. वितळतारेचा रोध जास्त आणि द्रवणांक (Melting point) कमी असावा.\nब. ती नेहमी विद्युत उपकरणांशी समांतर जोडणीत (Parallel) जोडली जाते.\nकोणते विधान बरोबर आहे?',
+      mr: 'विद्युत वितळतारेबाबत खालील विधाने विचारात घ्या:\nअ. वितळतारेचा रोध जास्त आणि द्रवणांक कमी असावा.\nब. ती नेहमी विद्युत उपकरणांशी समांतर जोडणीत जोडली जाते.\nकोणते विधान बरोबर आहे?',
     },
     options: {
       en: ['Only A', 'Only B', 'Both A and B', 'Neither A nor B'],
@@ -722,7 +723,7 @@ const SEED_BANK: SeedQuestion[] = [
     correctOptionIndex: 0,
     explanation: {
       en: 'Statement A is correct (typically tin-lead alloy with high resistance and low melting point so it melts under overload). Statement B is incorrect: a fuse is ALWAYS connected in SERIES on the live wire.',
-      mr: 'विधान अ बरोबर आहे (वितळतार उच्च रोध व कमी द्रवणांकाची असते). विधान ब चूक आहे कारण फ्यूज नेहमी जिवंत तारेला एकसर जोडणीत (Series) जोडला जातो.',
+      mr: 'विधान अ बरोबर आहे (वितळतार उच्च रोध व कमी द्रवणांकाची असते). विधान ब चूक आहे कारण फ्यूज नेहमी जिवंत तारेला एकसर जोडणीत जोडला जातो.',
     },
   },
   {
@@ -732,16 +733,16 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'medium',
     question: {
       en: 'Which of the following diseases is caused by a Protozoan parasite rather than a Virus or Bacterium?',
-      mr: 'खालीलपैकी कोणता आजार विषाणू किंवा जिवाणूऐवजी आदिजीवामुळे (Protozoa) होतो?',
+      mr: 'खालीलपैकी कोणता आजार विषाणू किंवा जिवाणूऐवजी आदिजीवामुळे होतो?',
     },
     options: {
       en: ['Typhoid', 'Malaria', 'Tuberculosis', 'Dengue'],
-      mr: ['टायफॉइड (विषमज्वर)', 'हिवताप (Malaria)', 'क्षयरोग (TB)', 'डेंग्यू'],
+      mr: ['टायफॉइड (विषमज्वर)', 'हिवताप', 'क्षयरोग', 'डेंग्यू'],
     },
     correctOptionIndex: 1,
     explanation: {
       en: 'Malaria is caused by Plasmodium species (a protozoan) transmitted by female Anopheles mosquitoes. Typhoid & TB are bacterial, while Dengue is viral.',
-      mr: 'हिवताप (मलेरिया) हा प्लाझमोडियम या आदिजीवामुळे (Protozoa) होतो व मादी ॲनोफिलीस डासामार्फत पसरतो. टायफॉइड व क्षयरोग जिवाणूजन्य तर डेंग्यू विषाणूजन्य आहे.',
+      mr: 'हिवताप हा प्लाझमोडियम या आदिजीवामुळे होतो व मादी ॲनोफिलीस डासामार्फत पसरतो. टायफॉइड व क्षयरोग जिवाणूजन्य तर डेंग्यू विषाणूजन्य आहे.',
     },
   },
 
@@ -839,7 +840,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'hard',
     question: {
       en: 'Which of the following wetlands from Maharashtra are designated as Ramsar Sites of International Importance?',
-      mr: 'महाराष्ट्रातील खालीलपैकी कोणती पाणथळ स्थळे (Wetlands) आंतरराष्ट्रीय महत्त्वाची "रामसर स्थळे" म्हणून घोषित आहेत?',
+      mr: 'महाराष्ट्रातील खालीलपैकी कोणती पाणथळ स्थळे आंतरराष्ट्रीय महत्त्वाची "रामसर स्थळे" म्हणून घोषित आहेत?',
     },
     options: {
       en: [
@@ -1004,7 +1005,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'easy',
     question: {
       en: 'Which district of Vidarbha is the largest producer of Manganese ore in Maharashtra?',
-      mr: 'महाराष्ट्रातील विदर्भ विभागातील कोणता जिल्हा मॅंगनीज (Manganese) खनिजाच्या उत्पादनात आघाडीवर आहे?',
+      mr: 'महाराष्ट्रातील विदर्भ विभागातील कोणता जिल्हा मॅंगनीज खनिजाच्या उत्पादनात आघाडीवर आहे?',
     },
     options: {
       en: ['Nagpur and Bhandara', 'Kolhapur and Ratnagiri', 'Solapur and Sangli', 'Jalgaon and Dhule'],
@@ -1109,7 +1110,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'easy',
     question: {
       en: 'What is the audible frequency range for a normal human ear?',
-      mr: 'सामान्य मानवी कानासाठी श्राव्य ध्वनीची वारंवारता मर्यादा (Audible Frequency Range) किती असते?',
+      mr: 'सामान्य मानवी कानासाठी श्राव्य ध्वनीची वारंवारता मर्यादा किती असते?',
     },
     options: {
       en: ['2 Hz to 2,000 Hz', '20 Hz to 20,000 Hz', '200 Hz to 2,00,000 Hz', '1 Hz to 100 Hz'],
@@ -1128,7 +1129,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'medium',
     question: {
       en: 'Which human blood group is known as the "Universal Donor" for red blood cells due to the absence of A and B antigens?',
-      mr: 'कोणत्या रक्तगटाच्या लाल पेशींवर A आणि B प्रतिजन (Antigens) नसल्यामुळे त्याला "सर्वयोग्य दाता" (Universal Donor) म्हणतात?',
+      mr: 'कोणत्या रक्तगटाच्या लाल पेशींवर अ आणि ब प्रतिजन नसल्यामुळे त्याला "सर्वयोग्य दाता" म्हणतात?',
     },
     options: {
       en: ['Group AB+', 'Group O-', 'Group A+', 'Group B-'],
@@ -1176,7 +1177,7 @@ const SEED_BANK: SeedQuestion[] = [
     difficultyBand: 'medium',
     question: {
       en: 'Which serial nomination from Maharashtra ("Maratha Military Landscapes of India") includes forts such as Raigad, Shivneri, Pratapgad, and Sindhudurg for UNESCO World Heritage recognition?',
-      mr: 'युनेस्को जागतिक वारसा यादीसाठी भारताकडून नामांकित "मराठा लष्करी भूदृश्ये" (Maratha Military Landscapes) मध्ये महाराष्ट्रातील कोणत्या किल्ल्यांचा समावेश आहे?',
+      mr: 'युनेस्को जागतिक वारसा यादीसाठी भारताकडून नामांकित "मराठा लष्करी भूदृश्ये" मध्ये महाराष्ट्रातील कोणत्या किल्ल्यांचा समावेश आहे?',
     },
     options: {
       en: [
@@ -1389,6 +1390,7 @@ export function buildFallbackQuestionsFromCounts(
     seed?: number;
     topicKeywords?: string[];
     difficultyMode?: 'easy' | 'medium' | 'hard' | 'mixed';
+    language?: 'mr' | 'en';
     excludePredicate?: (q: {
       questionEn: string;
       questionMr: string;
@@ -1403,6 +1405,7 @@ export function buildFallbackQuestionsFromCounts(
     .map((k) => k.trim().toLowerCase())
     .filter((k) => k.length >= 2);
   const difficultyMode = options?.difficultyMode;
+  const targetLanguage = options?.language;
   const seed = options?.seed ?? testNumber * 1337;
   const rng = createSeededRng(seed);
 
@@ -1411,17 +1414,26 @@ export function buildFallbackQuestionsFromCounts(
     ...SEED_BANK,
     ...EXTRA_SEED_BANK,
   ];
-  const combinedBank: SeedQuestion[] = options?.excludePredicate
-    ? rawCombined.filter(
-        (q) =>
-          !options.excludePredicate!({
-            questionEn: q.question.en,
-            questionMr: q.question.mr,
-            optionsEn: q.options.en,
-            optionsMr: q.options.mr,
-          })
-      )
-    : rawCombined;
+  const combinedBank: SeedQuestion[] = rawCombined.filter((q) => {
+    if (/mpsc\s*pyq/i.test(q.question.en) || /mpsc\s*pyq/i.test(q.question.mr)) {
+      return false;
+    }
+    if (targetLanguage === 'mr' && !isStrictMarathiQuestion(q)) {
+      return false;
+    }
+    if (
+      options?.excludePredicate &&
+      options.excludePredicate({
+        questionEn: q.question.en,
+        questionMr: q.question.mr,
+        optionsEn: q.options.en,
+        optionsMr: q.options.mr,
+      })
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   const safeCombinedBank =
     combinedBank.length > 0

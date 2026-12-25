@@ -31,6 +31,7 @@ export interface StructuredPromptParams {
   prompt: string;
   temperature?: number;
   jsonSchemaDescription?: string;
+  targetLanguage?: 'mr' | 'en';
 }
 
 export interface AiFallbackResult<T> {
@@ -57,8 +58,12 @@ export async function defaultCallClaudeMessagesApi(
     throw new Error('ANTHROPIC_API_KEY not configured on server.');
   }
 
+  const langDirective =
+    params.targetLanguage === 'mr'
+      ? ' TARGET LANGUAGE = MARATHI (मराठी Devanagari ONLY for stems, options, and explanations — translate ALL organisms, diseases, organs, and scientific processes into Marathi Devanagari; allow only SI units, chemical formulas, and standard acronyms like DNA, RNA, pH, ATP, RBI, GST).'
+      : '';
   const systemMsg =
-    'You are an MPSC Maharashtra civil services academic generator. Reply strictly with valid JSON matching the requested schema. Do not include markdown fences or extra commentary.';
+    `You are an MPSC Maharashtra civil services academic generator.${langDirective} Reply strictly with valid JSON matching the requested schema. Do not include markdown fences or extra commentary.`;
 
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -127,7 +132,9 @@ export async function defaultCallOpenAiChatApi(
         {
           role: 'system',
           content:
-            'You are an MPSC Maharashtra civil services academic generator. Return strictly valid JSON matching the exact requested schema.',
+            params.targetLanguage === 'mr'
+              ? 'You are an MPSC Maharashtra civil services academic generator. Write questionMr, all 4 optionsMr, and explanationMr strictly in natural Marathi Devanagari script (ALL organisms, diseases, organs, and processes MUST be in Marathi; keep only SI units, chemical formulas, and abbreviations like DNA, RNA, pH in English). Return strictly valid JSON matching the exact requested schema.'
+              : 'You are an MPSC Maharashtra civil services academic generator. Return strictly valid JSON matching the exact requested schema.',
         },
         {
           role: 'user',

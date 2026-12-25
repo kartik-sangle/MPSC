@@ -85,15 +85,25 @@ export function ResultScreen({
           <span>{t.backDashboard}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={toggleLanguage}
-          data-testid="result-bilingual-toggle"
-          className="threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold"
-        >
-          <Languages className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
-          <span className="font-marathi leading-none">{langToggle}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {(result.testType === 'lokseva_practice' || result.sourceCredit) && (
+            <span
+              data-testid="result-lokseva-credit"
+              className="rounded-lg border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-3 py-1.5 text-xs font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7]"
+            >
+              {result.sourceCredit || 'Source: Lokseva Academy, Pune'}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            data-testid="result-bilingual-toggle"
+            className="threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold"
+          >
+            <Languages className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
+            <span className="font-marathi leading-none">{langToggle}</span>
+          </button>
+        </div>
       </div>
 
       {/* Unlock Celebration Banner */}
@@ -138,17 +148,21 @@ export function ResultScreen({
               {t.scorecardEyebrow}
             </div>
             <h1 className="font-display mt-1 text-2xl font-bold text-[#002B5B] dark:text-[#ECDBBA]">
-              {result.testNumber >= 1
-                ? `${result.trackTitle} — ${
-                    isMr
-                      ? `सराव चाचणी ${TO_DEVANAGARI_DIGITS(result.testNumber)}`
-                      : `Mock Test ${result.testNumber}`
-                  }`
-                : `${
-                    score.subjectBreakdown?.[0]?.subject
-                      ? `${score.subjectBreakdown[0].subject} — `
-                      : `${result.trackTitle} — `
-                  }${isMr ? 'विषयनिहाय सराव चाचणी' : 'Subject-wise Practice Test'}`}
+              {result.testType === 'lokseva_practice'
+                ? isMr
+                  ? 'लोकसेवा सराव पेपर — Comprehensive Test - 1 (सामान्य क्षमता चाचणी)'
+                  : 'Lokseva Practice Paper — Comprehensive Test - 1'
+                : result.testNumber >= 1
+                  ? `${result.trackTitle} — ${
+                      isMr
+                        ? `सराव चाचणी ${TO_DEVANAGARI_DIGITS(result.testNumber)}`
+                        : `Mock Test ${result.testNumber}`
+                    }`
+                  : `${
+                      score.subjectBreakdown?.[0]?.subject
+                        ? `${score.subjectBreakdown[0].subject} — `
+                        : `${result.trackTitle} — `
+                    }${isMr ? 'विषयनिहाय सराव चाचणी' : 'Subject-wise Practice Test'}`}
             </h1>
             <p className="font-mono-tabular mt-1 text-xs text-[#57534E] dark:text-[#A89F91]">
               +{score.marksPerCorrect.toFixed(2)} Correct | -
@@ -555,9 +569,34 @@ export function ResultScreen({
                   {q.question[language]}
                 </div>
 
+                {q.figureUrl && (
+                  <div className="mt-3 rounded-lg border border-[#E4DCCF] bg-white p-2 dark:border-[#333333] dark:bg-[#1E1E1E]">
+                    <img
+                      src={q.figureUrl}
+                      alt={`Figure for Q.${q.questionNumber}`}
+                      className="mx-auto max-h-56 w-auto object-contain"
+                    />
+                  </div>
+                )}
+
+                {q.verificationStatus === 'needs_verification' && (
+                  <div
+                    data-testid={`review-needs-verification-note-${q.questionNumber}`}
+                    className={`mt-3 rounded-lg border border-[#D97706]/50 bg-[#FEF3C7]/70 px-3 py-2 text-xs font-semibold text-[#92400E] dark:border-[#F59E0B]/40 dark:bg-[#78350F]/30 dark:text-[#FDE68A] ${
+                      isMr ? 'font-marathi' : ''
+                    }`}
+                  >
+                    {isMr
+                      ? 'पडताळणी प्रलंबित (Tentative Reference Key): स्वतंत्र AI व अभ्यासक्रम पडताळणीत मतभेद आढळल्याने हे उत्तर अंतिम मानले गेलेले नाही — कृपया पुनरावलोकन फाइल तपासा.'
+                      : 'Needs Verification (Tentative Reference Key): Independent blind verification or syllabus matching flagged a discrepancy, so this answer is not shown as final settled truth.'}
+                  </div>
+                )}
+
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {q.options[language].map((opt, idx) => {
-                    const isCorrect = idx === q.correctOptionIndex;
+                    const isVerifiedFinal = q.verificationStatus !== 'needs_verification';
+                    const isCorrect = isVerifiedFinal && idx === q.correctOptionIndex;
+                    const isTentative = !isVerifiedFinal && idx === q.correctOptionIndex;
                     const isUserPick = idx === q.selectedOptionIndex;
 
                     let cardStyle =
@@ -565,6 +604,9 @@ export function ResultScreen({
                     if (isCorrect) {
                       cardStyle =
                         'border-[#1F6F50] bg-[#1F6F50]/10 text-[#002B5B] dark:border-[#346751] dark:bg-[#346751]/25 dark:text-[#ECDBBA]';
+                    } else if (isTentative) {
+                      cardStyle =
+                        'border-[#D97706] bg-[#FEF3C7]/50 text-[#002B5B] dark:border-[#F59E0B]/60 dark:bg-[#78350F]/25 dark:text-[#ECDBBA]';
                     } else if (isUserPick && !isCorrect) {
                       cardStyle =
                         'border-[#EA5455] bg-[#EA5455]/10 text-[#002B5B] dark:border-[#C84B31] dark:bg-[#C84B31]/20 dark:text-[#ECDBBA]';
@@ -582,6 +624,11 @@ export function ResultScreen({
                         {isCorrect && (
                           <span className="shrink-0 font-bold text-[#1F6F50] dark:text-[#6EE7B7]">
                             {t.keyLabel}
+                          </span>
+                        )}
+                        {isTentative && (
+                          <span className="shrink-0 font-bold text-[#B45309] dark:text-[#FBBF24]">
+                            {isMr ? 'तात्पुरते' : 'Tentative'}
                           </span>
                         )}
                         {isUserPick && !isCorrect && (

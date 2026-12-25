@@ -18,6 +18,7 @@ import {
 } from '../../../server/src/services/dedupeAndTopicSpread.ts';
 import type { McqQuestion } from '../../../server/src/types.ts';
 import { supabase } from '../lib/supabase';
+import { isStrictMarathiQuestion } from '../utils/marathiValidator';
 import { createSupabaseCloudApi } from './supabaseRpc';
 import {
   getSubjectBlueprint,
@@ -106,7 +107,9 @@ interface StoredMockTest {
   userId: number;
   trackId: ExamTrackId;
   testNumber: number;
-  testType?: 'full' | 'subject';
+  testType?: 'full' | 'subject' | 'lokseva_practice';
+  paperId?: string;
+  sourceCredit?: string;
   subject?: string;
   topics?: string[];
   language?: Language;
@@ -484,6 +487,8 @@ function sanitizeQuestionsForExam(questions: McqQuestion[]): ExamQuestion[] {
     mathVerifiedByCode: q.mathVerifiedByCode,
     difficulty: q.difficulty,
     groundedWithSearch: Boolean(q.groundedWithSearch),
+    figureUrl: q.figureUrl,
+    ocrConfidence: q.ocrConfidence,
   }));
 }
 
@@ -811,13 +816,7 @@ export const staticApi = {
 
     const hasValidMarathiCache =
       lang !== 'mr' ||
-      Boolean(
-        existing?.questions?.every(
-          (q) =>
-            /[\u0900-\u097F]{4,}/.test(q.question?.mr || '') &&
-            q.options?.mr?.every((o) => /[\u0900-\u097F]|^[\d%.\-\s/:]+$/.test(o || ''))
-        )
-      );
+      Boolean(existing?.questions?.length && existing.questions.every((q) => isStrictMarathiQuestion(q)));
 
     if (existing && !payload.forceRegenerate && hasValidMarathiCache) {
       return {
@@ -860,7 +859,7 @@ export const staticApi = {
       payload.trackId,
       payload.testNumber,
       counts,
-      { excludedStems, seed }
+      { excludedStems, seed, language: lang }
     );
 
     const durationMinutes = Math.max(
@@ -961,6 +960,13 @@ export const staticApi = {
         selectedOptionIndex: selected,
         status,
         explanation: q.explanation,
+        source: q.source,
+        sourceFile: q.sourceFile,
+        sourcePage: q.sourcePage,
+        verificationStatus: q.verificationStatus,
+        mathVerifiedByCode: q.mathVerifiedByCode,
+        figureUrl: q.figureUrl,
+        ocrConfidence: q.ocrConfidence,
       };
     });
 
@@ -995,7 +1001,10 @@ export const staticApi = {
     let unlockedNextTest: number | null = null;
     let unlockedMainsHub: AttemptResult['unlockedMainsHub'] = null;
 
-    if (passed && mock.testNumber >= 1) {
+    const resolvedTestType: 'full' | 'subject' | 'lokseva_practice' =
+      mock.testType ?? (mock.testNumber === 0 ? 'subject' : 'full');
+
+    if (passed && mock.testNumber >= 1 && resolvedTestType !== 'lokseva_practice') {
       const prevByLen = getUnlockedByLengthClient(state, user.id, mock.trackId);
       const prevForLen = prevByLen[mock.questionCount] ?? 1;
       if (mock.testNumber >= prevForLen && mock.testNumber < 10) {
@@ -1030,11 +1039,14 @@ export const staticApi = {
       timeSpentSeconds: Math.max(0, Math.round(payload.questionTimings?.[rq.id] ?? 0)),
     }));
 
-    const resolvedTestType: 'full' | 'subject' =
-      mock.testType ?? (mock.testNumber === 0 ? 'subject' : 'full');
+    const resolvedPaperId = mock.paperId;
     const resolvedSubject =
       mock.subject ??
-      (resolvedTestType === 'subject' ? reviewQuestions[0]?.subject ?? 'Polity' : 'All Subjects');
+      (resolvedTestType === 'subject'
+        ? reviewQuestions[0]?.subject ?? 'Polity'
+        : resolvedTestType === 'lokseva_practice'
+          ? 'Comprehensive Test'
+          : 'All Subjects');
 
     const attemptId = state.nextAttemptId++;
     const result: StoredAttemptRecord = {
@@ -1043,9 +1055,14 @@ export const staticApi = {
       attemptId,
       testId: mock.id,
       trackId: mock.trackId,
-      trackTitle: meta.title,
+      trackTitle:
+        resolvedTestType === 'lokseva_practice'
+          ? 'Lokseva Academy — Comprehensive Test 1'
+          : meta.title,
       testNumber: mock.testNumber,
       testType: resolvedTestType,
+      paperId: resolvedPaperId,
+      sourceCredit: mock.sourceCredit,
       subject: resolvedSubject,
       topics: mock.topics ?? [],
       language: mock.language ?? 'mr',
@@ -1112,6 +1129,7 @@ export const staticApi = {
       trackMarathiTitle: BASE_TRACK_META[a.trackId]?.marathiTitle,
       testNumber: a.testNumber,
       testType: a.testType ?? (a.testNumber === 0 ? 'subject' : 'full'),
+      paperId: a.paperId || (a.testType === 'lokseva_practice' ? a.topics?.[0] || '' : ''),
       subject:
         a.subject ??
         (a.testNumber === 0 ? a.score.subjectBreakdown?.[0]?.subject ?? 'Polity' : 'All Subjects'),
@@ -1419,11 +1437,18 @@ export const staticApi = {
   }> {
     let rawAttempts: AttemptHistoryItem[] = [];
     if (supabaseCloud) {
-      rawAttempts = (await supabaseCloud.getAttempts({ testNumber: 0 })).attempts;
+      rawAttempts = (await supabaseCloud.getAttempts({ testNumber: 0 })).attempts.filter(
+        (a) => a.testType === 'subject' || (!a.testType && a.testNumber === 0)
+      );
     } else {
       const user = getCurrentStaticUser();
       rawAttempts = loadState().attempts
-        .filter((a) => a.userId === user.id && (a.testType === 'subject' || a.testNumber === 0))
+        .filter(
+          (a) =>
+            a.userId === user.id &&
+            a.testType !== 'lokseva_practice' &&
+            (a.testType === 'subject' || (!a.testType && a.testNumber === 0))
+        )
         .map((a) => ({
           attemptId: a.attemptId,
           trackId: a.trackId,
@@ -1578,7 +1603,11 @@ export const staticApi = {
     let seenHashes: string[] = [];
 
     if (supabaseCloud) {
-      const unseenData = await supabaseCloud.getUnseenBankQuestions(resolvedSubject, 250);
+      const unseenData = await supabaseCloud.getUnseenBankQuestions(
+        resolvedSubject,
+        250,
+        payload.language
+      );
       remoteBank = unseenData.questions ?? [];
       seenStems = unseenData.seenStems ?? [];
       seenHashes = unseenData.seenHashes ?? [];
@@ -1596,7 +1625,7 @@ export const staticApi = {
 
     const languageFilter = (q: McqQuestion) => {
       if (payload.language === 'mr') {
-        return /[\u0900-\u097F]{4,}/.test(q.question?.mr || '');
+        return isStrictMarathiQuestion(q);
       }
       return Boolean((q.question?.en || '').trim().length >= 8);
     };
@@ -1612,7 +1641,7 @@ export const staticApi = {
       payload.trackId,
       tierNum,
       { [resolvedSubject]: Math.max(count * 6, 80) },
-      { seed, topicKeywords, difficultyMode: payload.difficulty }
+      { seed, topicKeywords, difficultyMode: payload.difficulty, language: payload.language }
     ).filter((q) => languageFilter(q));
 
     // Combine Supabase unseen bank first, then unseen local fallback candidates
@@ -1860,5 +1889,126 @@ export const staticApi = {
 
   async getAdminQuestionBank(_subject?: string) {
     return { questions: [] };
+  },
+
+  async createLoksevaSession(payload: {
+    paperId: string;
+    paperTitle: string;
+    trackId?: ExamTrackId;
+    questions: McqQuestion[];
+    durationMinutes?: number;
+    displayLanguageMode?: 'bilingual' | 'mr' | 'en';
+    sourceCredit?: string;
+  }): Promise<ActiveTestSession> {
+    const trackId: ExamTrackId = payload.trackId ?? 'group_c';
+    const durationMinutes = payload.durationMinutes ?? 60;
+    const displayLanguageMode = payload.displayLanguageMode ?? 'bilingual';
+    const sourceCredit = payload.sourceCredit ?? 'Source: Lokseva Academy, Pune';
+    const uiLang: Language = displayLanguageMode === 'en' ? 'en' : 'mr';
+
+    if (supabaseCloud) {
+      return supabaseCloud.createAdhocTestSession({
+        trackId,
+        trackTitle: payload.paperTitle,
+        subject: 'Comprehensive Test',
+        questions: payload.questions,
+        durationMinutes,
+        tierNumber: 5,
+        testType: 'lokseva_practice',
+        paperId: payload.paperId,
+        displayLanguageMode,
+        sourceCredit,
+        topics: [payload.paperId],
+        language: uiLang,
+        difficulty: 'mixed',
+      });
+    }
+
+    const user = getCurrentStaticUser();
+    const state = loadState();
+    const testId = `lokseva-${user.id}-${payload.paperId}-${Date.now()}`;
+    state.mockTests[`${user.id}:lokseva:${testId}`] = {
+      id: testId,
+      userId: user.id,
+      trackId,
+      testNumber: 0,
+      testType: 'lokseva_practice',
+      paperId: payload.paperId,
+      sourceCredit,
+      subject: 'Comprehensive Test',
+      topics: [payload.paperId],
+      language: uiLang,
+      difficulty: 'mixed',
+      questionCount: payload.questions.length,
+      difficultyTier: 5,
+      durationMinutes,
+      source: 'curated_fallback',
+      questions: payload.questions,
+      createdAt: new Date().toISOString(),
+    };
+    saveState(state);
+    return {
+      testId,
+      trackId,
+      trackTitle: payload.paperTitle,
+      testNumber: 0,
+      testType: 'lokseva_practice',
+      paperId: payload.paperId,
+      displayLanguageMode,
+      sourceCredit,
+      subject: 'Comprehensive Test',
+      topics: [payload.paperId],
+      language: uiLang,
+      difficulty: 'mixed',
+      difficultyTier: DIFFICULTY_TIERS[4],
+      questionCount: payload.questions.length,
+      durationMinutes,
+      source: 'curated_fallback',
+      cached: false,
+      questions: sanitizeQuestionsForExam(payload.questions),
+    };
+  },
+
+  async getLoksevaVisibility(): Promise<{
+    visibility: 'private' | 'public';
+    canEdit: boolean;
+    canAccess: boolean;
+  }> {
+    if (supabaseCloud) {
+      try {
+        return await supabaseCloud.getLoksevaVisibility();
+      } catch {
+        // Fallback safely if RPC not yet synced
+      }
+    }
+    const user = getCurrentStaticUser();
+    const isOwner = user.phone === '+917350170707';
+    let vis: 'private' | 'public' = 'private';
+    try {
+      if (localStorage.getItem('mpsc_lokseva_visibility') === 'public') vis = 'public';
+    } catch {}
+    return {
+      visibility: vis,
+      canEdit: isOwner,
+      canAccess: vis === 'public' || isOwner,
+    };
+  },
+
+  async setLoksevaVisibility(visibility: 'private' | 'public'): Promise<{
+    visibility: 'private' | 'public';
+    canEdit: boolean;
+    canAccess: boolean;
+  }> {
+    if (supabaseCloud) {
+      return supabaseCloud.setLoksevaVisibility(visibility);
+    }
+    const user = getCurrentStaticUser();
+    if (user.phone !== '+917350170707') {
+      throw new Error('Only owner can change Lokseva visibility.');
+    }
+    try {
+      localStorage.setItem('mpsc_lokseva_visibility', visibility);
+    } catch {}
+    return { visibility, canEdit: true, canAccess: true };
   },
 };

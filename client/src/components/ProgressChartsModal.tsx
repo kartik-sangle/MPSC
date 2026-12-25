@@ -66,11 +66,17 @@ const ATTEMPT_COLORS_DARK = [
   '#2DD4BF',
 ];
 
+function isLoksevaAttempt(a: AttemptHistoryItem): boolean {
+  return a.testType === 'lokseva_practice';
+}
+
 function isSubjectAttempt(a: AttemptHistoryItem): boolean {
+  if (isLoksevaAttempt(a)) return false;
   return a.testType === 'subject' || a.testNumber === 0;
 }
 
 function resolveAttemptSubject(a: AttemptHistoryItem): string {
+  if (isLoksevaAttempt(a)) return a.subject || 'Comprehensive Test';
   if (!isSubjectAttempt(a)) return 'All Subjects';
   if (a.subject && a.subject !== 'All Subjects') return a.subject;
   return a.subjectBreakdown?.[0]?.subject ?? 'Polity';
@@ -156,8 +162,9 @@ export function ProgressChartsModal({
         if (Number.isFinite(ts) && ts < cutoffMs) return false;
       }
       if (subjectOrTypeFilter === 'all') return true;
-      if (subjectOrTypeFilter === 'full') return !isSubjectAttempt(a);
+      if (subjectOrTypeFilter === 'full') return !isSubjectAttempt(a) && !isLoksevaAttempt(a);
       if (subjectOrTypeFilter === 'subject_all') return isSubjectAttempt(a);
+      if (subjectOrTypeFilter === 'lokseva_practice') return isLoksevaAttempt(a);
       // Subject filter matches either standalone subject test OR full mock that contains that subject breakdown
       if (isSubjectAttempt(a)) {
         return resolveAttemptSubject(a).toLowerCase() === subjectOrTypeFilter.toLowerCase();
@@ -200,7 +207,11 @@ export function ProgressChartsModal({
       const dateStr = Number.isFinite(d.getTime())
         ? `${d.getDate()}/${d.getMonth() + 1}`
         : `#${idx + 1}`;
-      const subj = isSubjectAttempt(a) ? resolveAttemptSubject(a) : `Mock ${a.testNumber}`;
+      const subj = isLoksevaAttempt(a)
+        ? 'Lokseva-1'
+        : isSubjectAttempt(a)
+          ? resolveAttemptSubject(a)
+          : `Mock ${a.testNumber}`;
       return {
         label: `#${idx + 1} (${dateStr})`,
         shortLabel: `${subj} • ${dateStr}`,
@@ -506,6 +517,7 @@ export function ProgressChartsModal({
                 <option value="all">{isMr ? 'सर्व चाचण्या (एकत्रित)' : 'All Tests (Full + Subject)'}</option>
                 <option value="full">{isMr ? 'फक्त पूर्ण सराव चाचण्या' : 'Full Mock Tests Only'}</option>
                 <option value="subject_all">{isMr ? 'फक्त विषयनिहाय चाचण्या' : 'Subject Tests Only'}</option>
+                <option value="lokseva_practice">{isMr ? 'लोकसेवा सराव पेपर' : 'Lokseva Prac Paper'}</option>
                 {SUBJECT_TEST_BLUEPRINTS.map((bp) => (
                   <option key={bp.subject} value={bp.subject}>
                     {isMr ? bp.labelMr.split('(')[0].trim() : bp.subject}
@@ -834,15 +846,20 @@ export function ProgressChartsModal({
             ) : (
               <div data-testid="attempt-history-list" className="space-y-2.5">
                 {filteredAttempts.map((att) => {
+                  const loksevaMode = isLoksevaAttempt(att);
                   const subjMode = isSubjectAttempt(att);
                   const subjName = resolveAttemptSubject(att);
-                  const titleText = subjMode
-                    ? getLocalizedSubjectName(subjName, language)
-                    : `${isMr ? att.trackMarathiTitle || att.trackTitle : att.trackTitle} — ${
-                        isMr
-                          ? `चाचणी ${TO_DEVANAGARI_DIGITS(att.testNumber)}`
-                          : `Mock ${att.testNumber}`
-                      }`;
+                  const titleText = loksevaMode
+                    ? isMr
+                      ? 'लोकसेवा सराव पेपर • Comprehensive Test - 1'
+                      : 'Lokseva Prac Paper • Comprehensive Test - 1'
+                    : subjMode
+                      ? getLocalizedSubjectName(subjName, language)
+                      : `${isMr ? att.trackMarathiTitle || att.trackTitle : att.trackTitle} — ${
+                          isMr
+                            ? `चाचणी ${TO_DEVANAGARI_DIGITS(att.testNumber)}`
+                            : `Mock ${att.testNumber}`
+                        }`;
                   const correct =
                     att.totalCorrect ??
                     (att.subjectBreakdown ?? []).reduce((s, b) => s + (b.correct || 0), 0);
@@ -866,18 +883,24 @@ export function ProgressChartsModal({
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                              subjMode
-                                ? 'bg-[#EA5455]/15 text-[#EA5455] dark:bg-[#C84B31]/25 dark:text-[#FDBA74]'
-                                : 'bg-[#002B5B]/12 text-[#002B5B] dark:bg-[#ECDBBA]/15 dark:text-[#ECDBBA]'
+                              loksevaMode
+                                ? 'bg-[#1F6F50]/15 text-[#1F6F50] dark:bg-[#346751]/30 dark:text-[#6EE7B7]'
+                                : subjMode
+                                  ? 'bg-[#EA5455]/15 text-[#EA5455] dark:bg-[#C84B31]/25 dark:text-[#FDBA74]'
+                                  : 'bg-[#002B5B]/12 text-[#002B5B] dark:bg-[#ECDBBA]/15 dark:text-[#ECDBBA]'
                             }`}
                           >
-                            {subjMode
+                            {loksevaMode
                               ? isMr
-                                ? 'विषय चाचणी'
-                                : 'Subject Test'
-                              : isMr
-                                ? 'पूर्ण मॉक'
-                                : 'Full Mock'}
+                                ? 'लोकसेवा सराव'
+                                : 'Lokseva Paper'
+                              : subjMode
+                                ? isMr
+                                  ? 'विषय चाचणी'
+                                  : 'Subject Test'
+                                : isMr
+                                  ? 'पूर्ण मॉक'
+                                  : 'Full Mock'}
                           </span>
                           <span
                             className={`truncate text-sm font-bold text-[#002B5B] dark:text-[#ECDBBA] ${

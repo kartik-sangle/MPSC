@@ -16,6 +16,7 @@ import { PyqAnalyzerModal } from './components/PyqAnalyzerModal';
 import { ProgressChartsModal } from './components/ProgressChartsModal';
 import { TricksHub } from './components/TricksHub';
 import { MaharashtraMapsHub } from './components/MaharashtraMapsHub';
+import { LoksevaPapersView } from './components/LoksevaPapersView';
 import { CustomPracticeBuilder } from './components/CustomPracticeBuilder';
 import { AdminReportsPage } from './components/AdminReportsPage';
 import { PrivacyShield } from './components/PrivacyShield';
@@ -81,6 +82,7 @@ function MainApp() {
   const [chartsOpen, setChartsOpen] = useState(false);
   const [tricksOpen, setTricksOpen] = useState(false);
   const [mapsOpen, setMapsOpen] = useState(false);
+  const [loksevaOpen, setLoksevaOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
 
@@ -301,10 +303,11 @@ function MainApp() {
           session={pendingSession}
           track={matchingTrack}
           onCancel={() => setPendingSession(null)}
-          onStartExam={(customDurationMinutes) => {
+          onStartExam={(customDurationMinutes, displayLanguageMode) => {
             setActiveTest({
               ...pendingSession,
               durationMinutes: customDurationMinutes,
+              ...(displayLanguageMode ? { displayLanguageMode } : {}),
             });
             setPendingSession(null);
           }}
@@ -355,24 +358,35 @@ function MainApp() {
       <Navbar
         tricksOpen={tricksOpen}
         mapsOpen={mapsOpen}
+        loksevaOpen={loksevaOpen}
         adminOpen={adminOpen}
         onOpenTricks={() => {
           setActiveResult(null);
           setMapsOpen(false);
+          setLoksevaOpen(false);
           setAdminOpen(false);
           setTricksOpen(true);
         }}
         onOpenMaps={() => {
           setActiveResult(null);
           setTricksOpen(false);
+          setLoksevaOpen(false);
           setAdminOpen(false);
           setMapsOpen(true);
+        }}
+        onOpenLokseva={() => {
+          setActiveResult(null);
+          setTricksOpen(false);
+          setMapsOpen(false);
+          setAdminOpen(false);
+          setLoksevaOpen(true);
         }}
         onOpenCharts={() => setChartsOpen(true)}
         onOpenAdmin={() => {
           setActiveResult(null);
           setTricksOpen(false);
           setMapsOpen(false);
+          setLoksevaOpen(false);
           setAdminOpen(true);
         }}
         onGoHome={() => {
@@ -381,6 +395,7 @@ function MainApp() {
           setActiveResult(null);
           setTricksOpen(false);
           setMapsOpen(false);
+          setLoksevaOpen(false);
           setAdminOpen(false);
         }}
       />
@@ -431,6 +446,17 @@ function MainApp() {
         />
       ) : adminOpen ? (
         <AdminReportsPage onBack={() => setAdminOpen(false)} />
+      ) : loksevaOpen ? (
+        <LoksevaPapersView
+          refreshKey={progressRefreshKey}
+          onStartSession={(session) => {
+            setActiveResult(null);
+            setActiveTest(null);
+            setPendingSession(session);
+          }}
+          onOpenHistory={() => setChartsOpen(true)}
+          onBack={() => setLoksevaOpen(false)}
+        />
       ) : mapsOpen ? (
         <MaharashtraMapsHub onBack={() => setMapsOpen(false)} />
       ) : tricksOpen ? (
@@ -514,6 +540,8 @@ function MainApp() {
               ? 'pyq'
               : chartsOpen
               ? 'charts'
+              : loksevaOpen
+              ? 'lokseva'
               : mapsOpen
               ? 'maps'
               : tricksOpen
@@ -525,7 +553,16 @@ function MainApp() {
             setChartsOpen(false);
             setTricksOpen(false);
             setMapsOpen(false);
+            setLoksevaOpen(false);
             setActiveResult(null);
+          }}
+          onSelectLokseva={() => {
+            setPyqOpen(false);
+            setChartsOpen(false);
+            setTricksOpen(false);
+            setMapsOpen(false);
+            setActiveResult(null);
+            setLoksevaOpen(true);
           }}
           onSelectCharts={() => {
             setPyqOpen(false);
@@ -535,6 +572,7 @@ function MainApp() {
             setPyqOpen(false);
             setChartsOpen(false);
             setMapsOpen(false);
+            setLoksevaOpen(false);
             setActiveResult(null);
             setTricksOpen(true);
           }}
@@ -542,6 +580,7 @@ function MainApp() {
             setPyqOpen(false);
             setChartsOpen(false);
             setTricksOpen(false);
+            setLoksevaOpen(false);
             setActiveResult(null);
             setMapsOpen(true);
           }}

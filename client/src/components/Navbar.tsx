@@ -1,4 +1,4 @@
-import { LogOut, Map, Moon, Sun, Languages, ShieldAlert, TrendingUp, Zap } from 'lucide-react';
+import { BookMarked, LogOut, Map, Moon, Sun, Languages, ShieldAlert, TrendingUp, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { I18N } from '../i18n/translations';
@@ -6,9 +6,11 @@ import { I18N } from '../i18n/translations';
 interface NavbarProps {
   tricksOpen?: boolean;
   mapsOpen?: boolean;
+  loksevaOpen?: boolean;
   adminOpen?: boolean;
   onOpenTricks: () => void;
   onOpenMaps: () => void;
+  onOpenLokseva: () => void;
   onOpenCharts: () => void;
   onOpenAdmin?: () => void;
   onGoHome: () => void;
@@ -17,9 +19,11 @@ interface NavbarProps {
 export function Navbar({
   tricksOpen = false,
   mapsOpen = false,
+  loksevaOpen = false,
   adminOpen = false,
   onOpenTricks,
   onOpenMaps,
+  onOpenLokseva,
   onOpenCharts,
   onOpenAdmin,
   onGoHome,
@@ -161,6 +165,32 @@ export function Navbar({
                 />
                 <span className={`whitespace-nowrap ${isMr ? 'font-marathi leading-snug' : ''}`}>
                   {isMr ? 'नकाशे' : 'Maps'}
+                </span>
+              </button>
+
+              {/* Separate Lokseva Prac Paper Section (Desktop) */}
+              <button
+                type="button"
+                onClick={onOpenLokseva}
+                data-testid="navbar-lokseva-btn"
+                title={isMr ? 'लोकसेवा सराव पेपर' : 'Lokseva Prac Paper'}
+                aria-label={isMr ? 'लोकसेवा सराव पेपर' : 'Lokseva Prac Paper'}
+                className={`hidden h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold md:inline-flex ${
+                  loksevaOpen
+                    ? 'border border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                    : 'threeui-tideform-btn'
+                }`}
+              >
+                <BookMarked
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    loksevaOpen ? 'text-current' : 'text-[#EA5455] dark:text-[#FDBA74]'
+                  }`}
+                />
+                <span className={`whitespace-nowrap xl:hidden ${isMr ? 'font-marathi leading-snug' : ''}`}>
+                  {isMr ? 'लोकसेवा' : 'Lokseva'}
+                </span>
+                <span className={`hidden whitespace-nowrap xl:inline ${isMr ? 'font-marathi leading-snug' : ''}`}>
+                  {isMr ? 'लोकसेवा सराव पेपर' : 'Lokseva Prac Paper'}
                 </span>
               </button>
 

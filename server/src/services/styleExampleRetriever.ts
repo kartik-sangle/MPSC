@@ -62,7 +62,9 @@ export function loadPrivateTrainingStylePool(): PrivateBankQuestion[] {
         !q.unreadableReason &&
         Array.isArray(q.options) &&
         q.options.length === 4 &&
-        String(q.question || '').trim().length >= 12
+        String(q.question || '').trim().length >= 12 &&
+        !/lokseva/i.test(String(q.paperId || '')) &&
+        !/lokseva/i.test(String(q.paperName || ''))
     );
   } catch {
     cachedTrainingBank = [];

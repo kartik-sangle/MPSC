@@ -475,6 +475,11 @@ async function initSqliteSchema(): Promise<void> {
       created_at TEXT NOT NULL,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT ''
+    );
   `);
 }
 
@@ -761,6 +766,15 @@ async function initPostgresSchema(): Promise<void> {
       reviewed_at TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+    ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS paper_id TEXT NOT NULL DEFAULT '';
+    ALTER TABLE mock_tests ADD COLUMN IF NOT EXISTS paper_id TEXT NOT NULL DEFAULT '';
+
     DROP VIEW IF EXISTS attempts;
     CREATE VIEW attempts AS SELECT * FROM test_attempts;
     DROP VIEW IF EXISTS cached_tests;
@@ -954,6 +968,7 @@ export async function initDatabase(): Promise<void> {
       ['subject', "TEXT NOT NULL DEFAULT ''"],
       ['topics_json', "TEXT NOT NULL DEFAULT '[]'"],
       ['difficulty', "TEXT NOT NULL DEFAULT 'mixed'"],
+      ['paper_id', "TEXT NOT NULL DEFAULT ''"],
     ];
     for (const [col, def] of missingMtCols) {
       if (!mtNames.has(col)) {
@@ -976,6 +991,7 @@ export async function initDatabase(): Promise<void> {
       ['difficulty', "TEXT NOT NULL DEFAULT 'mixed'"],
       ['per_question_results_json', "TEXT NOT NULL DEFAULT '[]'"],
       ['created_at', "TEXT NOT NULL DEFAULT ''"],
+      ['paper_id', "TEXT NOT NULL DEFAULT ''"],
     ];
     for (const [col, def] of missingTaCols) {
       if (!taNames.has(col)) {
@@ -1011,12 +1027,12 @@ async function backfillAttemptMetadataAndSeenQuestions(): Promise<void> {
   await dbRun(
     `UPDATE test_attempts
      SET test_type = CASE WHEN test_number = 0 THEN 'subject' ELSE 'full' END
-     WHERE (test_type IS NULL OR test_type = '' OR (test_number = 0 AND test_type <> 'subject'))`
+     WHERE (test_type IS NULL OR test_type = '' OR (test_number = 0 AND test_type NOT IN ('subject', 'lokseva_practice')))`
   );
   await dbRun(
     `UPDATE mock_tests
      SET test_type = CASE WHEN test_number = 0 THEN 'subject' ELSE 'full' END
-     WHERE (test_type IS NULL OR test_type = '' OR (test_number = 0 AND test_type <> 'subject'))`
+     WHERE (test_type IS NULL OR test_type = '' OR (test_number = 0 AND test_type NOT IN ('subject', 'lokseva_practice')))`
   );
   await dbRun(
     `UPDATE test_attempts SET created_at = submitted_at WHERE created_at IS NULL OR created_at = ''`

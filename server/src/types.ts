@@ -78,6 +78,8 @@ export interface McqQuestion {
   mathVerifiedByCode?: boolean;
   groundedWithSearch?: boolean;
   verifiedBySecondAi?: boolean;
+  figureUrl?: string;
+  ocrConfidence?: 'high' | 'medium' | 'low';
 }
 
 export interface MarkingRule {

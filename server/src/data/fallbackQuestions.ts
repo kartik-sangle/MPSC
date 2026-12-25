@@ -10,6 +10,7 @@ export function buildFallbackQuestions(
   options?: {
     excludedStems?: Set<string>;
     seed?: number;
+    language?: 'mr' | 'en';
   }
 ): McqQuestion[] {
   const counts = allocateSubjectCounts(trackId, questionCount);

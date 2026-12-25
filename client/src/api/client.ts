@@ -596,4 +596,71 @@ export const api = {
       })[];
     }>(`/api/admin/question-bank${qs}`);
   },
+
+  createLoksevaSession(payload: {
+    paperId: string;
+    paperTitle: string;
+    trackId?: ExamTrackId;
+    questions: {
+      id: string;
+      questionNumber: number;
+      subject: string;
+      topic: string;
+      questionType: string;
+      question: { en: string; mr: string };
+      options: { en: [string, string, string, string]; mr: [string, string, string, string] };
+      correctOptionIndex: 0 | 1 | 2 | 3;
+      explanation: { en: string; mr: string };
+      difficulty?: 'easy' | 'medium' | 'hard';
+      source?: string;
+      sourceFile?: string;
+      sourcePage?: string;
+      verificationStatus?: 'verified_syllabus' | 'needs_verification';
+      mathVerifiedByCode?: boolean;
+      figureUrl?: string;
+      ocrConfidence?: 'high' | 'medium' | 'low';
+    }[];
+    durationMinutes?: number;
+    displayLanguageMode?: 'bilingual' | 'mr' | 'en';
+    sourceCredit?: string;
+  }) {
+    if (shouldUseStaticStandalone()) {
+      return staticApi.createLoksevaSession(payload as never);
+    }
+    return request<ActiveTestSession>('/api/tests/adhoc', {
+      method: 'POST',
+      body: JSON.stringify({
+        trackId: payload.trackId ?? 'group_c',
+        trackTitle: payload.paperTitle,
+        testType: 'lokseva_practice',
+        paperId: payload.paperId,
+        subject: 'Comprehensive Test',
+        questions: payload.questions,
+        durationMinutes: payload.durationMinutes ?? 60,
+        language: payload.displayLanguageMode === 'en' ? 'en' : 'mr',
+      }),
+    }).then((s) => ({
+      ...s,
+      displayLanguageMode: payload.displayLanguageMode ?? 'bilingual',
+      sourceCredit: payload.sourceCredit ?? 'Source: Lokseva Academy, Pune',
+    }));
+  },
+
+  getLoksevaVisibility() {
+    if (shouldUseStaticStandalone()) return staticApi.getLoksevaVisibility();
+    return request<{ visibility: 'private' | 'public'; canEdit: boolean; canAccess: boolean }>(
+      '/api/settings/lokseva-visibility'
+    );
+  },
+
+  setLoksevaVisibility(visibility: 'private' | 'public') {
+    if (shouldUseStaticStandalone()) return staticApi.setLoksevaVisibility(visibility);
+    return request<{ visibility: 'private' | 'public'; canEdit: boolean; canAccess: boolean }>(
+      '/api/settings/lokseva-visibility',
+      {
+        method: 'PUT',
+        body: JSON.stringify({ visibility }),
+      }
+    );
+  },
 };

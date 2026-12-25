@@ -59,9 +59,11 @@ function sanitizeQuestionsForExam(questions: McqQuestion[]) {
     source: q.source,
     sourceFile: q.sourceFile,
     sourcePage: q.sourcePage,
-    verificationStatus: q.verificationStatus,
-    mathVerifiedByCode: q.mathVerifiedByCode,
-    groundedWithSearch: Boolean(q.groundedWithSearch),
+  verificationStatus: q.verificationStatus,
+  mathVerifiedByCode: q.mathVerifiedByCode,
+  groundedWithSearch: Boolean(q.groundedWithSearch),
+  figureUrl: q.figureUrl,
+  ocrConfidence: q.ocrConfidence,
   }));
 }
 
@@ -72,6 +74,7 @@ interface BulkProgressAttemptRow {
   test_number: number;
   question_count: number;
   test_type: string;
+  paper_id?: string;
   subject: string;
   topics_json: unknown;
   language: string;
@@ -344,7 +347,8 @@ testsRouter.get('/user/progress', requireAuth, async (req: AuthenticatedRequest,
         mockTestId: a.mock_test_id,
         trackId: a.track_id,
         testNumber: a.test_number,
-        testType: (a.test_type || (a.test_number === 0 ? 'subject' : 'full')) as 'full' | 'subject',
+        testType: (a.test_type || (a.test_number === 0 ? 'subject' : 'full')) as 'full' | 'subject' | 'lokseva_practice',
+        paperId: a.paper_id || (a.test_type === 'lokseva_practice' ? parseJsonCol<string[]>(a.topics_json, [])[0] || '' : ''),
         subject: resolvedSubject,
         topics: parseJsonCol<string[]>(a.topics_json, []),
         language: a.language || 'mr',
@@ -552,6 +556,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
         questions = buildFallbackQuestions(trackId, num, qCount, {
           excludedStems,
           seed: generationSeed,
+          language: lang,
         });
         source = 'curated_fallback';
         aiNotice = formatFriendlyAiError(aiErr, lang);
@@ -560,6 +565,7 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
       questions = buildFallbackQuestions(trackId, num, qCount, {
         excludedStems,
         seed: generationSeed,
+        language: lang,
       });
       source = 'curated_fallback';
     }
@@ -615,6 +621,117 @@ testsRouter.post('/tests/start', requireAuth, async (req: AuthenticatedRequest, 
     console.error('Start test error:', err);
     res.status(500).json({ error: 'Failed to prepare mock test.' });
   }
+});
+
+testsRouter.post('/tests/adhoc', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    const {
+      trackId = 'group_c',
+      trackTitle,
+      testType = 'lokseva_practice',
+      paperId = '',
+      subject = 'Comprehensive Test',
+      questions = [],
+      durationMinutes = 60,
+      language = 'mr',
+    } = req.body as {
+      trackId?: ExamTrackId;
+      trackTitle?: string;
+      testType?: 'full' | 'subject' | 'lokseva_practice';
+      paperId?: string;
+      subject?: string;
+      questions?: McqQuestion[];
+      durationMinutes?: number;
+      language?: 'mr' | 'en';
+    };
+
+    if (!Array.isArray(questions) || questions.length === 0) {
+      res.status(400).json({ error: 'Questions array is required.' });
+      return;
+    }
+
+    const safeTrack: ExamTrackId = VALID_TRACKS.includes(trackId) ? trackId : 'group_c';
+    const testId = `adhoc-${userId}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+    const now = new Date().toISOString();
+
+    await dbRun(
+      `INSERT INTO mock_tests (
+         id, user_id, track_id, test_number, question_count, language,
+         test_type, paper_id, subject, topics_json, difficulty, difficulty_tier,
+         duration_minutes, source, questions_json, created_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        testId,
+        userId,
+        safeTrack,
+        0,
+        questions.length,
+        language,
+        testType,
+        paperId,
+        subject,
+        JSON.stringify(paperId ? [paperId] : []),
+        'mixed',
+        5,
+        durationMinutes,
+        'curated_fallback',
+        JSON.stringify(questions),
+        now,
+      ]
+    );
+
+    res.json({
+      testId,
+      trackId: safeTrack,
+      trackTitle: trackTitle || EXAM_TRACKS[safeTrack].title,
+      testNumber: 0,
+      testType,
+      paperId,
+      sourceCredit: testType === 'lokseva_practice' ? 'Source: Lokseva Academy, Pune' : undefined,
+      subject,
+      difficultyTier: getDifficultyTierInfo(5),
+      questionCount: questions.length,
+      durationMinutes,
+      source: 'curated_fallback',
+      cached: false,
+      questions: sanitizeQuestionsForExam(questions),
+    });
+  } catch (err) {
+    console.error('Start adhoc test error:', err);
+    res.status(500).json({ error: 'Failed to prepare fixed practice session.' });
+  }
+});
+
+testsRouter.get('/settings/lokseva-visibility', requireAuth, async (req: AuthenticatedRequest, res) => {
+  setNoStoreHeaders(res);
+  const row = await dbGet<{ value: string }>(
+    `SELECT value FROM app_settings WHERE key = 'lokseva_visibility'`
+  );
+  const vis: 'private' | 'public' = row?.value === 'public' ? 'public' : 'private';
+  const isOwner = req.user!.phone === '+917350170707';
+  res.json({
+    visibility: vis,
+    canEdit: isOwner,
+    canAccess: vis === 'public' || isOwner,
+  });
+});
+
+testsRouter.put('/settings/lokseva-visibility', requireAuth, async (req: AuthenticatedRequest, res) => {
+  if (req.user!.phone !== '+917350170707') {
+    res.status(403).json({ error: 'Only the owner account can change Lokseva visibility.' });
+    return;
+  }
+  const vis: 'private' | 'public' =
+    req.body?.visibility === 'public' ? 'public' : 'private';
+  const now = new Date().toISOString();
+  await dbRun(
+    `INSERT INTO app_settings (key, value, updated_at)
+     VALUES ('lokseva_visibility', ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+    [vis, now]
+  );
+  res.json({ visibility: vis, canEdit: true, canAccess: true });
 });
 
 testsRouter.get('/tests/:testId', requireAuth, async (req: AuthenticatedRequest, res) => {
@@ -682,6 +799,7 @@ async function handleSubmitAttempt(
     question_count: number;
     language?: string;
     test_type?: string;
+    paper_id?: string;
     subject?: string;
     topics_json?: unknown;
     difficulty?: string;
@@ -689,7 +807,7 @@ async function handleSubmitAttempt(
     source: string;
     questions_json: string;
   }>(
-    `SELECT id, track_id, test_number, question_count, language, test_type, subject,
+    `SELECT id, track_id, test_number, question_count, language, test_type, paper_id, subject,
             topics_json, difficulty, duration_minutes, source, questions_json
      FROM mock_tests
      WHERE id = ? AND user_id = ?`,
@@ -718,16 +836,24 @@ async function handleSubmitAttempt(
   const score = evaluateAttempt(testRow.track_id, questions, answers);
   const perQuestionResults = computePerQuestionResults(questions, answers, questionTimings);
   const resolvedTestType =
-    testRow.test_type === 'subject' || testRow.test_number === 0 ? 'subject' : 'full';
-  const resolvedSubject =
-    testRow.subject ||
-    (resolvedTestType === 'subject'
-      ? score.subjectBreakdown[0]?.subject || questions[0]?.subject || 'Polity'
-      : 'All Subjects');
+    testRow.test_type === 'lokseva_practice'
+      ? 'lokseva_practice'
+      : testRow.test_type === 'subject' || testRow.test_number === 0
+      ? 'subject'
+      : 'full';
   const resolvedTopics = parseJsonCol<string[]>(
     testRow.topics_json,
     Array.from(new Set(questions.map((q) => q.topic).filter(Boolean))).slice(0, 8)
   );
+  const resolvedPaperId =
+    testRow.paper_id || (resolvedTestType === 'lokseva_practice' ? resolvedTopics[0] || '' : '');
+  const resolvedSubject =
+    testRow.subject ||
+    (resolvedTestType === 'subject'
+      ? score.subjectBreakdown[0]?.subject || questions[0]?.subject || 'Polity'
+      : resolvedTestType === 'lokseva_practice'
+      ? 'Comprehensive Test'
+      : 'All Subjects');
   const resolvedLang = testRow.language || 'mr';
   const resolvedDifficulty = testRow.difficulty || 'mixed';
 
@@ -735,12 +861,12 @@ async function handleSubmitAttempt(
   const attemptId = await dbInsertReturningId(
     `INSERT INTO test_attempts (
       user_id, mock_test_id, track_id, test_number, question_count,
-      test_type, subject, topics_json, language, difficulty,
+      test_type, paper_id, subject, topics_json, language, difficulty,
       answers_json, total_correct, total_incorrect, total_unattempted,
       positive_marks, negative_marks, final_score, max_score,
       score_percentage, accuracy_percentage, passed, unlocked_next_test,
       subject_breakdown_json, per_question_results_json, time_taken_seconds, submitted_at, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     RETURNING id`,
     [
       userId,
@@ -749,6 +875,7 @@ async function handleSubmitAttempt(
       testRow.test_number,
       testRow.question_count,
       resolvedTestType,
+      resolvedPaperId,
       resolvedSubject,
       JSON.stringify(resolvedTopics),
       resolvedLang,
@@ -773,8 +900,10 @@ async function handleSubmitAttempt(
     ]
   );
 
-  // Ensure every question served in this attempt is recorded in user_seen_questions
-  await recordUserSeenQuestions(userId, questions).catch(() => {});
+  // Never add Lokseva practice questions to the user_seen_questions pool
+  if (resolvedTestType !== 'lokseva_practice') {
+    await recordUserSeenQuestions(userId, questions).catch(() => {});
+  }
 
   let unlockedNextTest: number | null = null;
   let unlockedMainsHub: {
@@ -783,7 +912,7 @@ async function handleSubmitAttempt(
     marathiTitle: string;
   } | null = null;
 
-  if (score.passed && testRow.test_number >= 1) {
+  if (score.passed && testRow.test_number >= 1 && resolvedTestType !== 'lokseva_practice') {
     const passRes = await recordLengthSyncedPass(
       userId,
       testRow.track_id,
@@ -829,6 +958,10 @@ async function handleSubmitAttempt(
     trackId: testRow.track_id,
     trackTitle: EXAM_TRACKS[testRow.track_id].title,
     testNumber: testRow.test_number,
+    testType: resolvedTestType,
+    paperId: resolvedPaperId,
+    sourceCredit: resolvedTestType === 'lokseva_practice' ? 'Source: Lokseva Academy, Pune' : undefined,
+    subject: resolvedSubject,
     source: testRow.source,
     timeTakenSeconds: Math.max(0, Math.round(timeTakenSeconds)),
     submittedAt,
@@ -980,7 +1113,7 @@ testsRouter.get('/attempts', requireAuth, async (req: AuthenticatedRequest, res)
 
   let sql = `
     SELECT id, mock_test_id, track_id, test_number, question_count,
-           test_type, subject, topics_json, language, difficulty,
+           test_type, paper_id, subject, topics_json, language, difficulty,
            total_correct, total_incorrect, total_unattempted,
            final_score, max_score, score_percentage, accuracy_percentage, passed,
            subject_breakdown_json, per_question_results_json, time_taken_seconds,
@@ -1007,6 +1140,7 @@ testsRouter.get('/attempts', requireAuth, async (req: AuthenticatedRequest, res)
     test_number: number;
     question_count: number;
     test_type: string;
+    paper_id?: string;
     subject: string;
     topics_json: unknown;
     language: string;
@@ -1044,7 +1178,8 @@ testsRouter.get('/attempts', requireAuth, async (req: AuthenticatedRequest, res)
         trackTitle: EXAM_TRACKS[r.track_id]?.title ?? r.track_id,
         trackMarathiTitle: EXAM_TRACKS[r.track_id]?.marathiTitle ?? r.track_id,
         testNumber: r.test_number,
-        testType: (r.test_type || (r.test_number === 0 ? 'subject' : 'full')) as 'full' | 'subject',
+        testType: (r.test_type || (r.test_number === 0 ? 'subject' : 'full')) as 'full' | 'subject' | 'lokseva_practice',
+        paperId: r.paper_id || (r.test_type === 'lokseva_practice' ? parseJsonCol<string[]>(r.topics_json, [])[0] || '' : ''),
         subject: resolvedSubject,
         topics: parseJsonCol<string[]>(r.topics_json, []),
         language: r.language || 'mr',

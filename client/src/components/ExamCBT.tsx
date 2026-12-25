@@ -22,7 +22,7 @@ import {
   TO_DEVANAGARI_DIGITS,
 } from '../i18n/translations';
 import { ReportQuestionModal } from './ReportQuestionModal';
-import type { ActiveTestSession } from '../types';
+import type { ActiveTestSession, LoksevaDisplayLanguageMode } from '../types';
 
 interface ExamCBTProps {
   session: ActiveTestSession;
@@ -41,6 +41,11 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
   const t = I18N[language].cbt;
   const langToggle = I18N[language].brand.langToggleLabel;
   const isMr = language === 'mr';
+  const isLokseva = session.testType === 'lokseva_practice';
+  const [loksevaLangMode, setLoksevaLangMode] = useState<LoksevaDisplayLanguageMode>(
+    session.displayLanguageMode ?? (isLokseva ? 'bilingual' : language)
+  );
+  const contentLangMode: LoksevaDisplayLanguageMode = isLokseva ? loksevaLangMode : language;
 
   const totalSeconds = session.durationMinutes * 60;
   const storageKey = `mpsc_cbt_draft_${session.testId}`;
@@ -359,15 +364,44 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              data-testid="cbt-bilingual-toggle"
-              className="threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
-            >
-              <Languages className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
-              <span className="font-marathi leading-snug">{langToggle}</span>
-            </button>
+            {isLokseva ? (
+              <div
+                data-testid="cbt-lokseva-lang-switcher"
+                className="threeui-rocker inline-flex items-center gap-0.5 rounded-lg p-0.5 text-[11px] font-bold"
+              >
+                {(
+                  [
+                    ['bilingual', isMr ? 'द्विभाषिक' : 'Both'],
+                    ['mr', 'मराठी'],
+                    ['en', 'EN'],
+                  ] as const
+                ).map(([m, label]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    data-testid={`cbt-lokseva-lang-${m}`}
+                    onClick={() => setLoksevaLangMode(m)}
+                    className={`rounded-md px-2 py-1 transition ${
+                      loksevaLangMode === m
+                        ? 'bg-[#002B5B] text-[#F9F5EB] dark:bg-[#C84B31] dark:text-[#ECDBBA]'
+                        : 'text-[#57534E] dark:text-[#A89F91]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                data-testid="cbt-bilingual-toggle"
+                className="threeui-tideform-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+              >
+                <Languages className="h-3.5 w-3.5 text-[#EA5455] dark:text-[#C84B31]" />
+                <span className="font-marathi leading-snug">{langToggle}</span>
+              </button>
+            )}
 
             <div
               data-testid="cbt-timer"
@@ -482,19 +516,41 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
             </div>
 
             {/* Question Stem */}
-            <div
-              data-testid="cbt-question-text"
-              className={`mt-5 whitespace-pre-line text-[15px] font-medium leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] sm:text-[17px] ${
-                isMr ? 'font-marathi' : ''
-              }`}
-            >
-              {currentQuestion.question[language]}
-            </div>
+            {contentLangMode === 'bilingual' ? (
+              <div data-testid="cbt-question-text" className="mt-5 space-y-3">
+                <div className="font-marathi whitespace-pre-line text-[15px] font-medium leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] sm:text-[17px]">
+                  {currentQuestion.question.mr}
+                </div>
+                <div className="border-t border-dashed border-[#E4DCCF] pt-3 whitespace-pre-line text-[14px] font-medium leading-relaxed text-[#3B4252] dark:border-[#333333] dark:text-[#D5CBB8] sm:text-[15px]">
+                  {currentQuestion.question.en}
+                </div>
+              </div>
+            ) : (
+              <div
+                data-testid="cbt-question-text"
+                className={`mt-5 whitespace-pre-line text-[15px] font-medium leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] sm:text-[17px] ${
+                  contentLangMode === 'mr' ? 'font-marathi' : ''
+                }`}
+              >
+                {currentQuestion.question[contentLangMode]}
+              </div>
+            )}
+
+            {currentQuestion.figureUrl && (
+              <div className="mt-4 rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/70 p-3 dark:border-[#333333] dark:bg-[#161616]">
+                <img
+                  src={currentQuestion.figureUrl}
+                  alt={`Figure for Question ${currentQuestion.questionNumber}`}
+                  className="mx-auto max-h-64 w-auto rounded object-contain"
+                />
+              </div>
+            )}
 
             {/* 4 Options */}
             <div className="mt-5 space-y-3 sm:mt-6">
-              {currentQuestion.options[language].map((optText, idx) => {
+              {currentQuestion.options[contentLangMode === 'bilingual' ? 'mr' : contentLangMode].map((optText, idx) => {
                 const isSelected = selectedOption === idx;
+                const optEn = currentQuestion.options.en[idx];
                 return (
                   <button
                     key={idx}
@@ -516,12 +572,19 @@ export function ExamCBT({ session, onSubmitExam, onExitWithoutSubmit }: ExamCBTP
                     >
                       {OPTION_LABELS[idx]}
                     </span>
-                    <span
-                      className={`pt-0.5 text-sm leading-relaxed text-[#002B5B] dark:text-[#ECDBBA] ${
-                        isMr ? 'font-marathi' : ''
-                      }`}
-                    >
-                      {optText}
+                    <span className="flex-1 pt-0.5 leading-relaxed text-[#002B5B] dark:text-[#ECDBBA]">
+                      <span
+                        className={`block text-sm ${
+                          contentLangMode === 'mr' || contentLangMode === 'bilingual' ? 'font-marathi' : ''
+                        }`}
+                      >
+                        {optText}
+                      </span>
+                      {contentLangMode === 'bilingual' && optEn && optEn !== optText && (
+                        <span className="mt-0.5 block text-xs text-[#57534E] dark:text-[#A89F91]">
+                          {optEn}
+                        </span>
+                      )}
                     </span>
                   </button>
                 );

@@ -12,12 +12,12 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { getLocalizedSubjectName, TO_DEVANAGARI_DIGITS } from '../i18n/translations';
-import type { ActiveTestSession, ExamTrack } from '../types';
+import type { ActiveTestSession, ExamTrack, LoksevaDisplayLanguageMode } from '../types';
 
 interface ExamInstructionsProps {
   session: ActiveTestSession;
   track?: ExamTrack;
-  onStartExam: (customDurationMinutes: number) => void;
+  onStartExam: (customDurationMinutes: number, displayLanguageMode?: LoksevaDisplayLanguageMode) => void;
   onCancel: () => void;
 }
 
@@ -31,8 +31,12 @@ export function ExamInstructions({
   const isMr = language === 'mr';
 
   const officialDefaultMinutes = session.durationMinutes || 60;
+  const isLokseva = session.testType === 'lokseva_practice';
   const [selectedDuration, setSelectedDuration] = useState<number>(
     officialDefaultMinutes
+  );
+  const [displayMode, setDisplayMode] = useState<LoksevaDisplayLanguageMode>(
+    session.displayLanguageMode ?? (isLokseva ? 'bilingual' : language)
   );
 
   const durationPresets = useMemo(() => {
@@ -101,11 +105,22 @@ export function ExamInstructions({
         <div className="mt-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-lg border border-[#001A38] bg-[#002B5B] px-2.5 py-1 text-[11px] font-bold text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31]">
-              {isMr ? 'सराव प्रश्नपत्रिका सूचना' : 'Practice Paper Instructions'}
+              {isLokseva
+                ? isMr
+                  ? 'लोकसेवा सराव पेपर सूचना'
+                  : 'Lokseva Practice Paper Instructions'
+                : isMr
+                  ? 'सराव प्रश्नपत्रिका सूचना'
+                  : 'Practice Paper Instructions'}
             </span>
             <span className="font-mono-tabular rounded-lg border border-[#EA5455]/40 bg-[#EA5455]/10 px-2.5 py-1 text-[11px] font-bold text-[#EA5455] dark:border-[#C84B31]/50 dark:bg-[#C84B31]/20 dark:text-[#FDBA74]">
               +{marksPerQ.toFixed(2)} / -{negMarks.toFixed(2)}
             </span>
+            {isLokseva && (
+              <span className="rounded-lg border border-[#1F6F50]/35 bg-[#1F6F50]/10 px-2.5 py-1 text-[11px] font-bold text-[#1F6F50] dark:border-[#346751]/50 dark:bg-[#346751]/25 dark:text-[#6EE7B7]">
+                {session.sourceCredit || 'Source: Lokseva Academy, Pune'}
+              </span>
+            )}
           </div>
 
           <h1
@@ -113,10 +128,13 @@ export function ExamInstructions({
               isMr ? 'font-marathi' : 'font-display'
             }`}
           >
-            {track ? (isMr ? track.marathiTitle : track.title) : session.trackTitle} —{' '}
-            {isMr
-              ? `सराव प्रश्नपत्रिका ${TO_DEVANAGARI_DIGITS(session.testNumber)}`
-              : `Practice Paper ${session.testNumber}`}
+            {isLokseva
+              ? session.trackTitle
+              : `${track ? (isMr ? track.marathiTitle : track.title) : session.trackTitle} — ${
+                  isMr
+                    ? `सराव प्रश्नपत्रिका ${TO_DEVANAGARI_DIGITS(session.testNumber)}`
+                    : `Practice Paper ${session.testNumber}`
+                }`}
           </h1>
           <p
             className={`mt-1 text-xs text-[#57534E] dark:text-[#A89F91] sm:text-sm ${
@@ -124,9 +142,13 @@ export function ExamInstructions({
             }`}
           >
             {isMr ? session.difficultyTier.marathiBand : session.difficultyTier.band} •{' '}
-            {isMr
-              ? `${TO_DEVANAGARI_DIGITS(session.questions.length)} नवीन प्रश्न`
-              : `${session.questions.length} Original Syllabus Questions`}
+            {isLokseva
+              ? isMr
+                ? `${TO_DEVANAGARI_DIGITS(session.questions.length)} प्रश्न (मूळ छापील क्रम • शफलिंग नाही)`
+                : `${session.questions.length} Fixed Booklet Questions (Exact Print Order • No Shuffling)`
+              : isMr
+                ? `${TO_DEVANAGARI_DIGITS(session.questions.length)} नवीन प्रश्न`
+                : `${session.questions.length} Original Syllabus Questions`}
           </p>
         </div>
 
@@ -185,6 +207,20 @@ export function ExamInstructions({
                 ? '• प्रत्येक प्रश्नास ४ पर्याय आहेत आणि त्यापैकी फक्त १ अचूक पर्याय आहे.'
                 : '• Each MCQ carries 4 options with strictly 1 correct answer.'}
             </li>
+            {isLokseva && (
+              <>
+                <li>
+                  {isMr
+                    ? '• या सराव पुस्तिकेत सर्व १०० अनिवार्य प्रश्न आणि ४ पर्याय छापील क्रमानेच राहतील (प्रश्नांचा किंवा पर्यायांचा क्रम बदलला जाणार नाही).'
+                    : '• Questions (1 to 100) and all 4 options appear in the exact original booklet print order without shuffling.'}
+                </li>
+                <li>
+                  {isMr
+                    ? '• मराठी आणि इंग्रजी प्रश्न-पर्यायांत मुद्रणदोषामुळे विसंगती आढळल्यास द्विभाषिक (Bilingual) अथवा पर्यायी भाषेतील प्रश्न तपासावा.'
+                    : '• If any printing discrepancy is noticed between Marathi and English text, verify against the alternate language text in Bilingual mode.'}
+                </li>
+              </>
+            )}
             <li>
               {isMr
                 ? `• अधिकृत MPSC संयुक्त पूर्व परीक्षा कालावधी: १०० प्रश्नांसाठी ६० मिनिटे (सद्य चाचणीसाठी डीफॉल्ट ${TO_DEVANAGARI_DIGITS(officialDefaultMinutes)} मिनिटे).`
@@ -284,21 +320,62 @@ export function ExamInstructions({
           </div>
         </div>
 
+        {/* Lokseva Language Mode Selector (Bilingual / Marathi Only / English Only) */}
+        {isLokseva && (
+          <div className="mt-5 rounded-xl border border-[#E4DCCF] bg-[#F9F5EB]/85 p-4 dark:border-[#333333] dark:bg-[#161616]">
+            <div className={`text-xs font-bold text-[#002B5B] dark:text-[#ECDBBA] sm:text-sm ${isMr ? 'font-marathi' : ''}`}>
+              {isMr ? 'प्रश्न व पर्याय भाषा पद्धत (Exam Language Mode)' : 'Question Display Language Mode'}
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {(
+                [
+                  ['bilingual', isMr ? 'द्विभाषिक (मराठी + English)' : 'Bilingual (Marathi + English)'],
+                  ['mr', isMr ? 'फक्त मराठी (Marathi Only)' : 'Marathi Only'],
+                  ['en', isMr ? 'फक्त इंग्रजी (English Only)' : 'English Only'],
+                ] as const
+              ).map(([mode, label]) => {
+                const active = displayMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    data-testid={`lokseva-lang-${mode}`}
+                    onClick={() => setDisplayMode(mode)}
+                    className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-bold transition ${
+                      isMr ? 'font-marathi' : ''
+                    } ${
+                      active
+                        ? 'border-[#002B5B] bg-[#002B5B] text-[#F9F5EB] dark:border-[#C84B31] dark:bg-[#C84B31]'
+                        : 'border-[#E4DCCF] bg-white text-[#002B5B] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ECDBBA]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Primary Launch Action */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DCCF] pt-5 dark:border-[#333333]">
           <div className={`flex items-center gap-2 text-xs text-[#57534E] dark:text-[#A89F91] ${isMr ? 'font-marathi' : ''}`}>
             <BookOpen className="h-4 w-4 text-[#002B5B] dark:text-[#ECDBBA]" />
             <span>
-              {isMr
-                ? 'भाषा: सध्याची निवडलेली भाषा (बदलण्यासाठी वरील बटण वापरा).'
-                : 'Language follows your active selection; switch above anytime.'}
+              {isLokseva
+                ? isMr
+                  ? 'परीक्षेदरम्यान वरच्या बारमधून द्विभाषिक / फक्त मराठी / फक्त इंग्रजी बदलता येईल.'
+                  : 'You can switch Bilingual / Marathi-only / English-only anytime during the test.'
+                : isMr
+                  ? 'भाषा: सध्याची निवडलेली भाषा (बदलण्यासाठी वरील बटण वापरा).'
+                  : 'Language follows your active selection; switch above anytime.'}
             </span>
           </div>
 
           <button
             type="button"
             data-testid="instructions-start-exam-btn"
-            onClick={() => onStartExam(selectedDuration)}
+            onClick={() => onStartExam(selectedDuration, isLokseva ? displayMode : undefined)}
             className={`threeui-keycap-primary inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold sm:w-auto ${
               isMr ? 'font-marathi' : ''
             }`}

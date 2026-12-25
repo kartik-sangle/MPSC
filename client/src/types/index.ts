@@ -172,7 +172,8 @@ export interface UserProgressPayload {
     attemptId: number;
     trackId: ExamTrackId;
     testNumber: number;
-    testType?: 'full' | 'subject';
+    testType?: 'full' | 'subject' | 'lokseva_practice';
+    paperId?: string;
     subject?: string;
     topics?: string[];
     language?: Language;
@@ -261,14 +262,22 @@ export interface ExamQuestion {
   verificationStatus?: 'verified_syllabus' | 'needs_verification';
   mathVerifiedByCode?: boolean;
   groundedWithSearch?: boolean;
+  figureUrl?: string;
+  ocrConfidence?: 'high' | 'medium' | 'low';
 }
+
+export type LoksevaDisplayLanguageMode = 'bilingual' | 'mr' | 'en';
+export type LoksevaVisibility = 'private' | 'public';
 
 export interface ActiveTestSession {
   testId: string;
   trackId: ExamTrackId;
   trackTitle: string;
   testNumber: number;
-  testType?: 'full' | 'subject';
+  testType?: 'full' | 'subject' | 'lokseva_practice';
+  paperId?: string;
+  displayLanguageMode?: LoksevaDisplayLanguageMode;
+  sourceCredit?: string;
   subject?: string;
   topics?: string[];
   language?: Language;
@@ -317,7 +326,9 @@ export interface AttemptResult {
   trackId: ExamTrackId;
   trackTitle: string;
   testNumber: number;
-  testType?: 'full' | 'subject';
+  testType?: 'full' | 'subject' | 'lokseva_practice';
+  paperId?: string;
+  sourceCredit?: string;
   subject?: string;
   topics?: string[];
   language?: Language;
@@ -361,7 +372,8 @@ export interface AttemptHistoryItem {
   trackTitle: string;
   trackMarathiTitle?: string;
   testNumber: number;
-  testType?: 'full' | 'subject';
+  testType?: 'full' | 'subject' | 'lokseva_practice';
+  paperId?: string;
   subject?: string;
   topics?: string[];
   language?: Language;
